@@ -40,12 +40,12 @@ export function Empty({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed border-foreground/[0.12] px-6 py-10 text-center",
+        "dot-grid flex flex-col items-center justify-center rounded-[14px] border border-dashed border-foreground/[0.14] bg-muted/40 px-6 py-10 text-center",
         className,
       )}
     >
       <p className="text-[0.8125rem] font-medium">{title}</p>
-      {body && <p className="mt-1 max-w-sm font-mono text-[0.6875rem] text-muted-foreground">{body}</p>}
+      {body && <p className="mt-1 max-w-sm text-[0.75rem] text-muted-foreground">{body}</p>}
       {action && (
         <Link href={action.href} className={buttonVariants({ size: "sm", className: "mt-4" })}>
           {action.label}

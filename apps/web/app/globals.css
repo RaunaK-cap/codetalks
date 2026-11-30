@@ -5,63 +5,65 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * CodeTalk: minimal, monochrome, light and dark.
- * Halftone dots are the one visual motif.
- * Sans for headings and reading text, mono for labels, controls and data.
- * Components use tokens (bg-card, border-foreground/[0.07]...) so both themes come from here.
+ * CodeTalk: warm off-white paper, white panels, hairline rails. Light and dark.
+ * Sans for headings and reading text, mono for labels, controls and data,
+ * dot-matrix (Doto) only for big display numerals.
+ * One accent (--live, blue) marks what is live or needs attention. Everything else is neutral.
  */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.16 0 0);
+  --background: oklch(0.982 0.002 95);
+  --foreground: oklch(0.17 0.004 95);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.16 0 0);
+  --card-foreground: oklch(0.17 0.004 95);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.16 0 0);
-  --primary: oklch(0.13 0 0);
+  --popover-foreground: oklch(0.17 0.004 95);
+  --primary: oklch(0.15 0.004 95);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.16 0 0);
-  --muted: oklch(0.975 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.965 0 0);
-  --accent-foreground: oklch(0.16 0 0);
+  --secondary: oklch(0.96 0.003 95);
+  --secondary-foreground: oklch(0.17 0.004 95);
+  --muted: oklch(0.962 0.003 95);
+  --muted-foreground: oklch(0.52 0.005 95);
+  --accent: oklch(0.955 0.003 95);
+  --accent-foreground: oklch(0.17 0.004 95);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0 0 0 / 8%);
-  --input: oklch(0 0 0 / 12%);
-  --ring: oklch(0.16 0 0);
+  --border: oklch(0.25 0.01 95 / 9%);
+  --input: oklch(0.25 0.01 95 / 13%);
+  --ring: oklch(0.17 0.004 95);
   --radius: 0.75rem;
 
-  --live: oklch(0.62 0.19 254);
+  --live: oklch(0.6 0.19 256);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   --glass: oklch(1 0 0 / 62%);
   --glass-edge: oklch(1 0 0 / 70%);
+  --shadow-soft: 0 1px 2px oklch(0.2 0.01 95 / 4%), 0 8px 24px -12px oklch(0.2 0.01 95 / 10%);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.96 0 0);
-  --card: oklch(0.185 0 0);
-  --card-foreground: oklch(0.96 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.96 0 0);
-  --primary: oklch(0.96 0 0);
-  --primary-foreground: oklch(0.16 0 0);
-  --secondary: oklch(0.24 0 0);
-  --secondary-foreground: oklch(0.96 0 0);
-  --muted: oklch(0.175 0 0);
-  --muted-foreground: oklch(0.68 0 0);
-  --accent: oklch(0.24 0 0);
-  --accent-foreground: oklch(0.96 0 0);
+  --background: oklch(0.155 0.003 95);
+  --foreground: oklch(0.955 0.003 95);
+  --card: oklch(0.19 0.003 95);
+  --card-foreground: oklch(0.955 0.003 95);
+  --popover: oklch(0.21 0.003 95);
+  --popover-foreground: oklch(0.955 0.003 95);
+  --primary: oklch(0.955 0.003 95);
+  --primary-foreground: oklch(0.17 0.004 95);
+  --secondary: oklch(0.235 0.003 95);
+  --secondary-foreground: oklch(0.955 0.003 95);
+  --muted: oklch(0.13 0.003 95);
+  --muted-foreground: oklch(0.67 0.004 95);
+  --accent: oklch(0.235 0.003 95);
+  --accent-foreground: oklch(0.955 0.003 95);
   --destructive: oklch(0.7 0.19 22);
-  --border: oklch(1 0 0 / 9%);
+  --border: oklch(1 0 0 / 8.5%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.96 0 0);
+  --ring: oklch(0.955 0.003 95);
 
-  --live: oklch(0.72 0.15 254);
+  --live: oklch(0.72 0.15 256);
 
-  --glass: oklch(0.185 0 0 / 62%);
+  --glass: oklch(0.19 0.003 95 / 62%);
   --glass-edge: oklch(1 0 0 / 8%);
+  --shadow-soft: 0 1px 2px oklch(0 0 0 / 30%), 0 8px 24px -12px oklch(0 0 0 / 50%);
   color-scheme: dark;
 }
 
@@ -69,6 +71,7 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-dot: var(--font-doto), var(--font-geist-mono), ui-monospace, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -90,6 +93,8 @@
   --color-ring: var(--ring);
   --color-live: var(--live);
 
+  --shadow-soft: var(--shadow-soft);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -108,7 +113,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
-    scrollbar-color: oklch(0 0 0 / 20%) transparent;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 20%, transparent) transparent;
   }
 
   body {
@@ -140,17 +145,34 @@
 }
 
 @layer components {
-/* Glass: translucent surface with blur, a bright inner edge and a soft drop. */
-.glass {
-  background: var(--glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow:
-    inset 0 0 0 1px var(--glass-edge),
-    0 1px 2px oklch(0 0 0 / 4%),
-    0 12px 32px -12px oklch(0 0 0 / 14%);
-}
+  /* Glass: translucent surface with blur, a bright inner edge and a soft drop. */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow:
+      inset 0 0 0 1px var(--glass-edge),
+      0 1px 2px oklch(0 0 0 / 4%),
+      0 12px 32px -12px oklch(0 0 0 / 14%);
+  }
 
+  /* Faint dot grid, the quiet background for visuals inside panels. */
+  .dot-grid {
+    background-image: radial-gradient(
+      color-mix(in oklch, var(--foreground) 13%, transparent) 1px,
+      transparent 1.2px
+    );
+    background-size: 14px 14px;
+  }
+
+  /* Diagonal hatch, used for "empty" or "weak" fills and the isometric sheets. */
+  .hatch {
+    background-image: repeating-linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--foreground) 11%, transparent) 0 1px,
+      transparent 1px 6px
+    );
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {

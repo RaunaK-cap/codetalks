@@ -8,8 +8,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { label: "Features", href: "#features" },
   { label: "How it works", href: "#how" },
+  { label: "Features", href: "#features" },
   { label: "Report", href: "#report" },
   { label: "Scope", href: "#scope" },
 ];

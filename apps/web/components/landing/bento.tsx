@@ -47,21 +47,19 @@ function Tile({
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.7, ease }}
       className={cn(
-        "group flex flex-col rounded-[18px] border border-foreground/[0.07] bg-card p-1.5 shadow-[0_1px_2px_oklch(0_0_0/4%)]",
+        "group flex flex-col rounded-[18px] border border-border bg-card p-1.5 transition-shadow duration-500 hover:shadow-soft",
         className,
       )}
     >
-      <div className="relative h-[196px] overflow-hidden rounded-[13px] border border-foreground/[0.05] bg-muted transition-transform duration-500 ease-out group-hover:-translate-y-0.5">
-        {children}
-      </div>
-      <div className="flex gap-3 p-3.5 pt-4">
-        <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-foreground/[0.08] bg-card text-foreground/80 [&_svg]:size-3.5">
-          {icon}
-        </span>
+      <div className="flex items-start gap-2.5 px-3.5 pt-3.5 pb-4">
+        <span className="mt-[3px] text-foreground/60 [&_svg]:size-3.5">{icon}</span>
         <div>
           <h3 className="text-[0.875rem] font-medium tracking-[-0.01em] text-foreground">{title}</h3>
-          <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-muted-foreground">{body}</p>
+          <p className="mt-0.5 max-w-sm text-[0.8125rem] leading-relaxed text-muted-foreground">{body}</p>
         </div>
+      </div>
+      <div className="dot-grid relative mt-auto h-[200px] overflow-hidden rounded-[13px] border border-border bg-muted/60">
+        {children}
       </div>
     </motion.article>
   );
@@ -87,7 +85,7 @@ function RepoScan() {
   return (
     <div ref={ref} className="absolute inset-0 p-4">
       <div className="flex items-center gap-2 font-mono text-[0.625rem] text-muted-foreground">
-        <span className="rounded border border-foreground/8 bg-card px-1.5 py-0.5">src/sync.ts</span>
+        <span className="rounded border border-border bg-card px-1.5 py-0.5">src/sync.ts</span>
         <span>reading · 3 of 41 files</span>
       </div>
       <div className="relative mt-3 font-mono text-[0.6875rem] leading-[18px]">
@@ -156,7 +154,7 @@ function ClaimCheck() {
   const { ref, step } = useLoop(3, 1500);
   return (
     <div ref={ref} className="absolute inset-0 flex flex-col justify-center gap-3 p-5">
-      <div className="rounded-xl border border-foreground/8 bg-card p-3">
+      <div className="rounded-xl border border-border bg-card p-3">
         <p className="font-mono text-[0.625rem] text-muted-foreground">README.md</p>
         <p className="relative mt-1 inline-block text-[0.8125rem] font-medium text-foreground">
           “Real-time sync across devices”
@@ -204,7 +202,7 @@ function Transcript() {
             className={cn(
               "max-w-[88%] rounded-xl px-3 py-1.5 text-[0.75rem]",
               l.who === "AI"
-                ? "self-start border border-foreground/8 bg-card text-foreground"
+                ? "self-start border border-border bg-card text-foreground"
                 : "self-end bg-foreground text-background",
             )}
           >
@@ -228,7 +226,7 @@ function Clock() {
     <div ref={ref} className="absolute inset-0 flex items-center gap-5 p-5">
       <div className="relative size-[76px] shrink-0">
         <svg viewBox="0 0 72 72" className="size-full -rotate-90">
-          <circle cx="36" cy="36" r="30" fill="none" stroke="oklch(0 0 0 / 8%)" strokeWidth="5" />
+          <circle cx="36" cy="36" r="30" fill="none" stroke="currentColor" strokeOpacity="0.1" strokeWidth="5" />
           <motion.circle
             cx="36"
             cy="36"
@@ -298,10 +296,10 @@ function Report() {
           </li>
         ))}
       </ul>
-      <div className="hidden w-44 self-center rounded-xl border border-foreground/8 bg-card p-3 sm:block">
+      <div className="hidden w-44 self-center rounded-xl border border-border bg-card p-3 sm:block">
         <p className="font-mono text-[0.625rem] text-muted-foreground">Ownership · gap</p>
         <p className="mt-1 text-[0.75rem] leading-snug text-foreground">
-          Resume says “led”. The answer said “the team decided, I think”.
+          LinkedIn says “led”. The answer said “the team decided, I think”.
         </p>
       </div>
     </div>
@@ -310,9 +308,9 @@ function Report() {
 
 /* 7. Privacy: checks tick in one by one. */
 const PRIVATE = [
-  "Resume parsed in memory, the file is never stored",
+  "LinkedIn screenshots are read once and never stored",
   "Public repos only, read-only access",
-  "Delete any interview and its transcript",
+  "Your data only feeds your own interviews",
 ];
 
 function Private() {
@@ -324,7 +322,7 @@ function Private() {
         return (
           <div
             key={p}
-            className="flex items-center gap-2.5 rounded-xl border border-foreground/8 bg-card px-3 py-2"
+            className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2"
           >
             <span
               className={cn(
@@ -365,7 +363,7 @@ export function Bento() {
         className="lg:col-span-2"
         icon={<ScanText />}
         title="Claim check"
-        body="Bold claims in your README or resume get tested against the code."
+        body="Bold claims in your README or LinkedIn get tested against the code."
       >
         <ClaimCheck />
       </Tile>
@@ -386,7 +384,6 @@ export function Bento() {
         <Clock />
       </Tile>
       <Tile
-        id="report"
         className="lg:col-span-3"
         icon={<ChartColumn />}
         title="A report with receipts"
