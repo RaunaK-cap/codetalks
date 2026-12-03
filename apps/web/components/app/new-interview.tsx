@@ -59,13 +59,13 @@ function StepLabel({ n, title, done }: { n: number; title: string; done?: boolea
     <div className="flex items-center gap-2.5">
       <span
         className={cn(
-          "grid size-5 place-items-center rounded-full font-mono text-[0.625rem]",
+          "grid size-5 place-items-center rounded-full text-micro",
           done ? "bg-foreground text-background" : "border border-foreground/15 text-muted-foreground",
         )}
       >
         {done ? <Check className="size-2.5" strokeWidth={3} /> : n}
       </span>
-      <h2 className="text-[0.875rem] font-medium">{title}</h2>
+      <h2 className="text-body font-medium">{title}</h2>
     </div>
   );
 }
@@ -76,7 +76,7 @@ function PlanStatus({ view, onRetry }: { view: InterviewView; onRetry: () => voi
     return (
       <ul className="mt-4 space-y-2.5" aria-live="polite">
         {STEPS.map((s, i) => (
-          <li key={s} className="flex items-center gap-2.5 font-mono text-[0.75rem]">
+          <li key={s} className="flex items-center gap-2.5 text-label">
             <span className="grid size-4 place-items-center">
               {i < current ? (
                 <Check className="size-3.5" />
@@ -96,8 +96,8 @@ function PlanStatus({ view, onRetry }: { view: InterviewView; onRetry: () => voi
   if (view.status === "failed") {
     return (
       <div role="alert" className="mt-4 rounded-xl border border-destructive/25 bg-destructive/[0.04] p-4">
-        <p className="text-[0.8125rem] font-medium text-destructive">Couldn't prepare this interview.</p>
-        <p className="mt-1 font-mono text-[0.6875rem] text-muted-foreground">{view.failure?.reason}</p>
+        <p className="text-body-sm font-medium text-destructive">Couldn't prepare this interview.</p>
+        <p className="mt-1 text-caption text-muted-foreground">{view.failure?.reason}</p>
         <Button variant="outline" size="sm" className="mt-3" onClick={onRetry}>
           Try again
         </Button>
@@ -108,8 +108,8 @@ function PlanStatus({ view, onRetry }: { view: InterviewView; onRetry: () => voi
   if (view.status === "ready" || view.status === "live") {
     return (
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} className="mt-4">
-        <p className="text-[0.8125rem] text-muted-foreground">{view.summary}</p>
-        <p className="mt-3 rounded-xl bg-foreground/[0.03] p-3 text-[0.8125rem] text-foreground/80 italic">“{view.plan.opener}”</p>
+        <p className="text-body-sm text-muted-foreground">{view.summary}</p>
+        <p className="mt-3 rounded-xl bg-foreground/[0.03] p-3 text-body-sm text-foreground/80 italic">“{view.plan.opener}”</p>
         <ol className="mt-3 divide-y divide-foreground/[0.05]">
           {view.plan.questions.map((q, i) => (
             <motion.li
@@ -119,10 +119,10 @@ function PlanStatus({ view, onRetry }: { view: InterviewView; onRetry: () => voi
               transition={{ duration: 0.45, ease, delay: 0.06 * i }}
               className="grid grid-cols-[1.5rem_1fr] gap-2 py-3"
             >
-              <span className="font-mono text-[0.6875rem] text-muted-foreground">0{i + 1}</span>
+              <span className="text-caption text-muted-foreground">0{i + 1}</span>
               <span>
-                <span className="block text-[0.8125rem]">{q.ask}</span>
-                <span className="mt-1.5 inline-flex rounded-md bg-foreground/[0.04] px-1.5 py-0.5 font-mono text-[0.625rem] text-muted-foreground">
+                <span className="block text-body-sm">{q.ask}</span>
+                <span className="mt-1.5 inline-flex rounded-md bg-foreground/[0.04] px-1.5 py-0.5 text-micro text-muted-foreground">
                   {DIMENSION_LABEL[q.dimension]}
                 </span>
               </span>
@@ -216,7 +216,7 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
                 disabled={locked}
                 onClick={() => setMode(value)}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 font-mono text-[0.6875rem] transition-colors disabled:cursor-not-allowed",
+                  "rounded-full px-3.5 py-1.5 text-caption transition-colors disabled:cursor-not-allowed",
                   mode === value ? "bg-card text-foreground shadow-[0_1px_2px_oklch(0_0_0/8%)]" : "text-muted-foreground",
                 )}
               >
@@ -227,20 +227,20 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
 
           {mode === "latest" ? (
             <>
-              <p className="mt-4 text-[0.8125rem] text-muted-foreground">
+              <p className="mt-4 text-body-sm text-muted-foreground">
                 Your profile plus your {latest.length} most recently pushed repos. Questions span all of them.
               </p>
               <ul className="mt-3 grid gap-2 sm:grid-cols-3">
                 {latest.map((r) => (
                   <li key={r.fullName} className="rounded-xl border border-foreground/[0.08] bg-card p-3.5">
                     <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-[0.8125rem] font-medium">{r.name}</span>
+                      <span className="truncate text-body-sm font-medium">{r.name}</span>
                       <Check className="size-3.5 shrink-0 text-muted-foreground" />
                     </span>
-                    <span className="mt-1 line-clamp-2 block text-[0.75rem] text-muted-foreground">
+                    <span className="mt-1 line-clamp-2 block text-label text-muted-foreground">
                       {r.description ?? "No description"}
                     </span>
-                    <span className="mt-2.5 block font-mono text-[0.625rem] text-muted-foreground">
+                    <span className="mt-2.5 block text-micro text-muted-foreground">
                       {r.language ?? "—"} · {formatDate(r.pushedAt)}
                     </span>
                   </li>
@@ -257,11 +257,11 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
                     disabled={locked}
                     onSelect={() => setRepo(r.fullName)}
                   >
-                    <span className="block truncate pr-6 text-[0.8125rem] font-medium">{r.name}</span>
-                    <span className="mt-1 line-clamp-1 block text-[0.75rem] text-muted-foreground">
+                    <span className="block truncate pr-6 text-body-sm font-medium">{r.name}</span>
+                    <span className="mt-1 line-clamp-1 block text-label text-muted-foreground">
                       {r.description ?? "No description"}
                     </span>
-                    <span className="mt-2.5 flex items-center gap-2 font-mono text-[0.625rem] text-muted-foreground">
+                    <span className="mt-2.5 flex items-center gap-2 text-micro text-muted-foreground">
                       {r.language ?? "—"} · <Star className="size-2.5" /> {r.stars} · {formatDate(r.pushedAt)}
                     </span>
                   </Choice>
@@ -271,7 +271,7 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
                 <button
                   type="button"
                   onClick={() => setShowAll((v) => !v)}
-                  className="mt-3 font-mono text-[0.6875rem] text-muted-foreground underline decoration-foreground/20 underline-offset-4 hover:text-foreground"
+                  className="mt-3 text-caption text-muted-foreground underline decoration-foreground/20 underline-offset-4 hover:text-foreground"
                 >
                   {showAll ? "Show fewer" : `Show all ${repos.length}`}
                 </button>
@@ -285,8 +285,8 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
           <div role="radiogroup" aria-label="Role" className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
             {ROLES.map((r) => (
               <Choice key={r} selected={role === r} disabled={locked} onSelect={() => setRole(r)}>
-                <span className="block text-[0.8125rem] font-medium">{ROLE_LABEL[r]}</span>
-                <span className="mt-1 block font-mono text-[0.625rem] text-muted-foreground">{ROLE_HINT[r]}</span>
+                <span className="block text-body-sm font-medium">{ROLE_LABEL[r]}</span>
+                <span className="mt-1 block text-micro text-muted-foreground">{ROLE_HINT[r]}</span>
               </Choice>
             ))}
           </div>
@@ -297,15 +297,15 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
           <AnimatePresence mode="wait" initial={false}>
             {!view ? (
               <motion.div key="choose" exit={{ opacity: 0 }} className="mt-4">
-                <p className="text-[0.8125rem] text-muted-foreground">
-                  We read your profile and <span className="font-mono text-foreground">{coveredLabel}</span>, pick the claims and
+                <p className="text-body-sm text-muted-foreground">
+                  We read your profile and <span className="text-foreground">{coveredLabel}</span>, pick the claims and
                   code worth asking about, and write five questions. Takes under a minute.
                 </p>
                 <Button className="mt-4" onClick={prepare} disabled={creating || !selected}>
                   {creating ? <Loader2 className="animate-spin" /> : null}
                   {creating ? "Starting…" : "Prepare interview"} {!creating && <ArrowRight />}
                 </Button>
-                {error && <p className="mt-2 font-mono text-[0.6875rem] text-destructive">{error}</p>}
+                {error && <p className="mt-2 text-caption text-destructive">{error}</p>}
               </motion.div>
             ) : (
               <motion.div key="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -319,7 +319,7 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
       <div className="lg:sticky lg:top-10 lg:self-start">
         <Card className="p-5">
           <MonoLabel>Summary</MonoLabel>
-          <dl className="mt-4 space-y-3 text-[0.8125rem]">
+          <dl className="mt-4 space-y-3 text-body-sm">
             {[
               [mode === "latest" ? "Projects" : "Repo", coveredLabel || "—"],
               ["Role", ROLE_LABEL[role]],
@@ -327,12 +327,12 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
               ["Length", "5 minutes, voice"],
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4">
-                <dt className="font-mono text-[0.6875rem] text-muted-foreground">{k}</dt>
+                <dt className="text-caption text-muted-foreground">{k}</dt>
                 <dd className="truncate text-right font-medium">{v}</dd>
               </div>
             ))}
           </dl>
-          <div className="mt-5 rounded-xl border border-foreground/[0.07] p-3 font-mono text-[0.6875rem] leading-relaxed text-muted-foreground">
+          <div className="mt-5 rounded-xl border border-foreground/[0.07] p-3 text-caption leading-relaxed text-muted-foreground">
             <Mic className="mb-1.5 size-3.5 text-foreground" />
             Uses your microphone. The call is recorded so you can replay it. Find a quiet spot.
           </div>
@@ -349,7 +349,7 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
             <button
               type="button"
               onClick={reset}
-              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 font-mono text-[0.6875rem] text-muted-foreground hover:text-foreground"
+              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 text-caption text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="size-3" /> Change projects or role
             </button>

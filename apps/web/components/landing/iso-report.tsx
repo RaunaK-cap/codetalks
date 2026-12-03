@@ -49,7 +49,7 @@ export function IsoReport() {
           <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[14px] bg-foreground/[0.06] blur-md" />
 
           <Sheet z={0} lifted={lifted} className="hatch">
-            <p className="font-mono text-[0.5625rem] text-muted-foreground">transcript.txt</p>
+            <p className="text-micro text-muted-foreground">transcript.txt</p>
             <div className="mt-2 grid gap-1.5">
               {[80, 62, 90, 54, 72, 40].map((w, i) => (
                 <span
@@ -62,11 +62,11 @@ export function IsoReport() {
           </Sheet>
 
           <Sheet z={95} lifted={lifted}>
-            <p className="font-mono text-[0.5625rem] text-muted-foreground">Scores</p>
+            <p className="text-micro text-muted-foreground">Scores</p>
             <ul className="mt-2 grid gap-1.5">
               {SCORES.map(([name, v]) => (
                 <li key={name} className="grid grid-cols-[5.5rem_1fr] items-center gap-2">
-                  <span className="font-mono text-[0.5625rem] text-foreground/70">{name}</span>
+                  <span className="text-micro text-foreground/70">{name}</span>
                   <span className="h-1.5 overflow-hidden rounded-full bg-foreground/[0.07]">
                     <span
                       className={cn("block h-full rounded-full", v <= 2 ? "bg-live" : "bg-foreground")}
@@ -80,13 +80,13 @@ export function IsoReport() {
 
           <Sheet z={190} lifted={lifted} className="flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <p className="font-mono text-[0.5625rem] text-muted-foreground">Verdict</p>
-              <span className="rounded-full bg-foreground px-2 py-0.5 font-mono text-[0.5625rem] text-background">
+              <p className="text-micro text-muted-foreground">Verdict</p>
+              <span className="rounded-full bg-foreground px-2 py-0.5 text-micro text-background">
                 Would pass
               </span>
             </div>
-            <p className="font-dot text-[3.25rem] leading-none font-bold">3<span className="font-mono font-normal">.</span>4</p>
-            <p className="text-[0.6875rem] leading-snug text-muted-foreground">
+            <p className="text-[2.5rem] leading-none font-light tracking-[-0.05em]">3.4</p>
+            <p className="text-caption leading-snug text-muted-foreground">
               Weakest: <span className="text-foreground">ownership</span>. You said “the team decided”.
             </p>
           </Sheet>

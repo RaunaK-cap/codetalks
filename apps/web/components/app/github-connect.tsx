@@ -16,7 +16,7 @@ const SHOWN = 8;
 
 function StatusPill({ on }: { on: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/[0.08] px-2 py-0.5 font-mono text-[0.625rem] text-muted-foreground">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/[0.08] px-2 py-0.5 text-micro text-muted-foreground">
       <span className={on ? "size-1.5 rounded-full bg-live" : "size-1.5 rounded-full border border-foreground/30"} />
       {on ? "Connected" : "Not connected"}
     </span>
@@ -79,7 +79,7 @@ export function GithubConnect({
         </div>
       ) : !gh ? (
         <form noValidate onSubmit={onSubmit} className="p-5">
-          <label htmlFor="gh-login" className="font-mono text-[0.6875rem] font-medium">
+          <label htmlFor="gh-login" className="text-caption font-medium">
             Username or profile URL
           </label>
           <div className="mt-1.5 flex max-w-lg gap-2">
@@ -99,7 +99,7 @@ export function GithubConnect({
               {busy ? "Reading…" : "Connect"}
             </Button>
           </div>
-          <p id="gh-login-error" className="mt-1.5 min-h-4 pl-4 font-mono text-[0.6875rem] text-destructive">
+          <p id="gh-login-error" className="mt-1.5 min-h-4 pl-4 text-caption text-destructive">
             {error}
           </p>
         </form>
@@ -111,17 +111,17 @@ export function GithubConnect({
               <AvatarFallback>{gh.login.slice(0, 1).toUpperCase()}</AvatarFallback>
             </Avatar>
             <span className="min-w-0 flex-1">
-              <span className="block text-[0.875rem] font-medium">{gh.name ?? gh.login}</span>
-              <span className="block truncate font-mono text-[0.6875rem] text-muted-foreground">
+              <span className="block text-body font-medium">{gh.name ?? gh.login}</span>
+              <span className="block truncate text-caption text-muted-foreground">
                 @{gh.login} · {gh.publicRepos} repos · {gh.followers} followers · synced {formatDate(gh.fetchedAt)}
               </span>
-              {gh.bio && <span className="mt-1 block text-[0.75rem] text-muted-foreground">{gh.bio}</span>}
+              {gh.bio && <span className="mt-1 block text-label text-muted-foreground">{gh.bio}</span>}
             </span>
             <Button variant="outline" size="sm" disabled={busy} onClick={() => connect(gh.login)}>
               {busy ? <Loader2 className="animate-spin" /> : <RefreshCw />} Refresh
             </Button>
           </div>
-          {error && <p className="mt-2 font-mono text-[0.6875rem] text-destructive">{error}</p>}
+          {error && <p className="mt-2 text-caption text-destructive">{error}</p>}
 
           <MonoLabel className="mt-5">Repositories ({repos.length})</MonoLabel>
           {repos.length === 0 ? (
@@ -136,15 +136,15 @@ export function GithubConnect({
                         href={r.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="truncate text-[0.8125rem] font-medium hover:underline"
+                        className="truncate text-body-sm font-medium hover:underline"
                       >
                         {r.name}
                       </a>
-                      <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[0.6875rem] text-muted-foreground">
+                      <span className="inline-flex shrink-0 items-center gap-1 text-caption text-muted-foreground">
                         <Star className="size-3" /> {r.stars}
                       </span>
                     </div>
-                    <p className="mt-1 line-clamp-2 text-[0.75rem] text-muted-foreground">
+                    <p className="mt-1 line-clamp-2 text-label text-muted-foreground">
                       {r.description ?? "No description"}
                     </p>
                     <MonoLabel className="mt-2.5">
@@ -159,7 +159,7 @@ export function GithubConnect({
                 <button
                   type="button"
                   onClick={() => setShowAll((v) => !v)}
-                  className="mt-3 font-mono text-[0.6875rem] text-muted-foreground underline decoration-foreground/20 underline-offset-4 hover:text-foreground"
+                  className="mt-3 text-caption text-muted-foreground underline decoration-foreground/20 underline-offset-4 hover:text-foreground"
                 >
                   {showAll ? "Show fewer" : `Show all ${repos.length}`}
                 </button>

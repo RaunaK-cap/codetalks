@@ -91,7 +91,7 @@ function useCollapsed() {
 
 function GroupLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="px-2.5 pb-1.5 font-mono text-[0.5625rem] tracking-[0.08em] text-muted-foreground/80 uppercase">
+    <p className="px-2.5 pb-1.5 text-micro tracking-[0.08em] text-muted-foreground/80 uppercase">
       {children}
     </p>
   );
@@ -113,7 +113,7 @@ function NavLink({ item, active, collapsed }: { item: NavItem; active: boolean; 
         title={collapsed ? item.label : undefined}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative flex h-8 items-center gap-2.5 rounded-lg px-2.5 font-mono text-[0.75rem] transition-colors",
+          "relative flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-label transition-colors",
           collapsed && "justify-center px-0",
           active ? "text-foreground" : "text-muted-foreground hover:bg-foreground/[0.035] hover:text-foreground",
         )}
@@ -134,7 +134,7 @@ function Recent({ pathname }: { pathname: string }) {
   return (
     <div className="mt-6 min-h-0">
       <GroupLabel>Recent</GroupLabel>
-      <ul className="grid gap-px">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-px">
         {data.slice(0, 6).map((i) => {
           const href = i.status === "ready" || i.status === "live" ? `/interviews/${i.id}/call` : `/interviews/${i.id}`;
           const score = i.scores ? average(i.scores.map((s) => s.score)) : null;
@@ -144,7 +144,7 @@ function Recent({ pathname }: { pathname: string }) {
               <Link
                 href={href}
                 className={cn(
-                  "flex h-7 items-center gap-2 rounded-md px-2.5 font-mono text-[0.6875rem] transition-colors",
+                  "flex h-7 items-center gap-2 rounded-md px-2.5 text-caption transition-colors",
                   active ? "bg-foreground/[0.05] text-foreground" : "text-foreground/70 hover:bg-foreground/[0.035] hover:text-foreground",
                 )}
               >
@@ -178,10 +178,10 @@ function SourceStatus() {
       href="/sources"
       className="mb-2 block rounded-xl border border-border bg-card/60 p-2.5 transition-colors hover:bg-card"
     >
-      <p className="font-mono text-[0.5625rem] tracking-[0.08em] text-muted-foreground uppercase">Sources</p>
+      <p className="text-micro tracking-[0.08em] text-muted-foreground uppercase">Sources</p>
       <ul className="mt-1.5 grid gap-1">
         {rows.map((r) => (
-          <li key={r.label} className="flex items-center gap-2 font-mono text-[0.6875rem]">
+          <li key={r.label} className="flex items-center gap-2 text-caption">
             <span className={cn("size-1.5 rounded-full", r.on ? "bg-live" : "border border-foreground/30")} />
             <span className="text-foreground/85">{r.label}</span>
             <span className="ml-auto truncate text-muted-foreground">{r.meta}</span>
@@ -215,15 +215,15 @@ function UserMenu({ compact = false }: { compact?: boolean }) {
       >
         <Avatar className="size-7">
           {image && <AvatarImage src={image} alt="" />}
-          <AvatarFallback className="bg-foreground font-mono text-[0.6875rem] text-background">
+          <AvatarFallback className="bg-foreground text-caption text-background">
             {(name || "?").slice(0, 1).toUpperCase()}
           </AvatarFallback>
         </Avatar>
         {!compact && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[0.8125rem] leading-tight font-medium">{name || "…"}</span>
-              <span className="block truncate font-mono text-[0.625rem] text-muted-foreground">{handle}</span>
+              <span className="block truncate text-body-sm leading-tight font-medium">{name || "…"}</span>
+              <span className="block truncate text-micro text-muted-foreground">{handle}</span>
             </span>
             <ChevronsUpDown className="size-3.5 text-muted-foreground" />
           </>
@@ -231,7 +231,7 @@ function UserMenu({ compact = false }: { compact?: boolean }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align={compact ? "end" : "start"} side={compact ? "bottom" : "top"} className="w-56">
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="truncate font-mono text-[0.6875rem]">{user?.email ?? "Signed in"}</DropdownMenuLabel>
+          <DropdownMenuLabel className="truncate text-caption">{user?.email ?? "Signed in"}</DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/settings" />}>
@@ -290,7 +290,7 @@ function Sidebar({ collapsed, onToggle, pathname }: { collapsed: boolean; onTogg
         {!collapsed && (
           <>
             New interview
-            <kbd className="ml-auto rounded bg-primary-foreground/15 px-1.5 py-px font-mono text-[0.5625rem] text-primary-foreground/80">
+            <kbd className="ml-auto rounded bg-primary-foreground/15 px-1.5 py-px text-micro text-primary-foreground/80">
               N
             </kbd>
           </>
@@ -378,7 +378,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="lg:hidden">
               <Logo />
             </div>
-            <nav aria-label="Breadcrumb" className="hidden items-center gap-2 font-mono text-[0.6875rem] lg:flex">
+            <nav aria-label="Breadcrumb" className="hidden items-center gap-2 text-caption lg:flex">
               <span className="text-muted-foreground">CodeTalk</span>
               {crumbs.map((c, i) => (
                 <span key={c} className="flex items-center gap-2">
@@ -423,7 +423,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     aria-label={label}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex flex-col items-center gap-1 py-2.5 font-mono text-[0.625rem]",
+                      "flex flex-col items-center gap-1 py-2.5 text-micro",
                       active ? "text-foreground" : "text-muted-foreground",
                     )}
                   >

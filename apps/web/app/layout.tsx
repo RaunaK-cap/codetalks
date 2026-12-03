@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
-import { Doto } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
-/* Dot-matrix display face, used only for big numerals. */
-const doto = Doto({ subsets: ["latin"], variable: "--font-doto", display: "swap" });
+/*
+ * Inter with its optical-size axis: the "Display" cut kicks in at headline sizes,
+ * which is what gives big type its tight, crisp look. Geist Mono only for real code.
+ */
+const sans = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-inter", display: "swap" });
+const code = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: "CodeTalk: mock interviews about your own code",
@@ -16,8 +18,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
-    { media: "(prefers-color-scheme: dark)", color: "#141413" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1012" },
   ],
 };
 
@@ -27,10 +29,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    // next-themes sets the theme class on <html> before React hydrates.
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${doto.variable}`} suppressHydrationWarning>
+    // next-themes sets the theme class on <html> before React hydrates. Light is the default look.
+    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${code.variable}`} suppressHydrationWarning>
       <body>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           {children}
         </ThemeProvider>
       </body>

@@ -27,12 +27,3 @@ export function Reveal({
     </motion.div>
   );
 }
-
-export function SectionLabel({ children }: { children: ReactNode }) {
-  return (
-    <p className="inline-flex items-center gap-2 font-mono text-[0.6875rem] text-muted-foreground">
-      <span className="size-1.5 rounded-full bg-live" />
-      {children}
-    </p>
-  );
-}

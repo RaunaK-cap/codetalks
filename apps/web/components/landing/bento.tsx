@@ -54,8 +54,8 @@ function Tile({
       <div className="flex items-start gap-2.5 px-3.5 pt-3.5 pb-4">
         <span className="mt-[3px] text-foreground/60 [&_svg]:size-3.5">{icon}</span>
         <div>
-          <h3 className="text-[0.875rem] font-medium tracking-[-0.01em] text-foreground">{title}</h3>
-          <p className="mt-0.5 max-w-sm text-[0.8125rem] leading-relaxed text-muted-foreground">{body}</p>
+          <h3 className="text-body font-medium tracking-[-0.01em] text-foreground">{title}</h3>
+          <p className="mt-0.5 max-w-sm text-body-sm leading-relaxed text-muted-foreground">{body}</p>
         </div>
       </div>
       <div className="dot-grid relative mt-auto h-[200px] overflow-hidden rounded-[13px] border border-border bg-muted/60">
@@ -84,11 +84,11 @@ function RepoScan() {
   const flagged = line === 6;
   return (
     <div ref={ref} className="absolute inset-0 p-4">
-      <div className="flex items-center gap-2 font-mono text-[0.625rem] text-muted-foreground">
+      <div className="flex items-center gap-2 text-micro text-muted-foreground">
         <span className="rounded border border-border bg-card px-1.5 py-0.5">src/sync.ts</span>
         <span>reading · 3 of 41 files</span>
       </div>
-      <div className="relative mt-3 font-mono text-[0.6875rem] leading-[18px]">
+      <div className="relative mt-3 font-code text-caption leading-[18px]">
         <motion.div
           aria-hidden
           className={cn(
@@ -111,7 +111,7 @@ function RepoScan() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.35, ease }}
-              className="absolute right-0 rounded-full bg-foreground px-2 py-0.5 font-sans text-[0.625rem] text-background"
+              className="absolute right-0 rounded-full bg-foreground px-2 py-0.5 font-sans text-micro text-background"
               style={{ top: 6 * 18 }}
             >
               Asked at 01:12
@@ -140,7 +140,7 @@ function Voice() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.3 }}
-          className="font-mono text-[0.6875rem] text-muted-foreground"
+          className="text-caption text-muted-foreground"
         >
           {step === 0 ? "Interviewer is speaking" : "Listening to you"}
         </motion.span>
@@ -155,8 +155,8 @@ function ClaimCheck() {
   return (
     <div ref={ref} className="absolute inset-0 flex flex-col justify-center gap-3 p-5">
       <div className="rounded-xl border border-border bg-card p-3">
-        <p className="font-mono text-[0.625rem] text-muted-foreground">README.md</p>
-        <p className="relative mt-1 inline-block text-[0.8125rem] font-medium text-foreground">
+        <p className="text-micro text-muted-foreground">README.md</p>
+        <p className="relative mt-1 inline-block text-body-sm font-medium text-foreground">
           “Real-time sync across devices”
           <motion.span
             aria-hidden
@@ -171,8 +171,8 @@ function ClaimCheck() {
         transition={{ duration: 0.45, ease }}
         className="rounded-xl border border-live/25 bg-live/[0.06] p-3"
       >
-        <p className="font-mono text-[0.625rem] text-live">sync.ts · L42</p>
-        <p className="mt-1 text-[0.8125rem] text-foreground">Polls every 5 seconds.</p>
+        <p className="text-micro text-live">sync.ts · L42</p>
+        <p className="mt-1 text-body-sm text-foreground">Polls every 5 seconds.</p>
       </motion.div>
     </div>
   );
@@ -200,13 +200,13 @@ function Transcript() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.45, ease }}
             className={cn(
-              "max-w-[88%] rounded-xl px-3 py-1.5 text-[0.75rem]",
+              "max-w-[88%] rounded-xl px-3 py-1.5 text-label",
               l.who === "AI"
                 ? "self-start border border-border bg-card text-foreground"
                 : "self-end bg-foreground text-background",
             )}
           >
-            <span className="mr-1.5 font-mono text-[0.5625rem] opacity-50">{l.t}</span>
+            <span className="mr-1.5 text-micro opacity-50">{l.t}</span>
             {l.text}
           </motion.div>
         ))}
@@ -240,11 +240,11 @@ function Clock() {
             transition={{ duration: 0.8, ease }}
           />
         </svg>
-        <span className="absolute inset-0 grid place-items-center font-mono text-[0.6875rem] tabular-nums">
+        <span className="absolute inset-0 grid place-items-center text-caption tabular-nums">
           {Math.round(progress * 5)}:00
         </span>
       </div>
-      <ul className="space-y-1 font-mono text-[0.6875rem]">
+      <ul className="space-y-1 text-caption">
         {PLAN.map((p, i) => (
           <li
             key={p}
@@ -283,7 +283,7 @@ function Report() {
       <ul className="space-y-2.5 self-center">
         {SCORES.map((s, i) => (
           <li key={s.name} className="grid grid-cols-[6.5rem_1fr_1.5rem] items-center gap-3">
-            <span className="font-mono text-[0.6875rem] text-muted-foreground">{s.name}</span>
+            <span className="text-caption text-muted-foreground">{s.name}</span>
             <span className="h-1.5 overflow-hidden rounded-full bg-foreground/[0.06]">
               <motion.span
                 className="block h-full origin-left rounded-full bg-foreground"
@@ -292,13 +292,13 @@ function Report() {
                 transition={{ duration: 0.9, ease, delay: 0.15 + i * 0.08 }}
               />
             </span>
-            <span className="font-mono text-[0.6875rem] tabular-nums">{s.v}/5</span>
+            <span className="text-caption tabular-nums">{s.v}/5</span>
           </li>
         ))}
       </ul>
       <div className="hidden w-44 self-center rounded-xl border border-border bg-card p-3 sm:block">
-        <p className="font-mono text-[0.625rem] text-muted-foreground">Ownership · gap</p>
-        <p className="mt-1 text-[0.75rem] leading-snug text-foreground">
+        <p className="text-micro text-muted-foreground">Ownership · gap</p>
+        <p className="mt-1 text-label leading-snug text-foreground">
           LinkedIn says “led”. The answer said “the team decided, I think”.
         </p>
       </div>
@@ -332,7 +332,7 @@ function Private() {
             >
               <Check className="size-2.5" strokeWidth={3} />
             </span>
-            <span className="text-[0.75rem] text-foreground/80">{p}</span>
+            <span className="text-label text-foreground/80">{p}</span>
           </div>
         );
       })}

@@ -44,8 +44,8 @@ export function Empty({
         className,
       )}
     >
-      <p className="text-[0.8125rem] font-medium">{title}</p>
-      {body && <p className="mt-1 max-w-sm text-[0.75rem] text-muted-foreground">{body}</p>}
+      <p className="text-body-sm font-medium">{title}</p>
+      {body && <p className="mt-1 max-w-sm text-label text-muted-foreground">{body}</p>}
       {action && (
         <Link href={action.href} className={buttonVariants({ size: "sm", className: "mt-4" })}>
           {action.label}
@@ -58,13 +58,13 @@ export function Empty({
 export function ErrorNote({ message, onRetry, children }: { message: string; onRetry?: () => void; children?: ReactNode }) {
   return (
     <div role="alert" className="mt-8 rounded-xl border border-destructive/25 bg-destructive/[0.04] p-4">
-      <p className="text-[0.8125rem] font-medium text-destructive">{message}</p>
+      <p className="text-body-sm font-medium text-destructive">{message}</p>
       {children}
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 inline-flex items-center gap-1.5 font-mono text-[0.6875rem] text-foreground underline decoration-foreground/25 underline-offset-4"
+          className="mt-3 inline-flex items-center gap-1.5 text-caption text-foreground underline decoration-foreground/25 underline-offset-4"
         >
           <RotateCw className="size-3" /> Try again
         </button>

@@ -5,73 +5,115 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * CodeTalk: warm off-white paper, white panels, hairline rails. Light and dark.
- * Sans for headings and reading text, mono for labels, controls and data,
- * dot-matrix (Doto) only for big display numerals.
- * One accent (--live, blue) marks what is live or needs attention. Everything else is neutral.
+ * CodeTalk: clean, light-first product UI. Near-white canvas, white cards on hairlines,
+ * black primary actions, one blue accent for anything live. Dark mode mirrors every token.
+ *
+ * Type: Inter (optical sizes) for headings only, Geist Mono for every small-to-medium
+ * size: body, UI, labels, numbers. Mono runs wide, so the small sizes sit a step lower.
+ * Hierarchy (use these, not arbitrary sizes):
+ *   text-display  hero only            text-h1  page titles
+ *   text-h2       section titles       text-h3  card / panel titles that lead
+ *   text-title    card titles, emphasis
+ *   text-body     reading text         text-body-sm  dense UI text, buttons, inputs
+ *   text-label    meta, table cells    text-caption  hints, timestamps
+ *   text-micro    eyebrows
  */
 :root {
-  --background: oklch(0.982 0.002 95);
-  --foreground: oklch(0.17 0.004 95);
+  --background: oklch(0.985 0.001 260);
+  --foreground: oklch(0.16 0.006 260);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.17 0.004 95);
+  --card-foreground: oklch(0.16 0.006 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.17 0.004 95);
-  --primary: oklch(0.15 0.004 95);
+  --popover-foreground: oklch(0.16 0.006 260);
+  --primary: oklch(0.16 0.006 260);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.003 95);
-  --secondary-foreground: oklch(0.17 0.004 95);
-  --muted: oklch(0.962 0.003 95);
-  --muted-foreground: oklch(0.52 0.005 95);
-  --accent: oklch(0.955 0.003 95);
-  --accent-foreground: oklch(0.17 0.004 95);
+  --secondary: oklch(0.96 0.002 260);
+  --secondary-foreground: oklch(0.16 0.006 260);
+  --muted: oklch(0.965 0.002 260);
+  --muted-foreground: oklch(0.52 0.008 260);
+  --accent: oklch(0.96 0.002 260);
+  --accent-foreground: oklch(0.16 0.006 260);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.25 0.01 95 / 9%);
-  --input: oklch(0.25 0.01 95 / 13%);
-  --ring: oklch(0.17 0.004 95);
+  --border: oklch(0.2 0.01 260 / 9%);
+  --input: oklch(0.2 0.01 260 / 13%);
+  --ring: oklch(0.16 0.006 260);
   --radius: 0.75rem;
 
-  --live: oklch(0.6 0.19 256);
+  /* Blue is "live / speaking"; the lighter stop is the second orb colour. */
+  --live: oklch(0.6 0.2 256);
+  --live-2: oklch(0.8 0.11 225);
+  --glow: oklch(0.62 0.2 256 / 20%);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --glass: oklch(1 0 0 / 62%);
-  --glass-edge: oklch(1 0 0 / 70%);
-  --shadow-soft: 0 1px 2px oklch(0.2 0.01 95 / 4%), 0 8px 24px -12px oklch(0.2 0.01 95 / 10%);
+  --glass: oklch(1 0 0 / 72%);
+  --glass-edge: oklch(0.2 0.01 260 / 8%);
+  --shadow-soft: 0 1px 2px oklch(0.2 0.01 260 / 5%), 0 12px 32px -16px oklch(0.2 0.01 260 / 14%);
+  --shadow-float: 0 0 0 1px oklch(0.2 0.01 260 / 6%), 0 2px 4px oklch(0.2 0.01 260 / 4%), 0 18px 40px -18px oklch(0.2 0.01 260 / 22%);
 }
 
 .dark {
-  --background: oklch(0.155 0.003 95);
-  --foreground: oklch(0.955 0.003 95);
-  --card: oklch(0.19 0.003 95);
-  --card-foreground: oklch(0.955 0.003 95);
-  --popover: oklch(0.21 0.003 95);
-  --popover-foreground: oklch(0.955 0.003 95);
-  --primary: oklch(0.955 0.003 95);
-  --primary-foreground: oklch(0.17 0.004 95);
-  --secondary: oklch(0.235 0.003 95);
-  --secondary-foreground: oklch(0.955 0.003 95);
-  --muted: oklch(0.13 0.003 95);
-  --muted-foreground: oklch(0.67 0.004 95);
-  --accent: oklch(0.235 0.003 95);
-  --accent-foreground: oklch(0.955 0.003 95);
+  --background: oklch(0.145 0.004 260);
+  --foreground: oklch(0.97 0.002 260);
+  --card: oklch(0.18 0.005 260);
+  --card-foreground: oklch(0.97 0.002 260);
+  --popover: oklch(0.2 0.005 260);
+  --popover-foreground: oklch(0.97 0.002 260);
+  --primary: oklch(0.97 0.002 260);
+  --primary-foreground: oklch(0.16 0.006 260);
+  --secondary: oklch(0.22 0.005 260);
+  --secondary-foreground: oklch(0.97 0.002 260);
+  --muted: oklch(0.125 0.004 260);
+  --muted-foreground: oklch(0.68 0.008 260);
+  --accent: oklch(0.22 0.005 260);
+  --accent-foreground: oklch(0.97 0.002 260);
   --destructive: oklch(0.7 0.19 22);
-  --border: oklch(1 0 0 / 8.5%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.955 0.003 95);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.97 0.002 260);
 
-  --live: oklch(0.72 0.15 256);
+  --live: oklch(0.7 0.16 252);
+  --live-2: oklch(0.82 0.1 225);
+  --glow: oklch(0.62 0.18 256 / 28%);
 
-  --glass: oklch(0.19 0.003 95 / 62%);
+  --glass: oklch(0.18 0.005 260 / 65%);
   --glass-edge: oklch(1 0 0 / 8%);
-  --shadow-soft: 0 1px 2px oklch(0 0 0 / 30%), 0 8px 24px -12px oklch(0 0 0 / 50%);
+  --shadow-soft: 0 1px 2px oklch(0 0 0 / 40%), 0 16px 40px -16px oklch(0 0 0 / 60%);
+  --shadow-float: 0 0 0 1px oklch(1 0 0 / 8%), 0 2px 4px oklch(0 0 0 / 30%), 0 18px 40px -18px oklch(0 0 0 / 70%);
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-code: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-dot: var(--font-doto), var(--font-geist-mono), ui-monospace, monospace;
+
+  --text-micro: 0.5938rem;
+  --text-micro--line-height: 1.4;
+  --text-micro--letter-spacing: 0.01em;
+  --text-caption: 0.625rem;
+  --text-caption--line-height: 1.45;
+  --text-label: 0.65625rem;
+  --text-label--line-height: 1.45;
+  --text-body-sm: 0.71875rem;
+  --text-body-sm--line-height: 1.55;
+  --text-body: 0.75rem;
+  --text-body--line-height: 1.65;
+  --text-title: 0.8125rem;
+  --text-title--line-height: 1.4;
+  --text-title--letter-spacing: -0.015em;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.025em;
+  --text-h2: 2.25rem;
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.04em;
+  --text-h1: 1.5rem;
+  --text-h1--line-height: 1.15;
+  --text-h1--letter-spacing: -0.035em;
+  --text-display: 3.5rem;
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.05em;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -92,8 +134,10 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-live: var(--live);
+  --color-live-2: var(--live-2);
 
   --shadow-soft: var(--shadow-soft);
+  --shadow-float: var(--shadow-float);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -113,14 +157,23 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
-    scrollbar-color: color-mix(in oklch, var(--foreground) 20%, transparent) transparent;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 18%, transparent) transparent;
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-size: 0.875rem;
-    line-height: 1.6;
+    @apply bg-background text-body text-foreground font-mono antialiased;
+    letter-spacing: -0.01em;
     text-rendering: optimizeLegibility;
+    font-optical-sizing: auto;
+  }
+
+  /* Headings (and anything marked .font-display) switch to Inter. */
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "cv11", "ss01", "ss03";
+    letter-spacing: -0.035em;
   }
 
   h1,
@@ -135,43 +188,76 @@
 
   ::selection {
     color: var(--primary-foreground);
-    background-color: var(--primary);
+    background-color: var(--live);
   }
 
   :focus-visible {
-    outline: 2px solid var(--foreground);
+    outline: 2px solid var(--live);
     outline-offset: 3px;
   }
 }
 
 @layer components {
-  /* Glass: translucent surface with blur, a bright inner edge and a soft drop. */
   .glass {
     background: var(--glass);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     box-shadow:
       inset 0 0 0 1px var(--glass-edge),
-      0 1px 2px oklch(0 0 0 / 4%),
-      0 12px 32px -12px oklch(0 0 0 / 14%);
+      0 1px 2px oklch(0 0 0 / 6%),
+      0 16px 40px -16px oklch(0 0 0 / 30%);
   }
 
-  /* Faint dot grid, the quiet background for visuals inside panels. */
   .dot-grid {
     background-image: radial-gradient(
-      color-mix(in oklch, var(--foreground) 13%, transparent) 1px,
+      color-mix(in oklch, var(--foreground) 11%, transparent) 1px,
       transparent 1.2px
     );
-    background-size: 14px 14px;
+    background-size: 16px 16px;
   }
 
-  /* Diagonal hatch, used for "empty" or "weak" fills and the isometric sheets. */
   .hatch {
     background-image: repeating-linear-gradient(
       135deg,
-      color-mix(in oklch, var(--foreground) 11%, transparent) 0 1px,
+      color-mix(in oklch, var(--foreground) 10%, transparent) 0 1px,
       transparent 1px 6px
     );
+  }
+
+  /* Soft violet bloom behind voice moments. */
+  .glow {
+    background: radial-gradient(closest-side, var(--glow), transparent);
+  }
+
+  /* Small section eyebrow. */
+  .eyebrow {
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+
+  /* Faint square grid, as on the hero stage. */
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+
+  .float-y {
+    animation: float-y 6s ease-in-out infinite;
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, var(--foreground) 30%, color-mix(in oklch, var(--live) 70%, var(--foreground)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 }
 
@@ -183,7 +269,6 @@
   }
 }
 
-/* Live dot pulse. */
 @keyframes live-ping {
   0% {
     transform: scale(1);
@@ -200,13 +285,81 @@
   animation: live-ping 1.8s var(--ease-out) infinite;
 }
 
+/* The orb: two blurred blobs orbit inside a sphere, and the sphere breathes. */
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.orb-spin {
+  animation: orb-spin 9s linear infinite;
+}
+
+.orb-spin-rev {
+  animation: orb-spin 13s linear infinite reverse;
+}
+
+.orb-breathe {
+  animation: orb-breathe 5s ease-in-out infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes blob-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(4%, -6%) scale(1.08);
+  }
+}
+
+.blob-drift {
+  animation: blob-drift 14s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .live-ping {
+  .live-ping,
+  .orb-spin,
+  .orb-spin-rev,
+  .orb-breathe,
+  .marquee,
+  .float-y,
+  .blob-drift {
     animation: none;
+  }
+
+  .live-ping {
     opacity: 0;
   }
 }

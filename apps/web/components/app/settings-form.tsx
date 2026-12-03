@@ -39,8 +39,8 @@ export function SettingsForm() {
             <AvatarFallback>{user.name.slice(0, 1).toUpperCase()}</AvatarFallback>
           </Avatar>
           <span className="min-w-0 flex-1">
-            <span className="block text-[0.875rem] font-medium">{user.name}</span>
-            <span className="block truncate font-mono text-[0.6875rem] text-muted-foreground">
+            <span className="block text-body font-medium">{user.name}</span>
+            <span className="block truncate text-caption text-muted-foreground">
               {user.username ? `@${user.username} · ` : ""}
               {user.email}
             </span>

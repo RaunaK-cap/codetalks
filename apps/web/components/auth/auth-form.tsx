@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Loader2 } from "lucide-react";
-import { GithubIcon, GoogleIcon, LogoMark } from "@/components/logo";
+import { GithubIcon, GoogleIcon } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Input, Label, PasswordInput } from "@/components/ui/input";
 import { api } from "@/lib/api";
@@ -70,7 +70,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
           animate={{ opacity: 1, height: "auto" }}
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.25, ease }}
-          className="overflow-hidden pl-4 font-mono text-[0.6875rem] text-destructive"
+          className="overflow-hidden pl-4 text-caption text-destructive"
         >
           {message}
         </motion.p>
@@ -176,14 +176,12 @@ export function AuthForm({ initial, next }: { initial: AuthMode; next?: string }
   const busy = pending !== null;
 
   return (
-    <div className="mx-auto w-full max-w-[19rem]">
-      <LogoMark className="size-6" />
-
-      <div className="mt-6 h-[3.5rem]">
+    <div className="mx-auto w-full max-w-[21rem]">
+      <div className="h-[4.25rem]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={mode} {...swap}>
-            <h1 className="text-[1.375rem] font-medium tracking-[-0.03em] text-foreground">{copy.title}</h1>
-            <p className="mt-1 font-mono text-[0.6875rem] text-muted-foreground">{copy.sub}</p>
+            <h1 className="text-[1.5rem] leading-tight font-medium tracking-[-0.045em] text-foreground">{copy.title}</h1>
+            <p className="mt-1.5 text-body-sm text-muted-foreground">{copy.sub}</p>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -200,6 +198,7 @@ export function AuthForm({ initial, next }: { initial: AuthMode; next?: string }
             <Button
               key={provider}
               variant="outline"
+              size="lg"
               className="w-full"
               type="button"
               disabled={busy || !enabled}
@@ -213,7 +212,7 @@ export function AuthForm({ initial, next }: { initial: AuthMode; next?: string }
         })}
       </div>
 
-      <div className="my-5 flex items-center gap-3 font-mono text-[0.625rem] text-muted-foreground uppercase">
+      <div className="my-6 flex items-center gap-3 text-caption text-muted-foreground">
         <span className="h-px flex-1 bg-foreground/[0.08]" />
         or
         <span className="h-px flex-1 bg-foreground/[0.08]" />
@@ -291,17 +290,17 @@ export function AuthForm({ initial, next }: { initial: AuthMode; next?: string }
           </motion.div>
 
           <motion.div layout={!reduce ? "position" : false}>
-            <p role="alert" aria-live="polite" className="min-h-0 font-mono text-[0.6875rem] text-destructive empty:hidden">
+            <p role="alert" aria-live="polite" className="min-h-0 text-caption text-destructive empty:hidden">
               {formError}
             </p>
-            <Button type="submit" className="mt-1.5 w-full" disabled={busy}>
+            <Button type="submit" size="lg" className="mt-1.5 w-full" disabled={busy}>
               {pending === "form" ? <Loader2 className="animate-spin" /> : copy.submit}
             </Button>
           </motion.div>
         </motion.div>
       </form>
 
-      <motion.div layout={!reduce ? "position" : false} className="mt-6 text-center font-mono text-[0.6875rem]">
+      <motion.div layout={!reduce ? "position" : false} className="mt-6 text-center text-caption">
         <p className="text-muted-foreground">{copy.switchText}</p>
         <button
           type="button"

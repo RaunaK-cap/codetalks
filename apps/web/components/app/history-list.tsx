@@ -42,8 +42,8 @@ function Row({ i }: { i: InterviewSummary }) {
           <SourceIcon kind="github" />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[0.8125rem] font-medium">{reposTitle(i.repos)}</span>
-          <span className="block truncate font-mono text-[0.6875rem] text-muted-foreground">
+          <span className="block truncate text-body-sm font-medium">{reposTitle(i.repos)}</span>
+          <span className="block truncate text-caption text-muted-foreground">
             {i.repos.length > 1 ? `${i.repos.length} latest projects` : i.repos[0]}
             <span className="md:hidden">
               {" "}
@@ -52,7 +52,7 @@ function Row({ i }: { i: InterviewSummary }) {
           </span>
         </span>
       </span>
-      <span className="hidden font-mono text-[0.6875rem] text-muted-foreground md:block">{ROLE_LABEL[i.role]}</span>
+      <span className="hidden text-caption text-muted-foreground md:block">{ROLE_LABEL[i.role]}</span>
       <span className="hidden gap-1.5 md:flex">
         {i.scores ? (
           DIMENSIONS.map((d) => {
@@ -68,18 +68,18 @@ function Row({ i }: { i: InterviewSummary }) {
             );
           })
         ) : (
-          <span className="font-mono text-[0.6875rem] text-muted-foreground">—</span>
+          <span className="text-caption text-muted-foreground">—</span>
         )}
       </span>
-      <span className="hidden font-mono text-[0.6875rem] text-muted-foreground tabular-nums md:block">{length ?? "—"}</span>
-      <span className="hidden font-mono text-[0.6875rem] text-muted-foreground md:block">{formatDate(i.createdAt)}</span>
+      <span className="hidden text-caption text-muted-foreground tabular-nums md:block">{length ?? "—"}</span>
+      <span className="hidden text-caption text-muted-foreground md:block">{formatDate(i.createdAt)}</span>
       <span className="flex items-center justify-end gap-2">
         {score !== null ? (
-          <ScoreNumber value={score} className="text-[0.75rem]" />
+          <ScoreNumber value={score} className="text-label" />
         ) : (
           <span
             className={cn(
-              "rounded-full border px-2 py-0.5 font-mono text-[0.625rem]",
+              "rounded-full border px-2 py-0.5 text-micro",
               i.status === "failed" || i.status === "report_failed"
                 ? "border-destructive/30 text-destructive"
                 : "border-foreground/[0.1] text-muted-foreground",
@@ -140,13 +140,13 @@ export function HistoryList() {
         <Select items={ROLE_ITEMS} value={role} onValueChange={(v) => setRole(v as string)}>
           <SelectTrigger
             aria-label="Filter by role"
-            className="h-9 w-full rounded-full border-foreground/10 bg-card px-4 font-mono text-[0.75rem] sm:w-40"
+            className="h-9 w-full rounded-full border-foreground/10 bg-card px-4 text-label sm:w-40"
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {ROLE_ITEMS.map((r) => (
-              <SelectItem key={r.value} value={r.value} className="font-mono text-[0.75rem]">
+              <SelectItem key={r.value} value={r.value} className="text-label">
                 {r.label}
               </SelectItem>
             ))}
@@ -155,7 +155,7 @@ export function HistoryList() {
       </div>
 
       <Card className="mt-3 overflow-hidden">
-        <div className="hidden grid-cols-[1fr_6rem_9rem_4.5rem_4.5rem_5rem_1rem] gap-4 border-b border-foreground/[0.06] px-5 py-3 font-mono text-[0.625rem] text-muted-foreground uppercase md:grid">
+        <div className="hidden grid-cols-[1fr_6rem_9rem_4.5rem_4.5rem_5rem_1rem] gap-4 border-b border-foreground/[0.06] px-5 py-3 text-micro text-muted-foreground uppercase md:grid">
           <span>Interview</span>
           <span>Role</span>
           <span>Dimensions</span>
@@ -165,7 +165,7 @@ export function HistoryList() {
           <span />
         </div>
         {rows.length === 0 ? (
-          <p className="px-5 py-12 text-center font-mono text-[0.75rem] text-muted-foreground">No interviews match that.</p>
+          <p className="px-5 py-12 text-center text-label text-muted-foreground">No interviews match that.</p>
         ) : (
           <ul className="divide-y divide-foreground/[0.05]">
             {rows.map((i) => (

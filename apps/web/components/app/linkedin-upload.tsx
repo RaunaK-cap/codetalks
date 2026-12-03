@@ -17,7 +17,7 @@ function ProfileSummary({ profile }: { profile: LinkedinProfile }) {
     !profile.name && !profile.headline && profile.experience.length === 0 && profile.education.length === 0;
   if (empty) {
     return (
-      <p className="rounded-xl border border-dashed border-foreground/[0.12] p-4 font-mono text-[0.6875rem] text-muted-foreground">
+      <p className="rounded-xl border border-dashed border-foreground/[0.12] p-4 text-caption text-muted-foreground">
         No profile details were found in those screenshots. Try clearer screenshots of your profile page.
       </p>
     );
@@ -25,18 +25,18 @@ function ProfileSummary({ profile }: { profile: LinkedinProfile }) {
   return (
     <div className="grid gap-4">
       <div>
-        <p className="text-[0.9375rem] font-medium">{profile.name ?? "Name not found"}</p>
-        {profile.headline && <p className="text-[0.8125rem] text-muted-foreground">{profile.headline}</p>}
+        <p className="text-title font-medium">{profile.name ?? "Name not found"}</p>
+        {profile.headline && <p className="text-body-sm text-muted-foreground">{profile.headline}</p>}
         {profile.location && <MonoLabel className="mt-1">{profile.location}</MonoLabel>}
       </div>
-      {profile.about && <p className="text-[0.8125rem] leading-relaxed text-foreground/80">{profile.about}</p>}
+      {profile.about && <p className="text-body-sm leading-relaxed text-foreground/80">{profile.about}</p>}
       {profile.experience.length > 0 && (
         <div>
           <MonoLabel>Experience</MonoLabel>
           <ul className="mt-2 divide-y divide-foreground/[0.05]">
             {profile.experience.map((x, i) => (
               <li key={i} className="py-2">
-                <p className="text-[0.8125rem] font-medium">
+                <p className="text-body-sm font-medium">
                   {x.title} · {x.company}
                 </p>
                 {(x.start || x.end) && (
@@ -54,7 +54,7 @@ function ProfileSummary({ profile }: { profile: LinkedinProfile }) {
           <MonoLabel>Education</MonoLabel>
           <ul className="mt-2 space-y-1">
             {profile.education.map((e, i) => (
-              <li key={i} className="text-[0.8125rem]">
+              <li key={i} className="text-body-sm">
                 {e.school}
                 {e.degree && <span className="text-muted-foreground"> · {e.degree}</span>}
               </li>
@@ -67,7 +67,7 @@ function ProfileSummary({ profile }: { profile: LinkedinProfile }) {
           <MonoLabel>Skills</MonoLabel>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {profile.skills.map((s) => (
-              <li key={s} className="rounded-full border border-foreground/[0.08] px-2.5 py-0.5 font-mono text-[0.6875rem]">
+              <li key={s} className="rounded-full border border-foreground/[0.08] px-2.5 py-0.5 text-caption">
                 {s}
               </li>
             ))}
@@ -144,7 +144,7 @@ export function LinkedinUpload({
       />
       <div className="p-5">
         {!candidate ? (
-          <p className="font-mono text-[0.6875rem] text-muted-foreground">Connect GitHub first.</p>
+          <p className="text-caption text-muted-foreground">Connect GitHub first.</p>
         ) : showUploader ? (
           <>
             <div
@@ -164,8 +164,8 @@ export function LinkedinUpload({
                   <span className="grid size-8 place-items-center rounded-full border border-foreground/10 bg-card">
                     <ImagePlus className="size-3.5" />
                   </span>
-                  <span className="text-[0.8125rem] font-medium">Add up to 4 screenshots</span>
-                  <span className="font-mono text-[0.6875rem] text-muted-foreground">
+                  <span className="text-body-sm font-medium">Add up to 4 screenshots</span>
+                  <span className="text-caption text-muted-foreground">
                     Top of profile, About, Experience, Education
                   </span>
                 </button>
@@ -223,7 +223,7 @@ export function LinkedinUpload({
                 </Button>
               )}
             </div>
-            <p className={cn("mt-2 font-mono text-[0.6875rem]", error ? "text-destructive" : "text-muted-foreground")}>
+            <p className={cn("mt-2 text-caption", error ? "text-destructive" : "text-muted-foreground")}>
               {error ?? "Screenshots are read once and not stored. Only the extracted text is saved."}
             </p>
           </>

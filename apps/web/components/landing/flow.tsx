@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { LogoMark } from "@/components/logo";
+import { Orb } from "@/components/orb";
 import { cn } from "@/lib/utils";
 
 /*
@@ -37,7 +37,7 @@ function Pill({ label, className, style }: { label: string; className?: string; 
     <span
       style={style}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[0.6875rem] whitespace-nowrap text-foreground/80 shadow-[0_1px_2px_oklch(0_0_0/4%)]",
+        "inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-label whitespace-nowrap text-foreground/80 shadow-[0_1px_2px_oklch(0_0_0/4%)]",
         className,
       )}
     >
@@ -46,17 +46,10 @@ function Pill({ label, className, style }: { label: string; className?: string; 
   );
 }
 
-function Tile({ className }: { className?: string }) {
+function Tile({ className, size = 112 }: { className?: string; size?: number }) {
   return (
-    <div
-      className={cn(
-        "grid size-[120px] place-items-center rounded-[28px] border border-border bg-muted p-3 shadow-soft",
-        className,
-      )}
-    >
-      <div className="grid size-full place-items-center rounded-[20px] border border-border bg-card shadow-[inset_0_-2px_0_oklch(0_0_0/4%)]">
-        <LogoMark className="size-11" />
-      </div>
+    <div className={cn("grid place-items-center", className)}>
+      <Orb size={size} />
     </div>
   );
 }
@@ -65,10 +58,7 @@ export function Flow() {
   const reduce = useReducedMotion();
 
   return (
-    <div className="px-4 py-16 sm:px-10 sm:py-24">
-      <h2 className="text-center font-dot text-[2.75rem] leading-none font-bold tracking-[0.02em] uppercase sm:text-[4.5rem]">
-        Read. Ask.
-      </h2>
+    <div className="grid-lines px-4 py-6 sm:px-10 sm:py-8">
 
       {/* Desktop diagram */}
       <motion.div
@@ -78,7 +68,7 @@ export function Flow() {
         transition={{ duration: 1, ease }}
         className="relative mx-auto my-10 hidden aspect-[1000/340] max-w-4xl md:block"
       >
-        <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full text-foreground/20" aria-hidden>
+        <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full text-foreground/15" aria-hidden>
           {ROWS.map((y) => (
             <g key={y}>
               <path d={wire(y, "in")} fill="none" stroke="currentColor" strokeWidth="1" />
@@ -125,7 +115,7 @@ export function Flow() {
           ))}
         </div>
         <span className="h-8 w-px bg-foreground/20" />
-        <Tile className="size-[96px] rounded-[22px]" />
+        <Tile size={88} />
         <span className="h-8 w-px bg-foreground/20" />
         <div className="flex flex-wrap justify-center gap-1.5">
           {OUTPUTS.map((l) => (
@@ -134,13 +124,6 @@ export function Flow() {
         </div>
       </div>
 
-      <h2 className="text-center font-dot text-[2.75rem] leading-none font-bold tracking-[0.02em] uppercase sm:text-[4.5rem]">
-        Report.
-      </h2>
-      <p className="mx-auto mt-6 max-w-sm text-center text-[0.8125rem] leading-relaxed text-muted-foreground">
-        Your repos and profile go in. A plan, a five-minute call and a scored report come out. About ten minutes,
-        start to finish.
-      </p>
     </div>
   );
 }

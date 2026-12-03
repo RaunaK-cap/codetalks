@@ -3,16 +3,15 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 /*
- * Small, quiet controls. Mono labels at 12px.
- * "pill" for auth and forms, "soft" (6px corners) for page CTAs, like the references.
+ * Small, quiet controls. "soft" (8px corners) is the default; "pill" for chips and toggles.
  */
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center gap-2 border border-transparent font-mono text-[0.75rem] font-medium tracking-[-0.01em] whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out outline-none select-none focus-visible:ring-4 focus-visible:ring-foreground/10 focus-visible:outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+  "group/button relative inline-flex shrink-0 items-center justify-center gap-2 border border-transparent text-body-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out outline-none select-none focus-visible:ring-4 focus-visible:ring-foreground/10 focus-visible:outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/18%),0_1px_2px_oklch(0_0_0/20%)] hover:bg-primary/85",
+          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/14%),0_1px_2px_oklch(0_0_0/18%),0_6px_16px_-8px_oklch(0_0_0/35%)] hover:bg-primary/88",
         outline:
           "border-foreground/10 bg-card text-foreground shadow-[0_1px_2px_oklch(0_0_0/5%)] hover:border-foreground/20 hover:bg-muted",
         glass:
@@ -28,13 +27,13 @@ const buttonVariants = cva(
       },
       shape: {
         pill: "rounded-full",
-        soft: "rounded-[7px]",
+        soft: "rounded-[8px]",
       },
     },
     defaultVariants: {
       variant: "default",
       size: "default",
-      shape: "pill",
+      shape: "soft",
     },
   }
 )

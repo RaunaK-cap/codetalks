@@ -35,7 +35,7 @@ export function ScorePips({ value }: { value: number }) {
 
 export function ScoreNumber({ value, className }: { value: number; className?: string }) {
   return (
-    <span className={cn("font-mono tabular-nums", className)}>
+    <span className={cn("tabular-nums", className)}>
       {value.toFixed(1)}
       <span className="text-muted-foreground">/5</span>
     </span>

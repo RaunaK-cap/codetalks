@@ -76,7 +76,7 @@ export function AppPreview() {
               <span key={i} className="size-2 rounded-full bg-foreground/[0.12]" />
             ))}
           </span>
-          <span className="mx-auto truncate rounded-md bg-muted px-2.5 py-0.5 font-mono text-[0.625rem] text-muted-foreground">
+          <span className="mx-auto truncate rounded-md bg-muted px-2.5 py-0.5 text-micro text-muted-foreground">
             codetalks.raunakk.xyz/interviews/ledger-sync/call
           </span>
           <span className="hidden w-10 sm:block" />
@@ -87,12 +87,12 @@ export function AppPreview() {
           <aside className="hidden flex-col gap-4 border-r border-border bg-muted/50 p-3 md:flex">
             <span className="flex items-center gap-2 px-1.5 pt-0.5">
               <LogoMark className="size-4" />
-              <span className="font-mono text-[0.6875rem] font-semibold uppercase">CodeTalk</span>
+              <span className="text-caption font-semibold uppercase">CodeTalk</span>
             </span>
-            <span className="flex h-7 items-center gap-1.5 rounded-md bg-foreground px-2 font-mono text-[0.625rem] text-background">
+            <span className="flex h-7 items-center gap-1.5 rounded-md bg-foreground px-2 text-micro text-background">
               <Plus className="size-3" /> New interview
             </span>
-            <ul className="grid gap-0.5 font-mono text-[0.625rem]">
+            <ul className="grid gap-0.5 text-micro">
               {[
                 { icon: House, label: "Home" },
                 { icon: History, label: "History", on: true },
@@ -111,8 +111,8 @@ export function AppPreview() {
               ))}
             </ul>
             <div>
-              <p className="px-2 font-mono text-[0.5625rem] tracking-wider text-muted-foreground/70 uppercase">Recent</p>
-              <ul className="mt-1.5 grid gap-0.5 font-mono text-[0.625rem]">
+              <p className="px-2 text-micro tracking-wider text-muted-foreground/70 uppercase">Recent</p>
+              <ul className="mt-1.5 grid gap-0.5 text-micro">
                 {[
                   ["ledger-sync", "live"],
                   ["pixel-board", "3.8"],
@@ -134,7 +134,7 @@ export function AppPreview() {
           {/* Main: call + plan */}
           <div className="grid sm:grid-cols-[1fr_13rem]">
             <div className="flex min-h-[17rem] flex-col p-4 sm:p-5">
-              <div className="flex items-center justify-between font-mono text-[0.625rem]">
+              <div className="flex items-center justify-between text-micro">
                 <span className="inline-flex items-center gap-2 text-foreground">
                   <span className="relative flex size-1.5">
                     <span className="live-ping absolute inset-0 rounded-full bg-live" />
@@ -154,20 +154,20 @@ export function AppPreview() {
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.5, ease }}
                   >
-                    <p className="font-mono text-[0.5625rem] tracking-wider text-muted-foreground uppercase">Interviewer</p>
-                    <p className="mt-1 text-[0.875rem] leading-snug font-medium tracking-[-0.01em] text-foreground sm:text-[0.9375rem]">
+                    <p className="text-micro tracking-wider text-muted-foreground uppercase">Interviewer</p>
+                    <p className="mt-1 text-body leading-snug font-medium tracking-[-0.01em] text-foreground sm:text-title">
                       {current.q}
                     </p>
-                    <span className="mt-2 inline-flex rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[0.5625rem] text-foreground/70">
+                    <span className="mt-2 inline-flex rounded-md border border-border bg-muted px-1.5 py-0.5 text-micro text-foreground/70">
                       {current.cite}
                     </span>
                     <motion.p
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ delay: 1.6, duration: 0.5 }}
-                      className="mt-3 border-l-2 border-live/40 pl-2.5 text-[0.75rem] text-muted-foreground"
+                      className="mt-3 border-l-2 border-live/40 pl-2.5 text-label text-muted-foreground"
                     >
-                      <span className="font-mono text-[0.5625rem] uppercase">You · </span>
+                      <span className="text-micro uppercase">You · </span>
                       {current.a}
                     </motion.p>
                   </motion.div>
@@ -176,12 +176,12 @@ export function AppPreview() {
 
               <div className="mt-3 flex items-center gap-3 border-t border-border pt-3">
                 <Waveform bars={36} className="h-5 flex-1" />
-                <span className="font-mono text-[0.5625rem] text-muted-foreground">Listening</span>
+                <span className="text-micro text-muted-foreground">Listening</span>
               </div>
             </div>
 
             <div className="hidden border-l border-border bg-muted/40 p-4 sm:block">
-              <p className="font-mono text-[0.5625rem] tracking-wider text-muted-foreground uppercase">Plan</p>
+              <p className="text-micro tracking-wider text-muted-foreground uppercase">Plan</p>
               <ol className="mt-2.5 grid gap-1.5">
                 <PlanRow label="Warm-up" state="done" score={4} />
                 {QUESTIONS.map((q, i) => (
@@ -194,8 +194,8 @@ export function AppPreview() {
                 ))}
               </ol>
               <div className="mt-4 rounded-lg border border-border bg-card p-2.5">
-                <p className="font-mono text-[0.5625rem] text-muted-foreground">Running score</p>
-                <p className="mt-0.5 font-mono text-[0.875rem] tabular-nums">
+                <p className="text-micro text-muted-foreground">Running score</p>
+                <p className="mt-0.5 text-body tabular-nums">
                   {(
                     (4 + QUESTIONS.slice(0, step).reduce((a, q) => a + q.score, 0)) /
                     (1 + step)
@@ -215,7 +215,7 @@ function PlanRow({ label, state, score }: { label: string; state: "done" | "now"
   return (
     <li
       className={cn(
-        "flex items-center gap-2 rounded-md px-1.5 py-1 font-mono text-[0.625rem] transition-colors duration-500",
+        "flex items-center gap-2 rounded-md px-1.5 py-1 text-micro transition-colors duration-500",
         state === "now" && "bg-card text-foreground shadow-[0_0_0_1px_var(--border)]",
         state === "done" && "text-foreground/60",
         state === "next" && "text-foreground/35",

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { AuthForm, type AuthMode } from "@/components/auth/auth-form";
-import { AuthShowcase } from "@/components/auth/showcase";
+import { Logo } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
+import { Kicker } from "@/components/landing/frame";
+import { IsoQuestions } from "@/components/landing/iso-questions";
 
 export const metadata: Metadata = {
   title: "Sign in · CodeTalk",
@@ -17,21 +20,44 @@ export default async function AuthPage({
   const initial: AuthMode = mode === "signup" ? "signup" : "signin";
 
   return (
-    <div className="relative grid min-h-dvh bg-background md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <ModeToggle className="absolute top-4 right-4 z-20 bg-background/70 backdrop-blur md:left-4 md:right-auto" />
-
-      {/* Sky panel: a short banner on phones, the right half on larger screens. */}
-      <div className="relative order-first h-36 overflow-hidden md:order-last md:h-auto">
-        <Image src="/hero.webp" alt="" fill priority sizes="(min-width: 768px) 55vw, 100vw" className="object-cover object-[60%_90%]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,oklch(0.45_0.12_250/20%),transparent_50%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-background md:hidden" />
-        <div className="absolute inset-0 hidden items-center justify-center p-10 md:flex">
-          <AuthShowcase />
+    <div className="grid min-h-dvh bg-background lg:grid-cols-2">
+      {/* Form column */}
+      <div className="flex flex-col">
+        <div className="flex h-14 items-center justify-between border-b border-border px-5 sm:px-8">
+          <Logo />
+          <div className="flex items-center gap-1">
+            <ModeToggle />
+            <Link
+              href="/"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-label text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ArrowLeft className="size-3.5" /> Home
+            </Link>
+          </div>
         </div>
+
+        <div className="flex flex-1 items-center justify-center px-6 py-14 sm:px-12">
+          <AuthForm initial={initial} next={next} />
+        </div>
+
+        <p className="border-t border-border px-5 py-4 text-caption text-muted-foreground sm:px-8">
+          Public repos only. Your data only feeds your own interviews.
+        </p>
       </div>
 
-      <div className="flex items-center justify-center px-6 pt-2 pb-12 sm:px-12 md:py-12">
-        <AuthForm initial={initial} next={next} />
+      {/* Product column */}
+      <div className="relative hidden flex-col overflow-hidden border-l border-border bg-muted/70 lg:flex">
+        <div aria-hidden className="grid-lines absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
+        <div className="relative px-12 pt-20">
+          <Kicker label="CodeTalk" detail="Voice mock interviews" />
+          <h2 className="mt-6 max-w-md text-[2rem] leading-[1.05] font-medium tracking-[-0.045em]">
+            Every repo becomes <span className="text-foreground/40">an interview</span>
+          </h2>
+          <p className="mt-4 max-w-sm text-body text-muted-foreground">
+            Five questions from your own code, a five-minute voice call, and a report that quotes you.
+          </p>
+        </div>
+        <IsoQuestions className="relative mt-auto ml-6" />
       </div>
     </div>
   );

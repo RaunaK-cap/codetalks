@@ -1,20 +1,10 @@
 import Link from "next/link";
+import { OrbMark } from "@/components/orb";
 import { cn } from "@/lib/utils";
 
+/* The brand mark is a still, tiny voice orb. */
 export function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className={cn("size-5", className)}>
-      <rect width="24" height="24" rx="6" fill="currentColor" />
-      <path
-        d="M15.4 8.4a5.1 5.1 0 1 0 0 7.2"
-        fill="none"
-        stroke="var(--background)"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <circle cx="17.4" cy="16.4" r="1.5" fill="var(--background)" />
-    </svg>
-  );
+  return <OrbMark className={className} />;
 }
 
 export function Logo({ className }: { className?: string }) {
@@ -25,7 +15,7 @@ export function Logo({ className }: { className?: string }) {
       aria-label="CodeTalk home"
     >
       <LogoMark />
-      <span className="font-mono text-[0.8125rem] font-semibold tracking-[-0.02em] uppercase">
+      <span className="text-title font-semibold tracking-[-0.025em]">
         CodeTalk
       </span>
     </Link>

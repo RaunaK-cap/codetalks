@@ -79,8 +79,8 @@ function Orb({
           )}
         </span>
       </div>
-      <p className="mt-3 text-[0.8125rem] font-medium">{label}</p>
-      <p className="font-mono text-[0.6875rem] text-muted-foreground" aria-live="polite">
+      <p className="mt-3 text-body-sm font-medium">{label}</p>
+      <p className="text-caption text-muted-foreground" aria-live="polite">
         {status}
       </p>
     </div>

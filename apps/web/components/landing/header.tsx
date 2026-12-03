@@ -18,69 +18,45 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <header className="sticky top-3 z-50 px-3 sm:px-5">
-      <div
+      <header
         className={cn(
-          "mx-auto mt-3 flex h-12 max-w-6xl items-center justify-between rounded-[14px] px-3 transition-[background-color,box-shadow,backdrop-filter] duration-300 sm:px-4",
-          scrolled ? "glass bg-background/80" : "bg-transparent",
+          "sticky top-0 z-50 border-b border-border transition-[background-color,backdrop-filter] duration-300",
+          scrolled ? "bg-background/80 backdrop-blur-xl" : "bg-background",
         )}
       >
-        <Logo />
-        <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-1">
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className={cn(
-                    "rounded-full px-3 py-1.5 font-mono text-[0.75rem] transition-colors",
-                    scrolled
-                      ? "text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground"
-                      : "text-white/90 hover:bg-white/15 hover:text-white",
-                  )}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="flex items-center gap-1.5">
-          <ModeToggle
-            className={
-              scrolled
-                ? undefined
-                : "text-white/90 hover:bg-white/15 hover:text-white"
-            }
-          />
-          <Link
-            href="/auth"
-            className={buttonVariants({
-              variant: "ghost",
-              size: "sm",
-              shape: "soft",
-              className: scrolled
-                ? ""
-                : "text-white hover:bg-white/15 hover:text-white",
-            })}
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/auth?mode=signup"
-            className={buttonVariants({ size: "sm", shape: "soft" })}
-          >
-            Start free
-          </Link>
+        <div className="relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5">
+          <Logo />
+          <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
+            <ul className="flex items-center gap-0.5">
+              {NAV.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className="rounded-md px-3 py-1.5 text-label text-foreground/65 transition-colors hover:text-foreground"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="flex items-center gap-1">
+            <ModeToggle />
+            <Link href="/auth" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden text-foreground/75 sm:inline-flex")}>
+              Sign in
+            </Link>
+            <Link href="/auth?mode=signup" className={buttonVariants({ size: "sm" })}>
+              Start free
+            </Link>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
   );
 }

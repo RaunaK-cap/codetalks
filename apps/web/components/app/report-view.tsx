@@ -31,10 +31,10 @@ function Transcript({ lines }: { lines: Line[] }) {
     <ol className="space-y-4 p-5">
       {lines.map((l) => (
         <li key={l.seq} className="grid grid-cols-[5.5rem_1fr] gap-3">
-          <span className="pt-0.5 font-mono text-[0.625rem] text-muted-foreground uppercase">
+          <span className="pt-0.5 text-micro text-muted-foreground uppercase">
             {l.speaker === "interviewer" ? "Interviewer" : "You"}
           </span>
-          <p className={cn("text-[0.8125rem] leading-relaxed", l.speaker === "interviewer" && "text-foreground/70")}>
+          <p className={cn("text-body-sm leading-relaxed", l.speaker === "interviewer" && "text-foreground/70")}>
             {l.text}
           </p>
         </li>
@@ -54,13 +54,13 @@ function FullReport({ view }: { view: Reported }) {
       <div className="mt-6 grid gap-3 lg:grid-cols-[16rem_1fr]">
         <Card className="flex flex-col justify-between p-5">
           <MonoLabel>Overall</MonoLabel>
-          <p className="mt-6 text-[3rem] leading-none font-medium tracking-[-0.05em] tabular-nums">
+          <p className="mt-6 text-[2.5rem] leading-none font-medium tracking-[-0.05em] tabular-nums">
             {total.toFixed(1)}
             <span className="text-[1.25rem] text-muted-foreground">/5</span>
           </p>
           <span
             className={cn(
-              "mt-4 inline-flex self-start rounded-full px-2.5 py-0.5 font-mono text-[0.6875rem]",
+              "mt-4 inline-flex self-start rounded-full px-2.5 py-0.5 text-caption",
               report.screen === "strong_yes" || report.screen === "yes"
                 ? "bg-foreground text-background"
                 : "border border-foreground/15 text-foreground",
@@ -68,7 +68,7 @@ function FullReport({ view }: { view: Reported }) {
           >
             {SCREEN_LABEL[report.screen]}
           </span>
-          <p className="mt-3 text-[0.8125rem] leading-relaxed text-muted-foreground">{report.overall}</p>
+          <p className="mt-3 text-body-sm leading-relaxed text-muted-foreground">{report.overall}</p>
         </Card>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {DIMENSIONS.map((d) => {
@@ -78,28 +78,28 @@ function FullReport({ view }: { view: Reported }) {
                 <MonoLabel>{DIMENSION_LABEL[d]}</MonoLabel>
                 <p className="mt-3 text-[1.5rem] leading-none font-medium tabular-nums">
                   {s?.score ?? "—"}
-                  <span className="text-[0.875rem] text-muted-foreground">/5</span>
+                  <span className="text-body text-muted-foreground">/5</span>
                 </p>
                 <ScoreBar value={s?.score ?? 0} className="mt-4" />
-                {d === weakDim && <span className="mt-2 font-mono text-[0.625rem] text-muted-foreground">Weakest</span>}
+                {d === weakDim && <span className="mt-2 text-micro text-muted-foreground">Weakest</span>}
               </Card>
             );
           })}
           <Card className="col-span-2 grid gap-4 p-4 sm:col-span-5 sm:grid-cols-2">
             <div>
               <MonoLabel>Strongest moment</MonoLabel>
-              <p className="mt-1.5 text-[0.8125rem] leading-relaxed">{report.strongest}</p>
+              <p className="mt-1.5 text-body-sm leading-relaxed">{report.strongest}</p>
             </div>
             <div>
               <MonoLabel>Weakest moment</MonoLabel>
-              <p className="mt-1.5 text-[0.8125rem] leading-relaxed">{report.weakest}</p>
+              <p className="mt-1.5 text-body-sm leading-relaxed">{report.weakest}</p>
             </div>
           </Card>
           <Card className="col-span-2 p-4 sm:col-span-5">
             <MonoLabel>Next time</MonoLabel>
             <ul className="mt-2 grid gap-1.5 sm:grid-cols-3">
               {report.nextFocus.map((f) => (
-                <li key={f} className="flex gap-2 text-[0.8125rem]">
+                <li key={f} className="flex gap-2 text-body-sm">
                   <span className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-live" />
                   {f}
                 </li>
@@ -111,13 +111,13 @@ function FullReport({ view }: { view: Reported }) {
 
       <Tabs defaultValue="questions" className="mt-8">
         <TabsList className="h-9 rounded-full bg-foreground/[0.04] p-1">
-          <TabsTrigger value="questions" className="rounded-full px-3.5 font-mono text-[0.6875rem]">
+          <TabsTrigger value="questions" className="rounded-full px-3.5 text-caption">
             Questions ({plan.questions.length})
           </TabsTrigger>
-          <TabsTrigger value="scores" className="rounded-full px-3.5 font-mono text-[0.6875rem]">
+          <TabsTrigger value="scores" className="rounded-full px-3.5 text-caption">
             Scores
           </TabsTrigger>
-          <TabsTrigger value="transcript" className="rounded-full px-3.5 font-mono text-[0.6875rem]">
+          <TabsTrigger value="transcript" className="rounded-full px-3.5 text-caption">
             Transcript
           </TabsTrigger>
         </TabsList>
@@ -127,7 +127,7 @@ function FullReport({ view }: { view: Reported }) {
             const result = report.perQuestion.find((p) => p.questionId === q.id);
             return (
               <Card key={q.id} className="p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6875rem] text-muted-foreground">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-muted-foreground">
                   <span>
                     <span className="text-foreground">Q{i + 1}</span> · {DIMENSION_LABEL[q.dimension]}
                   </span>
@@ -139,12 +139,12 @@ function FullReport({ view }: { view: Reported }) {
                     <span>{result?.askedAs === null ? "Not asked" : "Not answered"}</span>
                   )}
                 </div>
-                <h3 className="mt-3 text-[0.9375rem] font-medium tracking-[-0.01em]">{result?.askedAs ?? q.ask}</h3>
-                {result?.verdict && <p className="mt-2 text-[0.8125rem] leading-relaxed text-foreground/80">{result.verdict}</p>}
+                <h3 className="mt-3 text-title font-medium tracking-[-0.01em]">{result?.askedAs ?? q.ask}</h3>
+                {result?.verdict && <p className="mt-2 text-body-sm leading-relaxed text-foreground/80">{result.verdict}</p>}
                 <div className="mt-4 grid gap-3 md:grid-cols-2">
                   <div className="rounded-xl bg-foreground/[0.03] p-3.5">
                     <MonoLabel>You said</MonoLabel>
-                    <p className="mt-1.5 text-[0.8125rem] leading-relaxed">
+                    <p className="mt-1.5 text-body-sm leading-relaxed">
                       {result?.quote ? `“${result.quote}”` : <span className="text-muted-foreground">Nothing on this question.</span>}
                     </p>
                   </div>
@@ -152,7 +152,7 @@ function FullReport({ view }: { view: Reported }) {
                     <MonoLabel>A strong answer mentions</MonoLabel>
                     <ul className="mt-2 flex flex-wrap gap-1.5">
                       {q.strongAnswerMentions.map((m) => (
-                        <li key={m} className="rounded-full border border-foreground/[0.08] px-2.5 py-0.5 font-mono text-[0.6875rem]">
+                        <li key={m} className="rounded-full border border-foreground/[0.08] px-2.5 py-0.5 text-caption">
                           {m}
                         </li>
                       ))}
@@ -162,7 +162,7 @@ function FullReport({ view }: { view: Reported }) {
                         <MonoLabel className="mt-3">Missing</MonoLabel>
                         <ul className="mt-1.5 space-y-1">
                           {result.missing.map((m) => (
-                            <li key={m} className="flex gap-2 text-[0.8125rem]">
+                            <li key={m} className="flex gap-2 text-body-sm">
                               <span className="mt-[0.5rem] h-px w-2.5 shrink-0 bg-foreground" />
                               {m}
                             </li>
@@ -181,11 +181,11 @@ function FullReport({ view }: { view: Reported }) {
           {report.scores.map((s) => (
             <Card key={s.dimension} className="p-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-[0.9375rem] font-medium">{DIMENSION_LABEL[s.dimension]}</h3>
+                <h3 className="text-title font-medium">{DIMENSION_LABEL[s.dimension]}</h3>
                 <ScorePips value={s.score} />
               </div>
-              <p className="mt-3 text-[0.8125rem] leading-relaxed">“{s.quote}”</p>
-              <p className="mt-2 font-mono text-[0.6875rem] text-muted-foreground">Gap: {s.gap}</p>
+              <p className="mt-3 text-body-sm leading-relaxed">“{s.quote}”</p>
+              <p className="mt-2 text-caption text-muted-foreground">Gap: {s.gap}</p>
             </Card>
           ))}
         </TabsContent>
@@ -209,7 +209,7 @@ export function ReportView({ id }: { id: string }) {
   if (error) {
     return (
       <ErrorNote message={error.status === 404 ? "This interview doesn't exist." : errorMessage(error)} onRetry={() => mutate()}>
-        <Link href="/history" className="mt-2 block font-mono text-[0.6875rem] underline underline-offset-4">
+        <Link href="/history" className="mt-2 block text-caption underline underline-offset-4">
           Back to history
         </Link>
       </ErrorNote>
@@ -222,13 +222,13 @@ export function ReportView({ id }: { id: string }) {
 
   return (
     <>
-      <Link href="/history" className="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] text-muted-foreground hover:text-foreground">
+      <Link href="/history" className="inline-flex items-center gap-1.5 text-caption text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-3" /> History
       </Link>
 
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="flex items-center gap-2 font-mono text-[0.6875rem] text-muted-foreground">
+          <p className="flex items-center gap-2 text-caption text-muted-foreground">
             <SourceIcon kind="github" className="size-3" />
             {view.repos.length > 1 ? `${view.repos.length} projects` : view.repos[0]} · {ROLE_LABEL[view.role]} ·{" "}
             {formatDate(view.createdAt)}
@@ -249,8 +249,8 @@ export function ReportView({ id }: { id: string }) {
         <Card className="mt-6 flex items-center gap-3 p-5" aria-live="polite">
           <Loader2 className="size-4 animate-spin" />
           <div>
-            <p className="text-[0.875rem] font-medium">Scoring your answers</p>
-            <p className="font-mono text-[0.6875rem] text-muted-foreground">Usually under a minute. This page updates by itself.</p>
+            <p className="text-body font-medium">Scoring your answers</p>
+            <p className="text-caption text-muted-foreground">Usually under a minute. This page updates by itself.</p>
           </div>
         </Card>
       )}
@@ -267,7 +267,7 @@ export function ReportView({ id }: { id: string }) {
       {view.status === "report_failed" && (
         <>
           <ErrorNote message="We couldn't score this interview.">
-            <p className="mt-1 font-mono text-[0.6875rem] text-muted-foreground">{view.failure?.reason}</p>
+            <p className="mt-1 text-caption text-muted-foreground">{view.failure?.reason}</p>
           </ErrorNote>
           <Card className="mt-3">
             <CardHead title="Transcript" hint="Your answers are saved" />
@@ -278,7 +278,7 @@ export function ReportView({ id }: { id: string }) {
 
       {view.status === "failed" && (
         <ErrorNote message="This interview couldn't be prepared.">
-          <p className="mt-1 font-mono text-[0.6875rem] text-muted-foreground">{view.failure?.reason}</p>
+          <p className="mt-1 text-caption text-muted-foreground">{view.failure?.reason}</p>
         </ErrorNote>
       )}
     </>

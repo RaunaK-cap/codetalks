@@ -208,7 +208,7 @@ export function CallRoom({ id }: { id: string }) {
     return (
       <div className="grid h-dvh place-items-center p-6 text-center">
         <div>
-          <p className="text-[0.9375rem] font-medium">
+          <p className="text-title font-medium">
             {loadError.status === 404
               ? "This interview doesn't exist."
               : errorMessage(loadError)}
@@ -251,7 +251,7 @@ export function CallRoom({ id }: { id: string }) {
             <LogoMark />
           </Link>
           <span className="h-4 w-px bg-foreground/10" />
-          <p className="truncate font-mono text-[0.75rem]">
+          <p className="truncate text-label">
             {title}{" "}
             <span className="text-muted-foreground">
               · {ROLE_LABEL[view.role]}
@@ -261,7 +261,7 @@ export function CallRoom({ id }: { id: string }) {
         <div className="flex items-center gap-2">
           <span
             className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-2.5 py-1 font-mono text-[0.6875rem] tabular-nums",
+              "inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-caption tabular-nums",
               warn
                 ? "border-destructive/30 text-destructive"
                 : "border-foreground/[0.08]",
@@ -300,7 +300,7 @@ export function CallRoom({ id }: { id: string }) {
             />
             {phase !== "live" && (
               <p
-                className="mt-4 font-mono text-[0.75rem] text-muted-foreground"
+                className="mt-4 text-label text-muted-foreground"
                 aria-live="polite"
               >
                 {phase === "lobby" && "Ready when you are"}
@@ -318,7 +318,7 @@ export function CallRoom({ id }: { id: string }) {
             <div className="rounded-[12px] bg-card/75 p-4 sm:p-5">
               {phase === "lobby" && plan ? (
                 <>
-                  <p className="font-mono text-[0.6875rem] text-muted-foreground">
+                  <p className="text-caption text-muted-foreground">
                     {plan.questions.length} questions · about 5 minutes
                   </p>
                   <p className="mt-3 text-[1rem] leading-snug font-medium">
@@ -332,14 +332,14 @@ export function CallRoom({ id }: { id: string }) {
                   <p className="text-[1rem] font-medium">
                     This call was interrupted.
                   </p>
-                  <p className="mt-1 font-mono text-[0.6875rem] text-muted-foreground">
+                  <p className="mt-1 text-caption text-muted-foreground">
                     A dropped call can't be rejoined. End it now to get a report
                     on what was said.
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="font-mono text-[0.6875rem] text-muted-foreground">
+                  <p className="text-caption text-muted-foreground">
                     Interviewer
                   </p>
                   <AnimatePresence mode="wait" initial={false}>
@@ -406,14 +406,14 @@ export function CallRoom({ id }: { id: string }) {
             )}
           </div>
           {warn && (
-            <p className="relative mt-3 font-mono text-[0.6875rem] text-destructive">
+            <p className="relative mt-3 text-caption text-destructive">
               About a minute left. The call ends at 4:45.
             </p>
           )}
           {phase === "live" && silent && !muted && (
             <p
               role="alert"
-              className="relative mt-3 font-mono text-[0.6875rem] text-destructive"
+              className="relative mt-3 text-caption text-destructive"
             >
               We can't hear you. Check that the right microphone is selected and
               not muted.
@@ -422,7 +422,7 @@ export function CallRoom({ id }: { id: string }) {
           {error && (
             <p
               role="alert"
-              className="relative mt-3 max-w-md text-center font-mono text-[0.6875rem] text-destructive"
+              className="relative mt-3 max-w-md text-center text-caption text-destructive"
             >
               {error}
             </p>
@@ -431,8 +431,8 @@ export function CallRoom({ id }: { id: string }) {
 
         <aside className="flex min-h-0 flex-col border-t border-foreground/[0.06] bg-muted lg:border-t-0 lg:border-l">
           <div className="flex items-center justify-between px-5 pt-4 pb-3">
-            <h2 className="text-[0.8125rem] font-medium">Live transcript</h2>
-            <span className="font-mono text-[0.625rem] text-muted-foreground">
+            <h2 className="text-body-sm font-medium">Live transcript</h2>
+            <span className="text-micro text-muted-foreground">
               Saved as you talk
             </span>
           </div>
@@ -441,7 +441,7 @@ export function CallRoom({ id }: { id: string }) {
             className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-5 max-lg:max-h-64"
           >
             {lines.length === 0 && !interim && (
-              <li className="font-mono text-[0.6875rem] text-muted-foreground">
+              <li className="text-caption text-muted-foreground">
                 {phase === "lobby"
                   ? "The transcript appears here once the call starts."
                   : "Nothing said yet."}
@@ -459,12 +459,12 @@ export function CallRoom({ id }: { id: string }) {
                     l.speaker === "candidate" ? "items-end" : "items-start",
                   )}
                 >
-                  <span className="mb-1 font-mono text-[0.5625rem] text-muted-foreground uppercase">
+                  <span className="mb-1 text-micro text-muted-foreground uppercase">
                     {l.speaker === "interviewer" ? "Interviewer" : "You"}
                   </span>
                   <span
                     className={cn(
-                      "max-w-[90%] rounded-2xl px-3.5 py-2 text-[0.8125rem] leading-relaxed",
+                      "max-w-[90%] rounded-2xl px-3.5 py-2 text-body-sm leading-relaxed",
                       l.speaker === "interviewer"
                         ? "rounded-tl-md border border-foreground/[0.07] bg-card"
                         : "rounded-tr-md bg-foreground text-background",
@@ -508,7 +508,7 @@ export function CallRoom({ id }: { id: string }) {
                       ? "Your report is ready"
                       : "We couldn't score this one"}
                 </h2>
-                <p className="mt-1 font-mono text-[0.6875rem] text-muted-foreground">
+                <p className="mt-1 text-caption text-muted-foreground">
                   {!reportReady
                     ? `${lines.length} lines saved · ${fmt(elapsed)} on the call`
                     : scored.status === "reported"
