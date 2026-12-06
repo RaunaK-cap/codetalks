@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/app/card";
 import { SourcesView } from "@/components/app/sources-view";
 
-export const metadata: Metadata = { title: "Sources · CodeTalk" };
+export const metadata: Metadata = { title: "Sources" };
 
 export default function SourcesPage() {
   return (

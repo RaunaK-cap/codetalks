@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/app/card";
 import { SettingsForm } from "@/components/app/settings-form";
 
-export const metadata: Metadata = { title: "Settings · CodeTalk" };
+export const metadata: Metadata = { title: "Settings" };
 
 export default function SettingsPage() {
   return (

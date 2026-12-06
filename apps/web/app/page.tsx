@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, Lock, Quote, Timer, Waypoints } from "lucide-react";
 import { Logo } from "@/components/logo";
@@ -14,6 +15,8 @@ import { IsoReport } from "@/components/landing/iso-report";
 import { ProductShot } from "@/components/landing/product-shot";
 import { Reveal } from "@/components/landing/reveal";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const PERKS = [
   { icon: Quote, title: "Questions cite your files", body: "Every question names the repo, file or README line it came from." },

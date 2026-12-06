@@ -8,7 +8,8 @@ import { Kicker } from "@/components/landing/frame";
 import { IsoQuestions } from "@/components/landing/iso-questions";
 
 export const metadata: Metadata = {
-  title: "Sign in · CodeTalk",
+  title: "Sign in",
+  alternates: { canonical: "/auth" },
 };
 
 export default async function AuthPage({

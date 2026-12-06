@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/app/card";
 import { HistoryList } from "@/components/app/history-list";
 import { buttonVariants } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "History · CodeTalk" };
+export const metadata: Metadata = { title: "History" };
 
 export default function HistoryPage() {
   return (
