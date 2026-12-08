@@ -1,5 +1,5 @@
 import { env } from "../lib/env";
-import { tooMany } from "../lib/http-error";
+import { HttpError } from "../lib/http-error";
 import { prisma } from "@repo/db";
 
 /*
@@ -23,7 +23,7 @@ export async function assertCallBudget(userId: string): Promise<void> {
 
   const mine = today.filter((i) => i.candidate.userId === userId).length;
   if (mine >= env.CALLS_PER_USER_PER_DAY) {
-    throw tooMany("daily_call_limit", `You can take ${env.CALLS_PER_USER_PER_DAY} interviews a day. Come back tomorrow.`);
+    throw new HttpError(429, "daily_call_limit", `You can take ${env.CALLS_PER_USER_PER_DAY} interviews a day. Come back tomorrow.`);
   }
 
   const now = Date.now();
@@ -33,6 +33,6 @@ export async function assertCallBudget(userId: string): Promise<void> {
     return sum + (end - start);
   }, 0);
   if (usedMs + MAX_CALL_MS > env.CALL_MINUTES_PER_DAY * 60_000) {
-    throw tooMany("daily_minutes_used", "Today's interview minutes are used up. Try again tomorrow.");
+    throw new HttpError(429, "daily_minutes_used", "Today's interview minutes are used up. Try again tomorrow.");
   }
 }

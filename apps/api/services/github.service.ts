@@ -1,11 +1,11 @@
 import { parseGithubLogin, type GithubProfile, type GithubRepo } from "@repo/contracts";
 import * as github from "../lib/github";
-import { badRequest } from "../lib/http-error";
+import { HttpError } from "../lib/http-error";
 
 /* Profile + repos for a GitHub user, in our own shape. */
 export async function loadGithubProfile(input: string, token?: github.GhToken): Promise<GithubProfile> {
   const login = parseGithubLogin(input);
-  if (!login) throw badRequest("invalid_github", "Enter a GitHub username or profile URL.");
+  if (!login) throw new HttpError(400, "invalid_github", "Enter a GitHub username or profile URL.");
 
   const [user, repos] = await Promise.all([github.getUser(login, token), github.listRepos(login, token)]);
 
@@ -52,14 +52,14 @@ export function pickRepos(profile: GithubProfile, wanted?: string): GithubRepo[]
   if (wanted) {
     const name = wanted.includes("/") ? wanted.split("/")[1] : wanted;
     const repo = profile.repos.find((r) => r.name.toLowerCase() === name?.toLowerCase());
-    if (!repo) throw badRequest("unknown_repo", `"${wanted}" is not one of @${profile.login}'s public repos.`);
+    if (!repo) throw new HttpError(400, "unknown_repo", `"${wanted}" is not one of @${profile.login}'s public repos.`);
     return [repo];
   }
   const own = profile.repos
     .filter((r) => !r.isFork)
     .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt))
     .slice(0, LATEST_REPOS);
-  if (!own.length) throw badRequest("no_repos", `@${profile.login} has no public repos of their own.`);
+  if (!own.length) throw new HttpError(400, "no_repos", `@${profile.login} has no public repos of their own.`);
   return own;
 }
 
@@ -67,7 +67,7 @@ export function pickRepos(profile: GithubProfile, wanted?: string): GithubRepo[]
 export function reposByName(profile: GithubProfile, fullNames: string[]): GithubRepo[] {
   return fullNames.map((full) => {
     const repo = profile.repos.find((r) => r.fullName.toLowerCase() === full.toLowerCase());
-    if (!repo) throw badRequest("unknown_repo", `${full} is no longer one of @${profile.login}'s public repos.`);
+    if (!repo) throw new HttpError(400, "unknown_repo", `${full} is no longer one of @${profile.login}'s public repos.`);
     return repo;
   });
 }

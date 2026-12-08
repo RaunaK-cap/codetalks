@@ -1,9 +1,9 @@
 import { rateLimit } from "express-rate-limit";
-import { tooMany } from "../lib/http-error";
+import { HttpError } from "../lib/http-error";
 
 /*
  * Per-IP request limits, kept in memory (fine for one server instance).
- * Cheap reads get a loose limit; routes that cost money (GitHub, Grok, Fish) get tight ones.
+ * Cheap reads get a loose limit; routes that cost money (GitHub, OpenAI, Fish) get tight ones.
  * The daily voice budget in services/budget.service.ts is a separate, stricter cap on calls.
  */
 
@@ -17,7 +17,7 @@ function limiter(name: string, limit: number, windowMs: number) {
     legacyHeaders: false,
     handler: (_req, _res, next, options) => {
       const minutes = Math.ceil(options.windowMs / MINUTE);
-      next(tooMany("rate_limited", `Too many ${name} requests. Try again in ${minutes} min.`));
+      next(new HttpError(429, "rate_limited", `Too many ${name} requests. Try again in ${minutes} min.`));
     },
   });
 }
@@ -31,7 +31,7 @@ export const githubLimit = limiter("GitHub lookup", 10, 10 * MINUTE);
 /** POST /candidates/:id/linkedin: an LLM vision call on up to 4 images. */
 export const linkedinLimit = limiter("LinkedIn upload", 5, 30 * MINUTE);
 
-/** POST /interviews: GitHub reads plus two Grok calls. */
+/** POST /interviews: GitHub reads plus two OpenAI calls. */
 export const prepareLimit = limiter("interview setup", 6, 30 * MINUTE);
 
 /** POST /interviews/:id/call: creates a paid voice session. */

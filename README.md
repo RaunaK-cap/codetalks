@@ -74,7 +74,7 @@ All routes except `/health`, `/providers` and `/auth/*` need a signed-in session
 | GET | `/api/providers` | Which social sign-ins are configured |
 | GET | `/api/me` | The user, their candidate profile (or null), and whether they signed in with GitHub (auto-connects GitHub) |
 | POST | `/api/me/github` `{ github }` | Reads a GitHub user + repos (REST) and saves it as the user's profile |
-| POST | `/api/me/linkedin` | Multipart `screenshots` (1–4 images) → Gemini vision → LinkedIn profile |
+| POST | `/api/me/linkedin` | Multipart `screenshots` (1–4 images) → OpenAI vision → LinkedIn profile |
 | GET | `/api/me/interviews` | History list with scores |
 | POST | `/api/interviews` `{ role, repo? }` | 202, prepares in the background (latest 3 repos, or `repo` for a deep dive) |
 | GET | `/api/interviews/:id` | Status + what that status allows (poll this) |
@@ -90,7 +90,7 @@ Fish agent: publish it, set `conversation.max_duration_seconds` to 300.
 ## 2b. Deploy
 
 ```
-codetalks.raunakk.xyz (Vercel, apps/web) ──/api/* rewrite──► Render (apps/api) ──► Neon, Gemini, Fish, GitHub
+codetalks.raunakk.xyz (Vercel, apps/web) ──/api/* rewrite──► Render (apps/api) ──► Neon, OpenAI, Fish, GitHub
 ```
 
 - **API on Render**: `render.yaml` Blueprint (Starter plan). Builds from the repo root so Bun workspaces resolve; runs `prisma migrate deploy` before each release; health check `/api/health`. Secrets are entered in the Render dashboard.
@@ -135,8 +135,8 @@ codetalks.raunakk.xyz (Vercel, apps/web) ──/api/* rewrite──► Render (a
 | Auth | Better Auth, self-hosted in Express: email or username + password, GitHub, Google |
 | GitHub | Octokit GraphQL, one snapshot call, cached 24h in Postgres |
 | PDFs | `pdf-parse`, parsed in memory, 5 MB cap |
-| Text LLM | Google Gemini via its OpenAI-compatible API (`GOOGLE_API_KEY`): fact sheet, question plan, scoring, LinkedIn screenshots |
-| Voice | Fish Audio Fish Agents (Live 3). Grok Voice behind the same adapter as fallback |
+| Text LLM | OpenAI (`OPENAI_API_KEY`, model `gpt-6-luna` by default) through the Responses API with Zod structured output: fact sheet, question plan, scoring, LinkedIn screenshots |
+| Voice | Fish Audio Fish Agents (Live 3) |
 | Hosting | Render, two web services (web, api), custom domain |
 
 ### v1 slice
@@ -164,14 +164,13 @@ The DB row stores `status` plus nullable JSON columns. `toInterview(row)` parses
 
 ```text
 packages/contracts/        Zod: Source, FactSheet, Plan, Line, Report, API shapes (shared by web + api)
-apps/api/src/
-  server.ts                Express wiring only
-  interview/               machine.ts (pure transitions), service.ts (the aggregate), routes.ts (5 handlers)
-  sources/                 github.ts, pdf.ts, factSheet.ts
-  llm/                     client.ts, untrusted.ts (wraps raw text as data), prompts.ts
-  voice/                   provider.ts (VoiceProvider), fish.ts, grok.ts (stub)
-  guard.ts                 per-IP and global daily minute budget
-  db.ts                    Prisma client
+apps/api/
+  app.ts                   Express wiring only
+  routes/, controllers/    the HTTP layer; controllers parse the body and call a service
+  services/                interview.service.ts (every status change), prep, scoring, github, linkedin, budget
+  lib/                     llm.ts (OpenAI), fish.ts, github.ts, prompts.ts, untrusted.ts (wraps raw text as data)
+  middleware/              requireAuth, rate limits, upload, error handler
+packages/db/               Prisma client and schema
 apps/web/app/              landing, auth, interview room, report
 ```
 
@@ -211,7 +210,7 @@ type Report = { overall; dimensions: { dimension; score: 1-5; quote; gap }[]; pe
 - SDK `message` events are `{ role, text }` with no id or time. History `GET /v1/agent/sessions/{id}` returns `role`, `content`, `turn_id`, `created_at`. Reconnects do not replay events, so reconcile at the end.
 - End with `POST /v1/agent/sessions/{id}/end`. Webhooks are optional (`call.analyzed` has items only after the call).
 - Custom LLM endpoint (later) must be public HTTPS with time to first token under 800 ms.
-- Pricing: list $0.07/min, Live 3 promo $0.035/min through Dec 31 2026. A 5-minute call is about $0.18 promo, $0.35 list. Grok Voice is about $0.08/min. One-time $5 trial per account.
+- Pricing: list $0.07/min, Live 3 promo $0.035/min through Dec 31 2026. A 5-minute call is about $0.18 promo, $0.35 list. One-time $5 trial per account.
 - Docs: [overview](https://docs.fish.audio/agents/overview), [quickstart](https://docs.fish.audio/agents/quickstart), [authenticated sessions](https://docs.fish.audio/agents/deploy/authenticated-sessions), [web SDK](https://docs.fish.audio/agents/deploy/web-sdk), [conversation history](https://docs.fish.audio/agents/monitor/conversation-history), [webhooks](https://docs.fish.audio/agents/monitor/webhooks), [custom LLM](https://docs.fish.audio/agents/build/custom-llm), [pricing](https://docs.fish.audio/agents/pricing).
 
 ### Later data model (after v1)

@@ -1,6 +1,6 @@
 import { GithubProfile, LinkedinProfile, type CandidateView, type MeView } from "@repo/contracts";
 import { getAuthenticatedLogin } from "../lib/github";
-import { conflict, notFound } from "../lib/http-error";
+import { HttpError } from "../lib/http-error";
 import { prisma } from "@repo/db";
 import { loadGithubProfile } from "./github.service";
 import { extractLinkedinProfile, type Screenshot } from "./linkedin.service";
@@ -29,7 +29,7 @@ export async function githubTokenOf(userId: string): Promise<string | null> {
 
 export async function candidateOf(userId: string) {
   const row = await prisma.candidate.findUnique({ where: { userId } });
-  if (!row) throw notFound("GitHub profile");
+  if (!row) throw new HttpError(404, "not_found", "GitHub profile not found");
   return row;
 }
 
@@ -40,7 +40,7 @@ export async function connectGithub(userId: string, input: string): Promise<Cand
 
   const taken = await prisma.candidate.findUnique({ where: { githubLogin: login }, select: { userId: true } });
   if (taken && taken.userId !== userId) {
-    throw conflict("github_taken", `@${github.login} is already connected to another account.`);
+    throw new HttpError(409, "github_taken", `@${github.login} is already connected to another account.`);
   }
 
   const row = await prisma.candidate.upsert({

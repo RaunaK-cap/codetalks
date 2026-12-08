@@ -1,92 +1,82 @@
 import { FactSheet, Plan, type GithubProfile, type LinkedinProfile, type Role } from "@repo/contracts";
 import { factSheetSystem, factsForPlanner, planSystem } from "../lib/prompts";
 import { untrusted } from "../lib/untrusted";
-import { generateObject } from "../lib/llm";
+import { askForJson } from "../lib/llm";
 import type { RepoMaterial } from "./github.service";
 
-/* Turns raw sources into a fact sheet, then the fact sheet into a question plan. */
+// Step 1 turns GitHub (and LinkedIn) into a fact sheet. Step 2 turns the fact sheet into questions.
 
+// The model writes everything except the code samples, which we copy in ourselves.
 const FactSheetDraft = FactSheet.omit({ codeSamples: true });
 
-function profileText(github: GithubProfile, covered: Set<string>): string {
-  const others = github.repos
-    .filter((r) => !r.isFork && !covered.has(r.fullName))
+function profileText(github: GithubProfile, covered: string[]): string {
+  const otherRepos = github.repos
+    .filter((r) => !r.isFork && !covered.includes(r.fullName))
     .slice(0, 8)
-    .map((r) => `${r.name}${r.language ? ` (${r.language})` : ""}`)
-    .join(", ");
-  return [
-    `GitHub: @${github.login}${github.name ? ` (${github.name})` : ""}`,
-    github.bio && `Bio: ${github.bio}`,
-    github.company && `Company: ${github.company}`,
+    .map((r) => (r.language ? `${r.name} (${r.language})` : r.name));
+
+  const lines = [`GitHub: @${github.login}${github.name ? ` (${github.name})` : ""}`];
+  if (github.bio) lines.push(`Bio: ${github.bio}`);
+  if (github.company) lines.push(`Company: ${github.company}`);
+  lines.push(
     `Public repos: ${github.publicRepos}. Followers: ${github.followers}. On GitHub since ${github.createdAt.slice(0, 4)}.`,
-    others && `Other repos: ${others}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  );
+  if (otherRepos.length) lines.push(`Other repos: ${otherRepos.join(", ")}`);
+  return lines.join("\n");
 }
 
-function repoSections(m: RepoMaterial, readmeChars: number): string[] {
-  const { repo } = m;
-  return [
-    untrusted(
-      `repo:${repo.fullName}`,
-      [
-        `${repo.fullName}: ${repo.description ?? "no description"}`,
-        `Languages: ${m.languages.join(", ") || "unknown"}. Stars: ${repo.stars}. Last push: ${repo.pushedAt.slice(0, 10)}.`,
-      ].join("\n"),
-    ),
-    m.readme ? untrusted(`readme:${repo.fullName}`, m.readme, readmeChars) : untrusted(`readme:${repo.fullName}`, "(no README)"),
-    ...m.files.map((f) => untrusted(`code:${repo.fullName}/${f.path}`, f.excerpt)),
+function repoText(m: RepoMaterial, readmeChars: number): string[] {
+  const name = m.repo.fullName;
+  const about =
+    `${name}: ${m.repo.description ?? "no description"}\n` +
+    `Languages: ${m.languages.join(", ") || "unknown"}. Stars: ${m.repo.stars}. Last push: ${m.repo.pushedAt.slice(0, 10)}.`;
+
+  const parts = [
+    untrusted(`repo:${name}`, about),
+    untrusted(`readme:${name}`, m.readme ?? "(no README)", readmeChars),
   ];
+  for (const file of m.files) {
+    parts.push(untrusted(`code:${name}/${file.path}`, file.excerpt));
+  }
+  return parts;
 }
 
-export async function buildFactSheet(input: {
-  role: Role;
-  github: GithubProfile;
-  materials: RepoMaterial[];
-  linkedin: LinkedinProfile | null;
-}): Promise<FactSheet> {
-  const { role, github, materials, linkedin } = input;
-  const covered = new Set(materials.map((m) => m.repo.fullName));
-  // Split the README budget across repos so one long README can't crowd out the others.
+export async function buildFactSheet(
+  role: Role,
+  github: GithubProfile,
+  materials: RepoMaterial[],
+  linkedin: LinkedinProfile | null,
+): Promise<FactSheet> {
+  const covered = materials.map((m) => m.repo.fullName);
+  // Split the README budget so one long README can't crowd out the others.
   const readmeChars = Math.floor(18_000 / materials.length);
 
-  const sections = [
-    untrusted("github_profile", profileText(github, covered)),
-    ...materials.flatMap((m) => repoSections(m, readmeChars)),
-    linkedin ? untrusted("linkedin", JSON.stringify(linkedin), 6_000) : null,
-  ].filter((s) => s !== null);
+  const parts = [untrusted("github_profile", profileText(github, covered))];
+  for (const m of materials) parts.push(...repoText(m, readmeChars));
+  if (linkedin) parts.push(untrusted("linkedin", JSON.stringify(linkedin), 6_000));
 
-  const draft = await generateObject({
-    name: "fact_sheet",
-    schema: FactSheetDraft,
-    system: factSheetSystem(role, materials.length),
-    content: sections.join("\n\n"),
-  });
+  const draft = await askForJson("fact_sheet", FactSheetDraft, factSheetSystem(role, materials.length), parts.join("\n\n"));
 
-  return {
-    ...draft,
-    codeSamples: materials.flatMap((m) => m.files.map((f) => ({ path: `${m.repo.fullName}/${f.path}`, excerpt: f.excerpt }))),
-  };
+  const codeSamples = materials.flatMap((m) =>
+    m.files.map((f) => ({ path: `${m.repo.fullName}/${f.path}`, excerpt: f.excerpt })),
+  );
+  return { ...draft, codeSamples };
 }
 
-export async function writePlan(input: { role: Role; repos: string[]; factSheet: FactSheet }): Promise<Plan> {
-  const { role, repos, factSheet } = input;
-  const plan = await generateObject({
-    name: "question_plan",
-    schema: Plan,
-    system: planSystem(role, repos.length),
-    content: [
-      `Projects: ${repos.join(", ")}`,
-      untrusted("fact_sheet", factsForPlanner(factSheet)),
-      untrusted("code_paths", factSheet.codeSamples.map((c) => c.path).join("\n") || "none"),
-    ].join("\n\n"),
-  });
+export async function writePlan(role: Role, repos: string[], factSheet: FactSheet): Promise<Plan> {
+  const codePaths = factSheet.codeSamples.map((c) => c.path).join("\n") || "none";
+  const input = [
+    `Projects: ${repos.join(", ")}`,
+    untrusted("fact_sheet", factsForPlanner(factSheet)),
+    untrusted("code_paths", codePaths),
+  ].join("\n\n");
 
-  // Keep only fact ids that exist, so the report can link questions to evidence.
-  const known = new Set(factSheet.facts.map((f) => f.id));
-  return {
-    ...plan,
-    questions: plan.questions.map((q) => ({ ...q, factIds: q.factIds.filter((id) => known.has(id)) })),
-  };
+  const plan = await askForJson("question_plan", Plan, planSystem(role, repos.length), input);
+
+  // Drop fact ids the model made up, so the report only links to real evidence.
+  const realIds = factSheet.facts.map((f) => f.id);
+  for (const q of plan.questions) {
+    q.factIds = q.factIds.filter((id) => realIds.includes(id));
+  }
+  return plan;
 }

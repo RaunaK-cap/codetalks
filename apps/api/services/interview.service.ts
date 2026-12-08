@@ -9,142 +9,146 @@ import {
   type InterviewSummary,
   type InterviewView,
   type Line,
-  type PlanPreview,
   type PrepareStep,
   type Role,
   type StartCallResponse,
   type VoiceSessionToken,
 } from "@repo/contracts";
-import { HttpError, conflict, notFound } from "../lib/http-error";
-import { assertMove } from "../lib/interview-machine";
-import { prisma } from "@repo/db";
+import { prisma, type Interview as InterviewRow, type Prisma } from "@repo/db";
+import * as fish from "../lib/fish";
+import { HttpError } from "../lib/http-error";
 import { interviewerPrompt } from "../lib/prompts";
 import { assertCallBudget } from "./budget.service";
 import { candidateOf, githubTokenOf } from "./candidate.service";
 import { loadRepoMaterial, pickRepos, reposByName } from "./github.service";
 import { buildFactSheet, writePlan } from "./prep.service";
 import { scoreInterview } from "./scoring.service";
-import { voice } from "./voice.service";
 
 /*
- * The interview aggregate. This is the only module that changes an interview's status.
- * Long work (prepare, finish) runs in the background; the page polls getInterview().
+ * Every status change of an interview happens in this file:
+ *
+ *   preparing → ready → live → finishing → reported
+ *       │         │                  └────→ report_failed (transcript kept)
+ *       └─────────┴──→ failed
+ *
+ * Preparing and scoring run in the background. The page polls getInterview() to see progress.
  */
-
-type Interview = Awaited<ReturnType<typeof load>>;
 
 const STALE_PREPARE_MS = 3 * 60_000;
 const STALE_FINISH_MS = 3 * 60_000;
-const MAX_LIVE_MS = 6 * 60_000; // calls are 5 minutes; past 6 the browser is gone
+const MAX_LIVE_MS = 6 * 60_000; // calls last 5 minutes; after 6 the browser is gone
 
-/* ---------- Views: what the page is allowed to see per status ---------- */
-
-function planPreview(plan: Plan): PlanPreview {
-  // strongAnswerMentions is the grader's answer key; it never leaves the server.
-  return {
-    opener: plan.opener,
-    questions: plan.questions.map(({ id, ask, dimension, factIds }) => ({ id, ask, dimension, factIds })),
-  };
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Unknown error";
 }
 
+// ---------- Loading ----------
+
+async function load(id: string): Promise<InterviewRow> {
+  const row = await prisma.interview.findUnique({ where: { id } });
+  if (!row) throw new HttpError(404, "not_found", "Interview not found");
+  return row;
+}
+
+// Someone else's interview looks the same as a missing one.
+async function loadOwned(id: string, userId: string): Promise<InterviewRow> {
+  const row = await prisma.interview.findFirst({ where: { id, candidate: { userId } } });
+  if (!row) throw new HttpError(404, "not_found", "Interview not found");
+  return row;
+}
+
+// Changes the status only if it is still `from`, so two requests can never both win.
+async function move(id: string, from: InterviewStatus, to: InterviewStatus, data: Prisma.InterviewUpdateManyMutationInput = {}) {
+  const { count } = await prisma.interview.updateMany({ where: { id, status: from }, data: { ...data, status: to } });
+  if (count === 0) throw new HttpError(409, "stale_state", `Interview is no longer ${from}.`);
+}
+
+function fail(stage: Failure["stage"], reason: string): { failure: Failure } {
+  return { failure: { stage, reason } };
+}
+
+// ---------- What the page sees ----------
+
+// The provider's transcript when we have it, otherwise the lines the browser saved live.
 async function transcript(interviewId: string): Promise<Line[]> {
   const rows = await prisma.line.findMany({ where: { interviewId }, orderBy: { seq: "asc" } });
-  const provider = rows.filter((r) => r.origin === "provider");
-  const chosen = provider.length ? provider : rows.filter((r) => r.origin === "live");
+  const fromProvider = rows.filter((r) => r.origin === "provider");
+  const chosen = fromProvider.length > 0 ? fromProvider : rows.filter((r) => r.origin === "live");
   return chosen.map((r) => ({ seq: r.seq, speaker: r.speaker as Line["speaker"], text: r.text }));
 }
 
-export async function toView(row: Interview): Promise<InterviewView> {
+export async function toView(row: InterviewRow): Promise<InterviewView> {
   const status = row.status as InterviewStatus;
   const base = {
     id: row.id,
     candidateId: row.candidateId,
-    status,
     role: row.role as Role,
     repos: row.repos,
     createdAt: row.createdAt.toISOString(),
   };
-  const plan = row.plan ? Plan.parse(row.plan) : null;
   const failure = (row.failure as Failure | null) ?? null;
 
-  switch (status) {
-    case "preparing":
-      return { ...base, status, step: row.step as PrepareStep | null };
-    case "ready":
-    case "live":
-      return {
-        ...base,
-        status,
-        summary: FactSheet.parse(row.factSheet).summary,
-        plan: planPreview(plan!),
-        startedAt: row.startedAt?.toISOString() ?? null,
-      };
-    case "finishing":
-      return { ...base, status, startedAt: row.startedAt!.toISOString(), endedAt: row.endedAt!.toISOString() };
-    case "reported":
-      return {
-        ...base,
-        status,
-        plan: plan!, // the call is over, so the answer key can be shown next to the answers
-        report: Report.parse(row.report),
-        lines: await transcript(row.id),
-        startedAt: row.startedAt!.toISOString(),
-        endedAt: row.endedAt!.toISOString(),
-      };
-    case "report_failed":
-      return { ...base, status, failure, lines: await transcript(row.id) };
-    case "failed":
-      return { ...base, status, failure };
+  if (status === "preparing") {
+    return { ...base, status, step: row.step as PrepareStep | null };
   }
+
+  if (status === "ready" || status === "live") {
+    const plan = Plan.parse(row.plan);
+    return {
+      ...base,
+      status,
+      summary: FactSheet.parse(row.factSheet).summary,
+      // strongAnswerMentions is the grader's answer key, so it stays on the server during the call.
+      plan: {
+        opener: plan.opener,
+        questions: plan.questions.map((q) => ({ id: q.id, ask: q.ask, dimension: q.dimension, factIds: q.factIds })),
+      },
+      startedAt: row.startedAt?.toISOString() ?? null,
+    };
+  }
+
+  if (status === "finishing") {
+    return { ...base, status, startedAt: row.startedAt!.toISOString(), endedAt: row.endedAt!.toISOString() };
+  }
+
+  if (status === "reported") {
+    return {
+      ...base,
+      status,
+      plan: Plan.parse(row.plan), // the call is over, so the answer key can be shown
+      report: Report.parse(row.report),
+      lines: await transcript(row.id),
+      startedAt: row.startedAt!.toISOString(),
+      endedAt: row.endedAt!.toISOString(),
+    };
+  }
+
+  if (status === "report_failed") {
+    return { ...base, status, failure, lines: await transcript(row.id) };
+  }
+
+  return { ...base, status: "failed", failure };
 }
 
-/* ---------- Status changes ---------- */
+// ---------- Create and prepare ----------
 
-/** Moves status only if it is still `from`, so two requests can never both win. */
-async function move(id: string, from: InterviewStatus, to: InterviewStatus, data: Parameters<typeof prisma.interview.updateMany>[0]["data"] = {}) {
-  assertMove(from, to);
-  const { count } = await prisma.interview.updateMany({ where: { id, status: from }, data: { ...data, status: to } });
-  if (count === 0) throw conflict("stale_state", `Interview is no longer ${from}.`);
-}
-
-async function load(id: string) {
-  const row = await prisma.interview.findUnique({ where: { id } });
-  if (!row) throw notFound("Interview");
-  return row;
-}
-
-/** Loads an interview only if it belongs to this user. Someone else's id looks like a missing one. */
-async function loadOwned(id: string, userId: string): Promise<Interview> {
-  const row = await prisma.interview.findFirst({ where: { id, candidate: { userId } } });
-  if (!row) throw notFound("Interview");
-  return row;
-}
-
-function reason(error: unknown): string {
-  return error instanceof Error ? error.message : "Unknown error";
-}
-
-/* ---------- Create and prepare ---------- */
-
-export async function createInterview(input: { userId: string; role: Role; repo?: string; ip: string }) {
-  const candidate = await candidateOf(input.userId);
-
-  // An interview only starts from a GitHub profile we have already read.
-  const github = GithubProfile.parse(candidate.github);
-  const repos = pickRepos(github, input.repo);
+export async function createInterview(userId: string, role: Role, repo: string | undefined, ip: string) {
+  const candidate = await candidateOf(userId);
+  const repos = pickRepos(GithubProfile.parse(candidate.github), repo);
 
   const row = await prisma.interview.create({
     data: {
       candidateId: candidate.id,
-      role: input.role,
+      role,
       repos: repos.map((r) => r.fullName),
       status: "preparing",
       step: "reading_repos",
-      clientIp: input.ip,
+      clientIp: ip,
     },
   });
 
-  void prepare(row.id).catch((e) => console.error(`prepare ${row.id} crashed:`, e));
+  // Runs in the background. The page polls for progress.
+  prepare(row.id).catch((e) => console.error(`prepare ${row.id} crashed:`, e));
   return toView(row);
 }
 
@@ -152,7 +156,7 @@ async function setStep(id: string, step: PrepareStep) {
   await prisma.interview.updateMany({ where: { id, status: "preparing" }, data: { step } });
 }
 
-async function prepare(id: string): Promise<void> {
+async function prepare(id: string) {
   try {
     const row = await prisma.interview.findUniqueOrThrow({ where: { id }, include: { candidate: true } });
     const github = GithubProfile.parse(row.candidate.github);
@@ -161,40 +165,46 @@ async function prepare(id: string): Promise<void> {
     const token = await githubTokenOf(row.candidate.userId);
     const role = row.role as Role;
 
-    // Code files only from the newest repo when covering several, to keep GitHub calls and tokens bounded.
-    const deepDive = repos.length === 1;
+    // How many code files to read per repo: 3 for a single-repo deep dive,
+    // otherwise 2 from the newest repo and none from the rest, to keep GitHub calls low.
     const materials = await Promise.all(
-      repos.map((r, i) => loadRepoMaterial(r, deepDive ? 3 : i === 0 ? 2 : 0, token)),
+      repos.map((repo, i) => {
+        const codeFiles = repos.length === 1 ? 3 : i === 0 ? 2 : 0;
+        return loadRepoMaterial(repo, codeFiles, token);
+      }),
     );
+
     await setStep(id, "building_fact_sheet");
-    const factSheet = await buildFactSheet({ role, github, materials, linkedin });
+    const factSheet = await buildFactSheet(role, github, materials, linkedin);
+
     await setStep(id, "writing_plan");
-    const plan = await writePlan({ role, repos: row.repos, factSheet });
+    const plan = await writePlan(role, row.repos, factSheet);
 
     await move(id, "preparing", "ready", { factSheet, plan, step: null });
   } catch (error) {
     console.error(`prepare ${id} failed:`, error);
-    await move(id, "preparing", "failed", {
-      failure: { stage: "prepare", reason: reason(error) } satisfies Failure,
-    }).catch(() => {});
+    await move(id, "preparing", "failed", fail("prepare", errorMessage(error))).catch(() => {});
   }
 }
 
-/* ---------- Call ---------- */
+// ---------- The call ----------
 
 export async function startCall(id: string, userId: string, ip: string): Promise<StartCallResponse> {
   const row = await prisma.interview.findFirst({ where: { id, candidate: { userId } }, include: { candidate: true } });
-  if (!row) throw notFound("Interview");
-  if (row.status !== "ready") throw conflict("not_ready", `Interview is ${row.status}; a call can only start when it is ready.`);
+  if (!row) throw new HttpError(404, "not_found", "Interview not found");
+  if (row.status !== "ready") {
+    throw new HttpError(409, "not_ready", `Interview is ${row.status}; a call can only start when it is ready.`);
+  }
 
   await assertCallBudget(userId);
 
   const github = GithubProfile.parse(row.candidate.github);
   const plan = Plan.parse(row.plan);
-  const { sessionId, clientToken } = await voice.start({
-    interviewId: id,
-    candidateId: row.candidateId,
-    title: `${github.login} · ${row.repos.map((r) => r.split("/")[1]).join(", ")}`,
+  const repoNames = row.repos.map((r) => r.split("/")[1]).join(", ");
+
+  const session = await fish.createSession({
+    name: `${github.login} · ${repoNames}`,
+    endUserId: row.candidateId,
     systemPrompt: interviewerPrompt({
       role: row.role as Role,
       candidateName: github.name ?? github.login,
@@ -202,22 +212,26 @@ export async function startCall(id: string, userId: string, ip: string): Promise
       plan,
     }),
     firstMessage: plan.opener,
+    metadata: { interviewId: id },
   });
 
   try {
-    await move(id, "ready", "live", { providerSessionId: sessionId, startedAt: new Date(), clientIp: ip });
+    await move(id, "ready", "live", { providerSessionId: session.session_id, startedAt: new Date(), clientIp: ip });
   } catch (error) {
-    await voice.end(sessionId).catch(() => {});
+    // Someone else started this call first. Close the session we just opened.
+    await fish.endSession(session.session_id).catch(() => {});
     throw error;
   }
-  return { session: clientToken as VoiceSessionToken, interview: await toView(await load(id)) };
+
+  // The session token goes to the browser unchanged.
+  return { session: session as VoiceSessionToken, interview: await toView(await load(id)) };
 }
 
-/** Saves one finalized line from the browser. Retries with the same seq are ignored. */
-export async function appendLine(id: string, userId: string, line: Line): Promise<void> {
+// Saves one finished line from the browser. A retry with the same seq is ignored.
+export async function appendLine(id: string, userId: string, line: Line) {
   const row = await loadOwned(id, userId);
   if (row.status !== "live" && row.status !== "finishing") {
-    throw conflict("not_live", `Interview is ${row.status}; lines can only be added during the call.`);
+    throw new HttpError(409, "not_live", `Interview is ${row.status}; lines can only be added during the call.`);
   }
   await prisma.line.upsert({
     where: { interviewId_origin_seq: { interviewId: id, origin: "live", seq: line.seq } },
@@ -226,7 +240,7 @@ export async function appendLine(id: string, userId: string, line: Line): Promis
   });
 }
 
-/** Ends the call. Safe to call more than once. */
+// Ends the call. Safe to call more than once.
 export async function endInterview(id: string, userId: string) {
   await loadOwned(id, userId);
   return endCall(id);
@@ -234,74 +248,83 @@ export async function endInterview(id: string, userId: string) {
 
 async function endCall(id: string) {
   const row = await load(id);
+
   if (row.status === "live") {
-    await move(id, "live", "finishing", { endedAt: new Date() }).catch((e) => {
-      // Another request ended it first; that's fine.
-      if (!(e instanceof HttpError && e.code === "stale_state")) throw e;
-    });
-    void finish(id).catch((e) => console.error(`finish ${id} crashed:`, e));
-  } else if (!["finishing", "reported", "report_failed"].includes(row.status)) {
-    throw conflict("not_live", `Interview is ${row.status}; there is no call to end.`);
+    try {
+      await move(id, "live", "finishing", { endedAt: new Date() });
+    } catch (error) {
+      // Another request ended it first. That's fine.
+      if (!(error instanceof HttpError && error.code === "stale_state")) throw error;
+    }
+    finish(id).catch((e) => console.error(`finish ${id} crashed:`, e));
+  } else if (row.status !== "finishing" && row.status !== "reported" && row.status !== "report_failed") {
+    throw new HttpError(409, "not_live", `Interview is ${row.status}; there is no call to end.`);
   }
+
   return toView(await load(id));
 }
 
-/** Replaces the browser's live lines with the provider's transcript of record, when it has one. */
-async function reconcile(id: string, sessionId: string): Promise<void> {
-  const turns = await voice.transcript(sessionId);
-  if (!turns.length) return;
+// Swaps the browser's live lines for Fish's own transcript, when Fish has one.
+async function saveProviderTranscript(id: string, sessionId: string) {
+  const messages = await fish.getHistory(sessionId);
+  if (messages.length === 0) return;
+
+  const lines = messages.map((m, seq) => ({
+    interviewId: id,
+    origin: "provider",
+    seq,
+    speaker: m.role === "user" ? "candidate" : "interviewer",
+    text: m.content,
+    at: m.createdAt,
+  }));
+
   await prisma.$transaction([
     prisma.line.deleteMany({ where: { interviewId: id, origin: "provider" } }),
-    prisma.line.createMany({
-      data: turns.map((t, seq) => ({ interviewId: id, origin: "provider", seq, speaker: t.speaker, text: t.text, at: t.at })),
-    }),
+    prisma.line.createMany({ data: lines }),
   ]);
 }
 
-async function finish(id: string): Promise<void> {
+async function finish(id: string) {
   const row = await load(id);
   if (row.status !== "finishing") return;
 
   if (row.providerSessionId) {
-    await voice.end(row.providerSessionId).catch((e) => console.warn(`end session ${id}:`, reason(e)));
+    await fish.endSession(row.providerSessionId).catch((e) => console.warn(`end session ${id}:`, errorMessage(e)));
     // If this fails, the live lines from the browser are still there to score.
-    await reconcile(id, row.providerSessionId).catch((e) => console.warn(`reconcile ${id}:`, reason(e)));
+    await saveProviderTranscript(id, row.providerSessionId).catch((e) =>
+      console.warn(`save transcript ${id}:`, errorMessage(e)),
+    );
   }
 
   try {
     const lines = await transcript(id);
     if (!lines.some((l) => l.speaker === "candidate")) {
-      await move(id, "finishing", "report_failed", {
-        failure: { stage: "report", reason: "No answers were recorded during the call." } satisfies Failure,
-      });
+      await move(id, "finishing", "report_failed", fail("report", "No answers were recorded during the call."));
       return;
     }
-    const report = await scoreInterview({ plan: Plan.parse(row.plan), lines });
+    const report = await scoreInterview(Plan.parse(row.plan), lines);
     await move(id, "finishing", "reported", { report });
   } catch (error) {
     console.error(`score ${id} failed:`, error);
-    await move(id, "finishing", "report_failed", {
-      failure: { stage: "report", reason: reason(error) } satisfies Failure,
-    }).catch(() => {});
+    await move(id, "finishing", "report_failed", fail("report", errorMessage(error))).catch(() => {});
   }
 }
 
-/* ---------- Reads, with recovery for work that died with the process ---------- */
+// ---------- Reads ----------
 
-async function recoverIfStale(row: Interview): Promise<void> {
+// Background work dies if the server restarts. When the page polls, unstick anything left hanging.
+async function recoverIfStale(row: InterviewRow) {
   const now = Date.now();
-  const idle = now - row.updatedAt.getTime();
+  const idleMs = now - row.updatedAt.getTime();
 
-  if (row.status === "preparing" && idle > STALE_PREPARE_MS) {
-    await move(row.id, "preparing", "failed", {
-      failure: { stage: "prepare", reason: "Preparing took too long. Please try again." } satisfies Failure,
-    }).catch(() => {});
+  if (row.status === "preparing" && idleMs > STALE_PREPARE_MS) {
+    await move(row.id, "preparing", "failed", fail("prepare", "Preparing took too long. Please try again.")).catch(() => {});
   } else if (row.status === "live" && row.startedAt && now - row.startedAt.getTime() > MAX_LIVE_MS) {
     await endCall(row.id).catch(() => {});
-  } else if (row.status === "finishing" && idle > STALE_FINISH_MS) {
-    await move(row.id, "finishing", "report_failed", {
-      failure: { stage: "report", reason: "Scoring took too long. Your transcript is saved." } satisfies Failure,
-    }).catch(() => {});
+  } else if (row.status === "finishing" && idleMs > STALE_FINISH_MS) {
+    await move(row.id, "finishing", "report_failed", fail("report", "Scoring took too long. Your transcript is saved.")).catch(
+      () => {},
+    );
   }
 }
 
@@ -316,6 +339,7 @@ export async function listInterviews(userId: string): Promise<InterviewSummary[]
     orderBy: { createdAt: "desc" },
     take: 50,
   });
+
   return rows.map((r) => ({
     id: r.id,
     status: r.status as InterviewStatus,
@@ -324,6 +348,6 @@ export async function listInterviews(userId: string): Promise<InterviewSummary[]
     createdAt: r.createdAt.toISOString(),
     startedAt: r.startedAt?.toISOString() ?? null,
     endedAt: r.endedAt?.toISOString() ?? null,
-    scores: r.report ? Report.parse(r.report).scores.map(({ dimension, score }) => ({ dimension, score })) : null,
+    scores: r.report ? Report.parse(r.report).scores.map((s) => ({ dimension: s.dimension, score: s.score })) : null,
   }));
 }

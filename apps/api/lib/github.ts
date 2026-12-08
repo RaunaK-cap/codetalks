@@ -1,5 +1,5 @@
 import { env } from "./env";
-import { HttpError, notFound, upstream } from "./http-error";
+import { HttpError } from "./http-error";
 
 /*
  * Thin client for the GitHub REST API. Public data only.
@@ -66,7 +66,7 @@ async function request(path: string, token: GhToken, accept?: string): Promise<R
     const minutes = Math.max(1, Math.ceil((reset - Date.now()) / 60_000));
     throw new HttpError(429, "github_rate_limited", `GitHub rate limit reached. Try again in ${minutes} min.`);
   }
-  if (!res.ok) throw upstream("github_error", `GitHub returned ${res.status} for ${path}`);
+  if (!res.ok) throw new HttpError(502, "github_error", `GitHub returned ${res.status} for ${path}`);
   return res;
 }
 
@@ -82,14 +82,14 @@ async function raw(path: string, token: GhToken): Promise<string | null> {
 
 export async function getUser(login: string, token?: GhToken): Promise<GhUser> {
   const user = await json<GhUser>(`/users/${encodeURIComponent(login)}`, token);
-  if (!user) throw notFound(`GitHub user "${login}"`);
+  if (!user) throw new HttpError(404, "not_found", `GitHub user "${login}" not found`);
   return user;
 }
 
 /** The login behind a GitHub OAuth token. */
 export async function getAuthenticatedLogin(token: string): Promise<string> {
   const user = await json<GhUser>("/user", token);
-  if (!user) throw notFound("GitHub account");
+  if (!user) throw new HttpError(404, "not_found", "GitHub account not found");
   return user.login;
 }
 
