@@ -1,7 +1,6 @@
 {
-  "name": "with-tailwind",
+  "name": "codetalks",
   "devDependencies": {
-    "pnpm": "12.16.1",
     "prettier": "3.9.10",
     "prettier-plugin-tailwindcss": "0.8.1",
     "turbo": "^2.11.11"

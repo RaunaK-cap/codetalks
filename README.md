@@ -33,7 +33,6 @@ This is the only doc in the repo. It replaces `plan.md`, `architecture.md`, `fis
 - `bun run lint` crashes (typescript-eslint cannot load TypeScript 7). `check-types` passes.
 - Next.js 16.4.3 reports a known security advisory. Upgrade Next soon.
 - `apps/web` dev and `apps/api` both use port 3000. Move the API to 4000.
-- `@types/express` sits in the root `package.json`; it belongs in `apps/api` devDependencies. Root also still lists `pnpm`.
 - `apps/api` declares TypeScript `^5`; web uses `7.0.2`. Pick one.
 - `next.config.ts` has `allowedDevOrigins` set to a LAN IP for phone testing. Update or remove it.
 
