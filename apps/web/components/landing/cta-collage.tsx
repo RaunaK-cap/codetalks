@@ -11,7 +11,7 @@ export function CtaCollage() {
       <div className="flex flex-col gap-3 pt-10">
         <div className="rounded-xl border border-border bg-card p-4 shadow-soft">
           <p className="text-caption text-muted-foreground">Overall score</p>
-          <p className="mt-1 text-[1.75rem] leading-none font-semibold tracking-[-0.04em]">
+          <p className="mt-1 text-[1.484375rem] leading-none font-semibold tracking-[-0.04em]">
             3.4<span className="text-body text-muted-foreground">/5</span>
           </p>
           <div className="mt-3 flex h-10 items-end gap-1.5">

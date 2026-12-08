@@ -1,7 +1,7 @@
 import { GithubProfile, LinkedinProfile, type CandidateView, type MeView } from "@repo/contracts";
 import { getAuthenticatedLogin } from "../lib/github";
 import { HttpError } from "../lib/http-error";
-import { prisma } from "@repo/db";
+import { prisma, Prisma } from "@repo/db";
 import { loadGithubProfile } from "./github.service";
 import { extractLinkedinProfile, type Screenshot } from "./linkedin.service";
 
@@ -12,7 +12,7 @@ type Row = { id: string; github: unknown; linkedin: unknown; updatedAt: Date };
 export function toCandidateView(row: Row): CandidateView {
   return {
     id: row.id,
-    github: GithubProfile.parse(row.github),
+    github: row.github ? GithubProfile.parse(row.github) : null,
     linkedin: row.linkedin ? LinkedinProfile.parse(row.linkedin) : null,
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -51,7 +51,20 @@ export async function connectGithub(userId: string, input: string): Promise<Cand
   return toCandidateView(row);
 }
 
-/** GitHub sign-ins get their profile connected automatically, using their own token. */
+/** Clears the GitHub profile. Interviews and LinkedIn stay, so the user can connect another account. */
+export async function disconnectGithub(userId: string): Promise<CandidateView> {
+  const candidate = await candidateOf(userId);
+  const row = await prisma.candidate.update({
+    where: { id: candidate.id },
+    data: { githubLogin: null, github: Prisma.DbNull },
+  });
+  return toCandidateView(row);
+}
+
+/*
+ * GitHub sign-ins get their profile connected automatically, using their own token.
+ * Only for users without a profile yet, so a disconnect stays disconnected.
+ */
 async function autoConnect(userId: string): Promise<CandidateView | null> {
   const token = await githubTokenOf(userId);
   if (!token) return null;

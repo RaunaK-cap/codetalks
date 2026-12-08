@@ -85,7 +85,7 @@ export function IsoReport() {
                 Would pass
               </span>
             </div>
-            <p className="text-[2.5rem] leading-none font-light tracking-[-0.05em]">3.4</p>
+            <p className="text-[2.125rem] leading-none font-light tracking-[-0.05em]">3.4</p>
             <p className="text-caption leading-snug text-muted-foreground">
               Weakest: <span className="text-foreground">ownership</span>. You said “the team decided”.
             </p>

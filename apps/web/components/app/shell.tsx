@@ -170,7 +170,7 @@ function SourceStatus() {
   const { candidate, isLoading } = useMe();
   if (isLoading) return null;
   const rows = [
-    { label: "GitHub", on: !!candidate, meta: candidate ? `@${candidate.github.login}` : "Not connected" },
+    { label: "GitHub", on: !!candidate?.github, meta: candidate?.github ? `@${candidate.github.login}` : "Not connected" },
     { label: "LinkedIn", on: !!candidate?.linkedin, meta: candidate?.linkedin ? "Added" : "Optional" },
   ];
   return (
@@ -195,8 +195,8 @@ function SourceStatus() {
 function UserMenu({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const { user, candidate, mutate } = useMe();
-  const name = user?.name || candidate?.github.name || candidate?.github.login || "";
-  const image = user?.image ?? candidate?.github.avatarUrl;
+  const name = user?.name || candidate?.github?.name || candidate?.github?.login || "";
+  const image = user?.image ?? candidate?.github?.avatarUrl;
   const handle = user?.username ? `@${user.username}` : (user?.email ?? "");
 
   const signOut = async () => {

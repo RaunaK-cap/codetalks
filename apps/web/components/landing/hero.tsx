@@ -31,7 +31,7 @@ export function Hero() {
 
         <motion.h1
           {...item(0.08)}
-          className="mt-6 text-[2.25rem] leading-[1] font-medium tracking-[-0.05em] sm:text-[3.25rem]"
+          className="mt-6 text-[1.90625rem] leading-[1] font-medium tracking-[-0.05em] sm:text-[2.765625rem]"
         >
           Every repo becomes <br className="hidden sm:block" />
           an interview

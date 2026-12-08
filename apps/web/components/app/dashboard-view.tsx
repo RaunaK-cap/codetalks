@@ -141,11 +141,12 @@ function StartPanel({ pending }: { pending: InterviewSummary | undefined }) {
     refreshInterval: (latest) => (latest?.status === "preparing" ? 1500 : 0),
   });
 
-  const repos = (candidate?.github.repos ?? [])
+  const github = candidate?.github;
+  const repos = (github?.repos ?? [])
     .filter((r) => !r.isFork)
     .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
 
-  if (!candidate) {
+  if (!github) {
     return (
       <Stage>
         <h2 className="text-h3 font-medium">Connect GitHub to get your first interview.</h2>
@@ -164,7 +165,7 @@ function StartPanel({ pending }: { pending: InterviewSummary | undefined }) {
       <Stage>
         <h2 className="text-h3 font-medium">No repos to talk about yet.</h2>
         <p className="mx-auto mt-2 max-w-sm text-body-sm text-muted-foreground">
-          @{candidate.github.login} has no public repos of their own. Push one, then refresh GitHub on Sources.
+          @{github.login} has no public repos of their own. Push one, then refresh GitHub on Sources.
         </p>
         <Link href="/sources" className={buttonVariants({ variant: "outline", size: "lg", className: "mt-7" })}>
           Open Sources
@@ -393,13 +394,13 @@ export function DashboardView() {
   const all = list.data ?? [];
   const scored = all.filter((i): i is Scored => i.status === "reported" && i.scores !== null);
   const pending = all.find((i) => i.status === "ready" || i.status === "live" || i.status === "preparing");
-  const first = (user.name || candidate?.github.name || candidate?.github.login || "there").split(" ")[0]!;
+  const first = (user.name || candidate?.github?.name || candidate?.github?.login || "there").split(" ")[0]!;
 
   return (
     <div className="mx-auto max-w-3xl">
       <Rise className="text-center">
         <p className="eyebrow">{candidate ? `Round ${all.length + 1}` : "Welcome"}</p>
-        <h1 className="mt-3 text-[1.375rem] leading-tight font-medium tracking-[-0.035em] sm:text-h1">
+        <h1 className="mt-3 text-[1.171875rem] leading-tight font-medium tracking-[-0.035em] sm:text-h1">
           {greeting()}, {first}. <span className="text-muted-foreground">Ready when you are.</span>
         </h1>
       </Rise>

@@ -51,7 +51,7 @@ export default async function AuthPage({
         <div aria-hidden className="grid-lines absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
         <div className="relative px-12 pt-20">
           <Kicker label="CodeTalk" detail="Voice mock interviews" />
-          <h2 className="mt-6 max-w-md text-[2rem] leading-[1.05] font-medium tracking-[-0.045em]">
+          <h2 className="mt-6 max-w-md text-[1.703125rem] leading-[1.05] font-medium tracking-[-0.045em]">
             Every repo becomes <span className="text-foreground/40">an interview</span>
           </h2>
           <p className="mt-4 max-w-sm text-body text-muted-foreground">

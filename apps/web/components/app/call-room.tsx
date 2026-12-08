@@ -321,7 +321,7 @@ export function CallRoom({ id }: { id: string }) {
                   <p className="text-caption text-muted-foreground">
                     {plan.questions.length} questions · about 5 minutes
                   </p>
-                  <p className="mt-3 text-[1rem] leading-snug font-medium">
+                  <p className="mt-3 text-[0.84375rem] leading-snug font-medium">
                     The interviewer will ask about{" "}
                     {view.repos.length > 1 ? "your recent projects" : title}.
                     Speak naturally; you can pause and think.
@@ -329,7 +329,7 @@ export function CallRoom({ id }: { id: string }) {
                 </>
               ) : phase === "interrupted" ? (
                 <>
-                  <p className="text-[1rem] font-medium">
+                  <p className="text-[0.84375rem] font-medium">
                     This call was interrupted.
                   </p>
                   <p className="mt-1 text-caption text-muted-foreground">
@@ -349,7 +349,7 @@ export function CallRoom({ id }: { id: string }) {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.45, ease }}
-                      className="mt-2 text-[1rem] leading-snug font-medium tracking-[-0.01em] sm:text-[1.0625rem]"
+                      className="mt-2 text-[0.84375rem] leading-snug font-medium tracking-[-0.01em] sm:text-[0.90625rem]"
                     >
                       {lastInterviewer || "…"}
                     </motion.p>
@@ -501,7 +501,7 @@ export function CallRoom({ id }: { id: string }) {
                     <Loader2 className="size-4 animate-spin" />
                   )}
                 </span>
-                <h2 className="mt-4 text-[1.0625rem] font-medium tracking-[-0.02em]">
+                <h2 className="mt-4 text-[0.90625rem] font-medium tracking-[-0.02em]">
                   {!reportReady
                     ? "Scoring your answers"
                     : scored.status === "reported"

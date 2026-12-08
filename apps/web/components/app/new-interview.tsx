@@ -151,9 +151,10 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
   });
 
   if (isLoading) return <LoadingCards count={2} />;
-  if (!candidate) return <ConnectFirst />;
+  const github = candidate?.github;
+  if (!candidate || !github) return <ConnectFirst />;
 
-  const repos = candidate.github.repos
+  const repos = github.repos
     .filter((r) => !r.isFork)
     .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
   const selected: GithubRepo | undefined = repos.find((r) => r.fullName === repo) ?? repos[0];
@@ -190,7 +191,7 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
       <Empty
         className="mt-8 py-16"
         title="No repos to interview on"
-        body={`@${candidate.github.login} has no public repos of their own yet. Push one, then refresh GitHub on the Sources page.`}
+        body={`@${github.login} has no public repos of their own yet. Push one, then refresh GitHub on the Sources page.`}
         action={{ label: "Open Sources", href: "/sources" }}
       />
     );

@@ -180,7 +180,7 @@ export function AuthForm({ initial, next }: { initial: AuthMode; next?: string }
       <div className="h-[4.25rem]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={mode} {...swap}>
-            <h1 className="text-[1.5rem] leading-tight font-medium tracking-[-0.045em] text-foreground">{copy.title}</h1>
+            <h1 className="text-[1.28125rem] leading-tight font-medium tracking-[-0.045em] text-foreground">{copy.title}</h1>
             <p className="mt-1.5 text-body-sm text-muted-foreground">{copy.sub}</p>
           </motion.div>
         </AnimatePresence>

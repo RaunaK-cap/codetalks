@@ -50,7 +50,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-[1.375rem] leading-tight font-medium tracking-[-0.03em] sm:text-h1">
+        <h1 className="text-[1.171875rem] leading-tight font-medium tracking-[-0.03em] sm:text-h1">
           {title}
           {description && !/[.!?]$/.test(title) && "."}
           {description && <span className="block text-muted-foreground sm:inline"> {description}</span>}

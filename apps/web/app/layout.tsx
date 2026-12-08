@@ -48,7 +48,7 @@ export default function RootLayout({
     // next-themes sets the theme class on <html> before React hydrates. Light is the default look.
     <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${code.variable}`} suppressHydrationWarning>
       <body>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           {children}
         </ThemeProvider>
       </body>

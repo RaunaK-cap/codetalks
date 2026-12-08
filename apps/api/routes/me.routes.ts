@@ -8,5 +8,6 @@ export const meRouter = Router();
 
 meRouter.get("/", me.show);
 meRouter.post("/github", githubLimit, me.github);
+meRouter.delete("/github", me.removeGithub);
 meRouter.post("/linkedin", linkedinLimit, screenshotUpload, me.linkedin);
 meRouter.get("/interviews", me.interviews);

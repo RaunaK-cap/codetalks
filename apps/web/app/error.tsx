@@ -36,7 +36,7 @@ export default function Error({
             Something went wrong
           </p>
 
-          <h1 className="mt-6 text-[2.25rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-[2.75rem]">
+          <h1 className="mt-6 text-[1.90625rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-[2.34375rem]">
             We hit a snag <span className="text-foreground/40">on our side.</span>
           </h1>
 

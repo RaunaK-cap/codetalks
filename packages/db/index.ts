@@ -10,4 +10,5 @@ export const prisma = new PrismaClient({
   // Neon scales to zero; waking it can take a few seconds, longer than Prisma's 2s default wait.
   transactionOptions: { maxWait: 15_000, timeout: 20_000 },
 });
-export type { Interview, Prisma } from "./generated/prisma/client";
+export { Prisma } from "./generated/prisma/client";
+export type { Interview } from "./generated/prisma/client";

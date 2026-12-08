@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { ConnectGithubBody } from "@repo/contracts";
 import { HttpError } from "../lib/http-error";
-import { attachLinkedin, connectGithub, getMe } from "../services/candidate.service";
+import { attachLinkedin, connectGithub, disconnectGithub, getMe } from "../services/candidate.service";
 import { listInterviews } from "../services/interview.service";
 
 export async function show(req: Request, res: Response) {
@@ -11,6 +11,10 @@ export async function show(req: Request, res: Response) {
 export async function github(req: Request, res: Response) {
   const body = ConnectGithubBody.parse(req.body ?? {});
   res.json(await connectGithub(req.userId, body.github));
+}
+
+export async function removeGithub(req: Request, res: Response) {
+  res.json(await disconnectGithub(req.userId));
 }
 
 export async function linkedin(req: Request, res: Response) {

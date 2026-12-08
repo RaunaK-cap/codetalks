@@ -134,6 +134,7 @@ export async function toView(row: InterviewRow): Promise<InterviewView> {
 
 export async function createInterview(userId: string, role: Role, repo: string | undefined, ip: string) {
   const candidate = await candidateOf(userId);
+  if (!candidate.github) throw new HttpError(400, "no_github", "Connect a GitHub account first.");
   const repos = pickRepos(GithubProfile.parse(candidate.github), repo);
 
   const row = await prisma.interview.create({
@@ -196,6 +197,7 @@ export async function startCall(id: string, userId: string, ip: string): Promise
     throw new HttpError(409, "not_ready", `Interview is ${row.status}; a call can only start when it is ready.`);
   }
 
+  if (!row.candidate.github) throw new HttpError(409, "no_github", "Reconnect GitHub to start this interview.");
   await assertCallBudget(userId);
 
   const github = GithubProfile.parse(row.candidate.github);

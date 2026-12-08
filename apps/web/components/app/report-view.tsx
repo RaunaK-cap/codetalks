@@ -54,9 +54,9 @@ function FullReport({ view }: { view: Reported }) {
       <div className="mt-6 grid gap-3 lg:grid-cols-[16rem_1fr]">
         <Card className="flex flex-col justify-between p-5">
           <MonoLabel>Overall</MonoLabel>
-          <p className="mt-6 text-[2.5rem] leading-none font-medium tracking-[-0.05em] tabular-nums">
+          <p className="mt-6 text-[2.125rem] leading-none font-medium tracking-[-0.05em] tabular-nums">
             {total.toFixed(1)}
-            <span className="text-[1.25rem] text-muted-foreground">/5</span>
+            <span className="text-[1.0625rem] text-muted-foreground">/5</span>
           </p>
           <span
             className={cn(
@@ -76,7 +76,7 @@ function FullReport({ view }: { view: Reported }) {
             return (
               <Card key={d} className={cn("flex flex-col p-4", d === weakDim && "border-foreground/30")}>
                 <MonoLabel>{DIMENSION_LABEL[d]}</MonoLabel>
-                <p className="mt-3 text-[1.5rem] leading-none font-medium tabular-nums">
+                <p className="mt-3 text-[1.28125rem] leading-none font-medium tabular-nums">
                   {s?.score ?? "—"}
                   <span className="text-body text-muted-foreground">/5</span>
                 </p>
@@ -234,7 +234,7 @@ export function ReportView({ id }: { id: string }) {
             {formatDate(view.createdAt)}
             {length && ` · ${length} min`}
           </p>
-          <h1 className="mt-2 text-[1.5rem] leading-tight font-medium tracking-[-0.03em]">
+          <h1 className="mt-2 text-[1.28125rem] leading-tight font-medium tracking-[-0.03em]">
             Interview report: {reposTitle(view.repos)}
           </h1>
         </div>

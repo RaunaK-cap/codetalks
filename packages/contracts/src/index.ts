@@ -194,7 +194,8 @@ export type PrepareStep = z.infer<typeof PrepareStep>;
 
 export type CandidateView = {
   id: string;
-  github: GithubProfile;
+  /** null after the user disconnects GitHub. Interviews and LinkedIn are kept. */
+  github: GithubProfile | null;
   linkedin: LinkedinProfile | null;
   updatedAt: string;
 };

@@ -3,8 +3,8 @@ model Candidate {
   id          String      @id @default(cuid())
   userId      String      @unique
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  githubLogin String      @unique
-  github      Json // GithubProfile: profile + repos, from the GitHub REST API
+  githubLogin String?     @unique // null after the user disconnects GitHub
+  github      Json? // GithubProfile: profile + repos, from the GitHub REST API
   linkedin    Json? // LinkedinProfile: extracted from screenshots
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt

@@ -56,6 +56,7 @@ export const api = {
 
   me: () => request<MeView>("/me"),
   connectGithub: (github: string) => post<CandidateView>("/me/github", { github }),
+  disconnectGithub: () => request<CandidateView>("/me/github", { method: "DELETE" }),
   listInterviews: () => request<InterviewSummary[]>("/me/interviews"),
   uploadLinkedin: (files: File[]) => {
     const form = new FormData();

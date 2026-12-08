@@ -45,7 +45,7 @@ export default function NotFound() {
             Page not found
           </p>
 
-          <h1 className="mt-6 text-[2.25rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-[2.75rem]">
+          <h1 className="mt-6 text-[1.90625rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-[2.34375rem]">
             This page isn&rsquo;t <span className="text-foreground/40">here.</span>
           </h1>
 

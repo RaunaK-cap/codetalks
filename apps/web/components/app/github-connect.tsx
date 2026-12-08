@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Loader2, RefreshCw, Star } from "lucide-react";
+import { Loader2, RefreshCw, Star, Unlink } from "lucide-react";
 import type { CandidateView } from "@repo/contracts";
 import { Card, CardHead, MonoLabel } from "@/components/app/card";
 import { Empty, Skeleton } from "@/components/app/states";
@@ -39,6 +39,7 @@ export function GithubConnect({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const connect = async (input: string) => {
     setBusy(true);
@@ -46,6 +47,19 @@ export function GithubConnect({
     try {
       onChange(await api.connectGithub(input));
       setValue("");
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const disconnect = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      onChange(await api.disconnectGithub());
+      setConfirming(false);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -117,10 +131,32 @@ export function GithubConnect({
               </span>
               {gh.bio && <span className="mt-1 block text-label text-muted-foreground">{gh.bio}</span>}
             </span>
-            <Button variant="outline" size="sm" disabled={busy} onClick={() => connect(gh.login)}>
-              {busy ? <Loader2 className="animate-spin" /> : <RefreshCw />} Refresh
-            </Button>
+            {confirming ? (
+              <div className="flex items-center gap-2">
+                <span className="text-caption text-muted-foreground">Disconnect @{gh.login}?</span>
+                <Button variant="ghost" size="sm" disabled={busy} onClick={() => setConfirming(false)}>
+                  Cancel
+                </Button>
+                <Button size="sm" disabled={busy} onClick={disconnect}>
+                  {busy ? <Loader2 className="animate-spin" /> : <Unlink />} Disconnect
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" disabled={busy} onClick={() => connect(gh.login)}>
+                  {busy ? <Loader2 className="animate-spin" /> : <RefreshCw />} Refresh
+                </Button>
+                <Button variant="ghost" size="sm" disabled={busy} onClick={() => setConfirming(true)}>
+                  <Unlink /> Disconnect
+                </Button>
+              </div>
+            )}
           </div>
+          {confirming && (
+            <p className="mt-2 text-caption text-muted-foreground">
+              Your past interviews and LinkedIn stay. You can connect the same or a different GitHub account after.
+            </p>
+          )}
           {error && <p className="mt-2 text-caption text-destructive">{error}</p>}
 
           <MonoLabel className="mt-5">Repositories ({repos.length})</MonoLabel>
