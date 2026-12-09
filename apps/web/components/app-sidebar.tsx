@@ -2,10 +2,9 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { HistoryIcon, LayoutDashboardIcon, Settings2Icon, UserRoundIcon } from "lucide-react"
+import { FolderGit2Icon, HistoryIcon, LayoutDashboardIcon, SquarePenIcon, Settings2Icon } from "lucide-react"
 
-import { GithubIcon, LogoMark } from "@/components/logo"
-import { NavDocuments } from "@/components/nav-documents"
+import { LogoMark } from "@/components/logo"
 import { NavMain } from "@/components/nav-main"
 import { NavSecondary } from "@/components/nav-secondary"
 import { NavUser } from "@/components/nav-user"
@@ -20,27 +19,18 @@ import {
 } from "@/components/ui/sidebar"
 import { useMe } from "@/lib/me"
 
-const navMain = [
-  { title: "Overview", url: "/dashboard", icon: <LayoutDashboardIcon /> },
-  { title: "History", url: "/history", icon: <HistoryIcon /> },
-]
-
-const navSecondary = [{ title: "Settings", url: "/settings", icon: <Settings2Icon /> }]
-
+// Each item is named exactly like the page title in the header.
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { candidate } = useMe()
-  const sources = [
+  const navMain = [
+    { title: "Overview", url: "/dashboard", icon: <LayoutDashboardIcon /> },
+    { title: "New interview", url: "/interviews/new", icon: <SquarePenIcon /> },
+    { title: "History", url: "/history", icon: <HistoryIcon /> },
     {
-      name: "GitHub",
+      title: "Sources",
       url: "/sources",
-      icon: <GithubIcon />,
+      icon: <FolderGit2Icon />,
       meta: candidate?.github ? `@${candidate.github.login}` : "Connect",
-    },
-    {
-      name: "LinkedIn",
-      url: "/sources#linkedin",
-      icon: <UserRoundIcon />,
-      meta: candidate?.linkedin ? "Added" : "Optional",
     },
   ]
 
@@ -49,18 +39,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            {/* The logo goes back to the landing page. */}
-            <SidebarMenuButton className="data-[slot=sidebar-menu-button]:p-1.5!" render={<Link href="/" />}>
-              <LogoMark className="size-5!" />
-              <span className="text-title font-semibold">CodeTalk</span>
+            {/* Same padding and icon size as the menu items, so the logo lines up with them. Goes to the landing page. */}
+            <SidebarMenuButton render={<Link href="/" />}>
+              <LogoMark className="size-4" />
+              <span className="font-semibold">CodeTalk</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={navMain} />
-        <NavDocuments items={sources} />
-        <NavSecondary items={navSecondary} className="mt-auto" />
+        <NavSecondary items={[{ title: "Settings", url: "/settings", icon: <Settings2Icon /> }]} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />
