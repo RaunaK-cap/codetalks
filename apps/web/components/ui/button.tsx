@@ -3,31 +3,34 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 /*
- * Small, quiet controls. "soft" (8px corners) is the default; "pill" for chips and toggles.
+ * Buttons with a little depth: a top-to-bottom gradient, a slightly darker edge, a 1px light
+ * line along the inside top, and a soft shadow under it. "soft" corners are the default.
  */
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center gap-2 border border-transparent text-body-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out outline-none select-none focus-visible:ring-4 focus-visible:ring-foreground/10 focus-visible:outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+  "group/button relative inline-flex shrink-0 items-center justify-center gap-2 border text-body-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform,filter] duration-150 ease-out outline-none select-none focus-visible:ring-4 focus-visible:ring-foreground/10 focus-visible:outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
   {
     variants: {
       variant: {
+        // Blue, lighter at the top. The inset line and the blue-tinted shadow give it the "pressed glass" look.
         default:
-          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/14%),0_1px_2px_oklch(0_0_0/18%),0_6px_16px_-8px_oklch(0_0_0/35%)] hover:bg-primary/88",
+          "border-[oklch(0.49_0.19_263)] bg-[linear-gradient(to_bottom,oklch(0.67_0.16_259),oklch(0.56_0.2_263))] text-white shadow-[inset_0_1px_0_oklch(1_0_0/30%),0_1px_2px_oklch(0.35_0.15_263/30%),0_4px_12px_-4px_oklch(0.55_0.2_263/50%)] [text-shadow:0_1px_1px_oklch(0.3_0.15_263/35%)] hover:brightness-[1.06] active:brightness-95",
+        // Off-white with a faint gradient, a light grey edge and a white inner top line.
         outline:
-          "border-foreground/10 bg-card text-foreground shadow-[0_1px_2px_oklch(0_0_0/5%)] hover:border-foreground/20 hover:bg-muted",
+          "border-black/15 bg-[linear-gradient(to_bottom,oklch(1_0_0),oklch(0.97_0_0))] text-foreground shadow-[inset_0_1px_0_oklch(1_0_0),0_1px_2px_oklch(0_0_0/6%),0_2px_6px_-2px_oklch(0_0_0/7%)] hover:bg-[linear-gradient(to_bottom,oklch(0.995_0_0),oklch(0.955_0_0))] dark:border-white/10 dark:bg-[linear-gradient(to_bottom,oklch(0.27_0.005_260),oklch(0.215_0.005_260))] dark:shadow-[inset_0_1px_0_oklch(1_0_0/9%),0_1px_2px_oklch(0_0_0/40%)] dark:hover:bg-[linear-gradient(to_bottom,oklch(0.3_0.005_260),oklch(0.24_0.005_260))]",
         glass:
-          "glass text-foreground hover:bg-card/80",
-        ghost: "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground",
-        link: "h-auto px-0 text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground",
+          "glass border-transparent text-foreground hover:bg-card/80",
+        ghost: "border-transparent text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground",
+        link: "h-auto border-transparent px-0 text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground",
       },
       size: {
-        sm: "h-8 px-3.5",
-        default: "h-9 px-4",
-        lg: "h-10 px-5",
+        sm: "h-8 px-3",
+        default: "h-9 px-3.5",
+        lg: "h-10 px-4",
         icon: "size-8",
       },
       shape: {
         pill: "rounded-full",
-        soft: "rounded-[8px]",
+        soft: "rounded-[9px]",
       },
     },
     defaultVariants: {

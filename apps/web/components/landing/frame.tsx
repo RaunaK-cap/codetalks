@@ -42,11 +42,11 @@ export function Kicker({ label, detail, className }: { label: string; detail?: s
   return (
     <p
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border border-border bg-card py-0.5 pr-2.5 pl-0.5 text-caption text-muted-foreground shadow-[0_1px_2px_oklch(0_0_0/4%)]",
+        "inline-flex items-center gap-2 rounded-full border border-black/10 bg-[linear-gradient(to_bottom,oklch(1_0_0),oklch(0.975_0_0))] py-0.5 pr-2.5 pl-0.5 text-caption text-muted-foreground shadow-[inset_0_1px_0_oklch(1_0_0),0_1px_2px_oklch(0_0_0/6%)] dark:border-white/10 dark:bg-[linear-gradient(to_bottom,oklch(0.27_0.005_260),oklch(0.215_0.005_260))] dark:shadow-none",
         className,
       )}
     >
-      <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">{label}</span>
+      <span className="rounded-full border border-foreground/[0.08] bg-foreground/[0.05] px-2 py-px font-medium text-foreground">{label}</span>
       {detail}
     </p>
   );

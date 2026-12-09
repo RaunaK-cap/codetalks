@@ -54,7 +54,7 @@ const FOOTER: { title: string; links: [string, string][] }[] = [
 /* Section heading: Inter, light-medium weight, the second clause greyed. */
 function Heading({ strong, soft, className }: { strong: string; soft?: string; className?: string }) {
   return (
-    <h2 className={cn("text-[1.484375rem] leading-[1.06] font-medium tracking-[-0.045em] sm:text-[1.8125rem]", className)}>
+    <h2 className={cn("text-[1.3125rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-[1.5rem]", className)}>
       {strong}
       {soft && <span className="text-foreground/40"> {soft}</span>}
     </h2>
@@ -182,7 +182,7 @@ export default function Home() {
         <Frame id="scope">
           <div className="grid md:grid-cols-3">
             <Reveal className="px-5 py-12 sm:px-10">
-              <Heading className="text-[1.28125rem] sm:text-[1.484375rem]" strong="Honest about" soft="what ships first" />
+              <Heading className="text-[1.125rem] sm:text-[1.3125rem]" strong="Honest about" soft="what ships first" />
             </Reveal>
             {[
               { title: "In v1", items: IN_V1, on: true },
@@ -213,7 +213,7 @@ export default function Home() {
         <Frame>
           <div className="grid items-center gap-12 px-5 py-16 sm:px-10 sm:py-24 md:grid-cols-2">
             <Reveal>
-              <Heading className="sm:text-[2.125rem]" strong="Start practising on your own code today." />
+              <Heading className="sm:text-[1.75rem]" strong="Start practising on your own code today." />
               <p className="mt-5 max-w-md text-body text-muted-foreground">
                 Connect GitHub and your first interview is ready in under a minute. Five questions, five minutes, one
                 honest report.
