@@ -5,7 +5,7 @@ import { GithubIcon, GoogleIcon, LogoMark } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { Hero } from "@/components/landing/hero";
-import { FollowUps, RepoScan, ScoreBars, TypedQuestion, Waveform } from "@/components/landing/live";
+import { Bento } from "@/components/landing/bento";
 import { CallPanel, FrameCard } from "@/components/landing/panels";
 import { Reveal } from "@/components/landing/reveal";
 import { Section } from "@/components/landing/section";
@@ -16,7 +16,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const WHY = [
   { icon: Quote, title: "Questions cite your files", body: "Every question names the file, README line or LinkedIn entry it came from." },
-  { icon: Mic, title: "Five minutes, voice only", body: "Short enough to do before a real call. Long enough to find the gaps.", sky: true },
+  { icon: Mic, title: "Five minutes, voice only", body: "Short enough to do before a real call. Long enough to find the gaps." },
   { icon: Waypoints, title: "Follow-ups when you're vague", body: "A loose answer gets a second, sharper question, like a real interviewer." },
   { icon: Lock, title: "Public repos only", body: "Read through the official GitHub API. Nothing private, nothing kept." },
   { icon: Gauge, title: "Five honest scores", body: "Depth, correctness, ownership, communication and tradeoffs." },
@@ -32,7 +32,7 @@ const STATS: [string, string][] = [
 
 const STEPS = [
   { n: "01", title: "Connect", body: "Sign in with GitHub or paste a username.", points: ["Public repos via the GitHub API", "Optional LinkedIn screenshots", "Pick which projects to cover"] },
-  { n: "02", title: "Talk", body: "A five-minute voice call about your work.", points: ["Five plain-English questions", "Follow-ups on vague answers", "No live coding, no editor"], sky: true },
+  { n: "02", title: "Talk", body: "A five-minute voice call about your work.", points: ["Five plain-English questions", "Follow-ups on vague answers", "No live coding, no editor"] },
   { n: "03", title: "Review", body: "A report you can act on the same day.", points: ["A pass or no-pass verdict", "Five scores with your quotes", "Three things to practise next"] },
 ];
 
@@ -40,27 +40,6 @@ const FOOTER: { title: string; links: [string, string][] }[] = [
   { title: "Product", links: [["Why CodeTalk", "#why"], ["Features", "#features"], ["How it works", "#how"]] },
   { title: "Account", links: [["Sign in", "/auth"], ["Create account", "/auth?mode=signup"], ["Dashboard", "/dashboard"]] },
 ];
-
-/* One tile of the features bento: the live demo sits in the card's gradient window. */
-function Tile({ title, body, meta, children, className }: { title: string; body: string; meta: string; children: React.ReactNode; className?: string }) {
-  return (
-    <Reveal className={className}>
-      <FrameCard
-        className="h-full"
-        mediaClassName="flex min-h-52 items-center justify-center p-5 sm:p-7"
-        media={children}
-        meta={meta}
-        title={title}
-        body={body}
-      />
-    </Reveal>
-  );
-}
-
-/* A white mini window inside a bento tile. */
-function Mini({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("w-full rounded-[10px] border border-black/[0.05] bg-card/90 p-3.5 shadow-[0_10px_30px_-18px_oklch(0.3_0.1_262/35%)] dark:border-white/10", className)}>{children}</div>;
-}
 
 export default function Home() {
   return (
@@ -73,27 +52,17 @@ export default function Home() {
             {WHY.map((w, i) => (
               <li key={w.title}>
                 <Reveal delay={i * 0.05} className="h-full">
-                  {w.sky ? (
-                    <div className="sky-tile h-full rounded-[14px] p-5 text-white">
-                      <span className="grid size-8 place-items-center rounded-[8px] bg-white/15">
-                        <w.icon className="size-4" strokeWidth={1.75} />
+                  <FrameCard
+                    className="h-full"
+                    mediaClassName="h-20"
+                    media={
+                      <span className="grid size-8 place-items-center rounded-[8px] bg-card shadow-sm">
+                        <w.icon className="size-4 text-live" strokeWidth={1.75} />
                       </span>
-                      <h3 className="mt-10 text-title font-medium">{w.title}</h3>
-                      <p className="mt-1 text-body-sm text-white/80">{w.body}</p>
-                    </div>
-                  ) : (
-                    <FrameCard
-                      className="h-full"
-                      mediaClassName="h-20"
-                      media={
-                        <span className="grid size-8 place-items-center rounded-[8px] bg-card shadow-sm">
-                          <w.icon className="size-4 text-live" strokeWidth={1.75} />
-                        </span>
-                      }
-                      title={w.title}
-                      body={w.body}
-                    />
-                  )}
+                    }
+                    title={w.title}
+                    body={w.body}
+                  />
                 </Reveal>
               </li>
             ))}
@@ -126,36 +95,8 @@ export default function Home() {
           </div>
         </Section>
 
-        <Section id="features" eyebrow="Features" title="Everything a sharp interviewer notices" sub="Each tile below is running live.">
-          <div className="grid gap-3 md:grid-cols-5">
-            <Tile className="md:col-span-3" meta="Every question" title="Questions from your files" body="Built from a file, a README claim or a LinkedIn line, and it tells you which.">
-              <Mini className="max-w-sm">
-                <TypedQuestion />
-              </Mini>
-            </Tile>
-            <Tile className="md:col-span-2" meta="Before the call" title="It reads before it asks" body="Your public repos, file by file, through the GitHub API.">
-              <Mini className="max-w-xs">
-                <RepoScan />
-              </Mini>
-            </Tile>
-            <Tile className="md:col-span-2" meta="During the call" title="Follow-ups on vague answers" body="Say something loose and the next question digs in.">
-              <Mini className="max-w-xs">
-                <FollowUps />
-              </Mini>
-            </Tile>
-            <Tile className="md:col-span-3" meta="After the call" title="A report with receipts" body="Five scores, a verdict, and the exact words where each answer fell short.">
-              <div className="grid w-full max-w-md gap-3 sm:grid-cols-[1fr_9rem]">
-                <Mini>
-                  <ScoreBars />
-                </Mini>
-                <Mini className="flex flex-col justify-between">
-                  <p className="text-micro text-muted-foreground">You said</p>
-                  <p className="mt-1 text-caption leading-snug">“It just… expires after a while.”</p>
-                  <Waveform bars={14} className="mt-3 h-4 text-live/60" />
-                </Mini>
-              </div>
-            </Tile>
-          </div>
+        <Section id="features" eyebrow="Features" title="Everything a sharp interviewer notices">
+          <Bento />
         </Section>
 
         <Section id="how" eyebrow="How it works" title="Connect, talk, review" sub="About ten minutes from sign-in to a finished report." className="bg-muted/40">
@@ -163,14 +104,14 @@ export default function Home() {
             {STEPS.map((s, i) => (
               <li key={s.n}>
                 <Reveal delay={i * 0.06} className="h-full">
-                  <div className={cn("flex h-full flex-col rounded-[14px] p-5", s.sky ? "sky-tile text-white" : "border border-border bg-card")}>
-                    <span className={cn("text-caption tabular-nums", s.sky ? "text-white/70" : "text-live")}>{s.n}</span>
+                  <div className="flex h-full flex-col rounded-[14px] border border-border bg-card p-5">
+                    <span className="text-caption text-live tabular-nums">{s.n}</span>
                     <h3 className="mt-6 text-h3 font-semibold tracking-[-0.02em]">{s.title}</h3>
-                    <p className={cn("mt-1 text-body-sm", s.sky ? "text-white/80" : "text-muted-foreground")}>{s.body}</p>
-                    <ul className={cn("mt-6 grid gap-2.5 border-t pt-5", s.sky ? "border-white/20" : "border-border")}>
+                    <p className="mt-1 text-body-sm text-muted-foreground">{s.body}</p>
+                    <ul className="mt-6 grid gap-2.5 border-t border-border pt-5">
                       {s.points.map((p) => (
                         <li key={p} className="flex items-center gap-2 text-body-sm">
-                          <span className={cn("grid size-4 shrink-0 place-items-center rounded-full", s.sky ? "bg-white/20" : "bg-live/10 text-live")}>
+                          <span className="grid size-4 shrink-0 place-items-center rounded-full bg-live/10 text-live">
                             <Check className="size-2.5" strokeWidth={3} />
                           </span>
                           {p}

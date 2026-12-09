@@ -1,23 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, FileCode2 } from "lucide-react";
+import { useReducedMotion } from "motion/react";
+import { FileCode2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const ease = [0.16, 1, 0.3, 1] as const;
-
-/* Counts 0, 1, 2 … steps-1 and loops, one step every `ms`. Stays on the last step when motion is reduced. */
-function useStep(steps: number, ms: number) {
-  const reduce = useReducedMotion();
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    if (reduce) return;
-    const id = setInterval(() => setStep((s) => (s + 1) % steps), ms);
-    return () => clearInterval(id);
-  }, [reduce, steps, ms]);
-  return reduce ? steps - 1 : step;
-}
 
 /* Voice bars that bounce while someone speaks. */
 export function Waveform({ bars = 28, className }: { bars?: number; className?: string }) {
@@ -45,64 +31,6 @@ export function CallTimer({ from = 134 }: { from?: number }) {
     <span className="tabular-nums">
       {Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}
     </span>
-  );
-}
-
-const FILES = ["README.md", "api/queue.ts", "lib/cache.ts", "web/app/page.tsx"];
-
-/* Files getting read one by one, then the plan is ready. */
-export function RepoScan({ className }: { className?: string }) {
-  const step = useStep(FILES.length + 2, 900);
-  return (
-    <ul className={cn("grid gap-1.5", className)}>
-      {FILES.map((f, i) => {
-        const done = step > i;
-        const reading = step === i;
-        return (
-          <li key={f} className="flex items-center gap-2 text-caption">
-            <FileCode2 className="size-3 shrink-0 text-muted-foreground" />
-            <span className={cn("flex-1 truncate font-mono", done ? "text-foreground" : "text-muted-foreground")}>{f}</span>
-            {done ? (
-              <Check className="size-3 text-live" />
-            ) : (
-              <span className={cn("size-1.5 rounded-full", reading ? "animate-pulse bg-live" : "bg-foreground/15")} />
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-const SCORES: [string, number][] = [
-  ["Depth", 4.2],
-  ["Correctness", 3.8],
-  ["Ownership", 4.4],
-  ["Communication", 3.6],
-  ["Tradeoffs", 2.8],
-];
-
-/* The five report scores filling in when they scroll into view. */
-export function ScoreBars({ className }: { className?: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <ul className={cn("grid gap-2", className)}>
-      {SCORES.map(([label, v], i) => (
-        <li key={label} className="grid grid-cols-[5.5rem_1fr_1.5rem] items-center gap-2 text-caption">
-          <span className="text-muted-foreground">{label}</span>
-          <span className="h-1.5 overflow-hidden rounded-full bg-foreground/[0.07]">
-            <motion.span
-              className={cn("block h-full rounded-full", v < 3 ? "bg-amber-500" : "bg-live")}
-              initial={reduce ? false : { width: 0 }}
-              whileInView={{ width: `${(v / 5) * 100}%` }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.1, ease, delay: 0.15 + i * 0.1 }}
-            />
-          </span>
-          <span className="text-right font-medium tabular-nums">{v.toFixed(1)}</span>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -145,38 +73,6 @@ export function TypedQuestion({ className }: { className?: string }) {
         <FileCode2 className="size-2.5" />
         {cite}
       </span>
-    </div>
-  );
-}
-
-const CHAT: { who: "ai" | "you"; text: string }[] = [
-  { who: "ai", text: "How does the cache know when to refresh?" },
-  { who: "you", text: "It just… expires after a while." },
-  { who: "ai", text: "How long, and what if two requests miss at once?" },
-];
-
-/* A vague answer, then a sharper follow-up. Loops. */
-export function FollowUps({ className }: { className?: string }) {
-  const step = useStep(CHAT.length + 2, 1400);
-  return (
-    <div className={cn("grid gap-1.5", className)}>
-      <AnimatePresence initial={false}>
-        {CHAT.slice(0, Math.min(step + 1, CHAT.length)).map((m) => (
-          <motion.p
-            key={m.text}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease }}
-            className={cn(
-              "max-w-[85%] rounded-[10px] px-2.5 py-1.5 text-caption",
-              m.who === "ai" ? "bg-foreground/[0.05]" : "ml-auto bg-live text-white",
-            )}
-          >
-            {m.text}
-          </motion.p>
-        ))}
-      </AnimatePresence>
     </div>
   );
 }

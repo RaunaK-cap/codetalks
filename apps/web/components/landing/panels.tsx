@@ -26,11 +26,14 @@ export function FrameCard({
   return (
     <div
       className={cn(
-        "flex flex-col rounded-[18px] border border-black/[0.06] bg-card p-1.5 text-left text-foreground shadow-[0_1px_2px_oklch(0_0_0/5%),0_18px_40px_-20px_oklch(0.3_0.12_262/35%)] dark:border-white/10",
+        "group flex flex-col rounded-[18px] border border-black/[0.06] bg-card p-1.5 text-left text-foreground shadow-[0_1px_2px_oklch(0_0_0/5%),0_18px_40px_-20px_oklch(0.3_0.12_262/35%)] dark:border-white/10",
         className,
       )}
     >
-      <div className={cn("soft-fill relative overflow-hidden rounded-[13px] p-3.5", mediaClassName)}>{media}</div>
+      <div className={cn("relative overflow-hidden rounded-[13px] bg-muted/60 p-3.5", mediaClassName)}>
+        <div aria-hidden className="soft-fill absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+        <div className="relative">{media}</div>
+      </div>
       <div className="flex flex-1 flex-col px-2.5 pt-3 pb-2">
         {meta && <div className="flex items-center gap-1.5 text-micro text-muted-foreground">{meta}</div>}
         <h3 className="mt-0.5 text-title font-medium">{title}</h3>
