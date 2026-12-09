@@ -361,12 +361,12 @@ export function CallRoom({ id }: { id: string }) {
 
           <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
             {phase === "lobby" && (
-              <Button className="h-11 px-6" onClick={start}>
-                <Mic className="size-4" /> Start the call
+              <Button onClick={start}>
+                <Mic /> Start the call
               </Button>
             )}
             {phase === "interrupted" && (
-              <Button className="h-11 px-6" onClick={() => void finish()}>
+              <Button onClick={() => void finish()}>
                 End and get my report
               </Button>
             )}
@@ -375,31 +375,27 @@ export function CallRoom({ id }: { id: string }) {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="size-11"
+                  className="size-[30px]"
                   aria-pressed={muted}
                   aria-label={muted ? "Unmute" : "Mute"}
                   disabled={phase !== "live"}
                   onClick={toggleMute}
                 >
-                  {muted ? (
-                    <MicOff className="size-4" />
-                  ) : (
-                    <Mic className="size-4" />
-                  )}
+                  {muted ? <MicOff /> : <Mic />}
                 </Button>
                 <Button
-                  className="h-11 bg-destructive px-5 hover:bg-destructive/90"
+                  className="border-destructive bg-destructive bg-none hover:bg-destructive/90"
                   disabled={phase !== "live"}
                   onClick={() => void finish()}
                 >
-                  <PhoneOff className="size-4" /> End interview
+                  <PhoneOff /> End interview
                 </Button>
               </>
             )}
             {phase === "done" && (
               <Link
                 href={`/interviews/${id}`}
-                className={buttonVariants({ className: "h-11 px-6" })}
+                className={buttonVariants()}
               >
                 See the report <ArrowRight />
               </Link>
