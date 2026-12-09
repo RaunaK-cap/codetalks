@@ -1,6 +1,5 @@
-import { Check } from "lucide-react";
 import { LogoMark } from "@/components/logo";
-import { CallTimer, RepoScan, ScoreBars, TypedQuestion, Waveform } from "@/components/landing/live";
+import { CallTimer, TypedQuestion, Waveform } from "@/components/landing/live";
 import { cn } from "@/lib/utils";
 
 /*
@@ -86,64 +85,5 @@ export function CallPanel({ className }: { className?: string }) {
         </>
       }
     />
-  );
-}
-
-export function RepoPanel({ className }: { className?: string }) {
-  return (
-    <FrameCard
-      className={className}
-      media={<RepoScan />}
-      meta={
-        <>
-          Step 1 <Dot /> Reading
-        </>
-      }
-      title="Reading your repos"
-      footer={
-        <>
-          <span className="font-mono">codetalks</span>
-          <span>4 files</span>
-        </>
-      }
-    />
-  );
-}
-
-export function ReportPanel({ className }: { className?: string }) {
-  return (
-    <FrameCard
-      className={className}
-      media={
-        <>
-          <p className="text-h3 font-semibold tabular-nums">
-            3.9<span className="text-caption font-normal text-muted-foreground">/5</span>
-          </p>
-          <ScoreBars className="mt-2.5" />
-        </>
-      }
-      meta={
-        <>
-          Just now <Dot /> Screen: pass
-        </>
-      }
-      title="Your report"
-    />
-  );
-}
-
-export function ReadyChip({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn(
-        "inline-flex items-center gap-2 rounded-full border border-black/5 bg-card py-1.5 pr-3 pl-1.5 text-caption font-medium text-foreground shadow-[0_12px_30px_-12px_oklch(0.3_0.12_262/45%)] dark:border-white/10",
-        className,
-      )}
-    >
-      <span className="grid size-5 place-items-center rounded-full bg-live text-white">
-        <Check className="size-3" />
-      </span>
-      Report ready
-    </div>
   );
 }

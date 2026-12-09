@@ -4,7 +4,6 @@ import { ArrowLeft } from "lucide-react";
 import { AuthForm, type AuthMode } from "@/components/auth/auth-form";
 import { Logo } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
-import { CallPanel, ReadyChip, ReportPanel } from "@/components/landing/panels";
 import { Sky } from "@/components/landing/sky";
 
 export const metadata: Metadata = {
@@ -54,13 +53,6 @@ export default async function AuthPage({
             <p className="mt-3 max-w-xs text-body text-white/80">
               Five questions from your own code, a five-minute voice call, and a report that quotes you.
             </p>
-          </div>
-          <div className="mt-16 px-12 pb-40">
-            <div className="relative mx-auto w-full max-w-[23rem]">
-              <CallPanel className="float-y" />
-              <ReportPanel className="float-y relative mt-3 ml-auto w-60 [animation-delay:-3s]" />
-              <ReadyChip className="float-y absolute bottom-10 -left-6 [animation-delay:-1.5s]" />
-            </div>
           </div>
         </Sky>
       </div>

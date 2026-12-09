@@ -3,7 +3,6 @@ import { ArrowRight } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
 import { buttonVariants } from "@/components/ui/button";
-import { CallPanel, ReadyChip, RepoPanel, ReportPanel } from "@/components/landing/panels";
 import { Reveal } from "@/components/landing/reveal";
 import { Sky } from "@/components/landing/sky";
 import { cn } from "@/lib/utils";
@@ -53,7 +52,7 @@ export function Hero() {
     <div className="px-2 pt-2 sm:px-3 sm:pt-3">
       <Sky>
         <Nav />
-        <div className="px-5 pt-16 pb-10 text-center sm:pt-20">
+        <div className="px-5 pt-16 pb-44 text-center sm:pt-24 sm:pb-52">
           <Reveal>
             <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-caption text-white/90 backdrop-blur-sm">
               <span className="size-1.5 rounded-full bg-white" />
@@ -74,14 +73,6 @@ export function Hero() {
                 How it works
               </a>
             </div>
-          </Reveal>
-
-          {/* Floating product windows. The clouds cover their bottom edge. */}
-          <Reveal delay={0.15} className="relative mx-auto mt-16 h-[360px] max-w-4xl sm:h-[400px]">
-            <RepoPanel className="float-y absolute top-16 left-0 hidden w-60 md:block [animation-delay:-2s]" />
-            <CallPanel className="float-y absolute top-0 left-1/2 w-[min(100%,23rem)] -translate-x-1/2" />
-            <ReportPanel className="float-y absolute top-10 right-0 hidden w-64 md:block [animation-delay:-4s]" />
-            <ReadyChip className="float-y absolute top-[19rem] left-[19%] hidden md:inline-flex [animation-delay:-1s]" />
           </Reveal>
         </div>
       </Sky>
