@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import useSWR from "swr";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ChevronDown, ChevronRight, Mic, RotateCcw } from "lucide-react";
 import type { InterviewSummary, Role } from "@repo/contracts";
 import { ChartAreaInteractive } from "@/components/chart-area-interactive";
@@ -170,12 +171,24 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
     !github ? "Connect GitHub to start" : status === "ready" || status === "live" ? "Ready" : busy ? "Preparing your interview" : status === "failed" ? "Couldn't prepare this one" : "Start an interview";
 
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent>{body}</CardContent>
+    <Card data-start-card className={className}>
+      {/* The card keeps one size; only its contents fade between steps. */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={title}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className="flex min-h-0 flex-1 flex-col gap-(--card-spacing)"
+        >
+          <CardHeader>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
+          </CardHeader>
+          <CardContent>{body}</CardContent>
+        </motion.div>
+      </AnimatePresence>
     </Card>
   );
 }
@@ -296,7 +309,7 @@ export function DashboardView() {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <div className="relative grid gap-8 pt-4 pb-6 text-white sm:pt-8 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center lg:pb-10">
+      <div className="relative grid gap-8 pt-4 pb-6 text-white sm:pt-8 lg:grid-cols-[1fr_minmax(0,34rem)] lg:items-center lg:pb-10">
         <PageSky />
         <div>
           <h1 className="text-[1.875rem] leading-[1.08] tracking-[-0.04em] sm:text-[2.5rem]">
@@ -309,7 +322,7 @@ export function DashboardView() {
               : `${all.length} interview${all.length === 1 ? "" : "s"} so far. Here's how you're doing.`}
           </p>
         </div>
-        <StartCard pending={pending} className="text-card-foreground shadow-[0_24px_60px_-28px_oklch(0.25_0.12_262/60%)]" />
+        <StartCard pending={pending} className="h-64 text-card-foreground [--card-spacing:--spacing(5)] shadow-[0_24px_60px_-28px_oklch(0.25_0.12_262/60%)]" />
       </div>
       <InterviewsTable all={all} />
       <ChartAreaInteractive scored={scored} />
