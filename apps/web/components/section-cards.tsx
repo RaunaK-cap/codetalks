@@ -43,7 +43,7 @@ function Stat({
     <Card className="@container/card">
       <CardHeader>
         <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-h1 font-semibold tabular-nums @[250px]/card:text-[1.5rem]">{value}</CardTitle>
+        <CardTitle className="text-h1 font-semibold tabular-nums @[250px]/card:text-[1.25rem]">{value}</CardTitle>
         {trend && <CardAction>{trend}</CardAction>}
       </CardHeader>
       <CardFooter className="flex-col items-start gap-1 text-label">
