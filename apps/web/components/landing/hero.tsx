@@ -77,11 +77,11 @@ export function Hero() {
           </Reveal>
 
           {/* Floating product windows. The clouds cover their bottom edge. */}
-          <Reveal delay={0.15} className="relative mx-auto mt-16 h-[300px] max-w-4xl sm:h-[330px]">
-            <RepoPanel className="float-y absolute top-14 left-0 hidden w-56 md:block [animation-delay:-2s]" />
-            <CallPanel className="float-y absolute top-0 left-1/2 w-[min(100%,22rem)] -translate-x-1/2" />
-            <ReportPanel className="float-y absolute top-10 right-0 hidden w-60 md:block [animation-delay:-4s]" />
-            <ReadyChip className="float-y absolute top-[16.5rem] left-[17%] hidden md:inline-flex [animation-delay:-1s]" />
+          <Reveal delay={0.15} className="relative mx-auto mt-16 h-[360px] max-w-4xl sm:h-[400px]">
+            <RepoPanel className="float-y absolute top-16 left-0 hidden w-60 md:block [animation-delay:-2s]" />
+            <CallPanel className="float-y absolute top-0 left-1/2 w-[min(100%,23rem)] -translate-x-1/2" />
+            <ReportPanel className="float-y absolute top-10 right-0 hidden w-64 md:block [animation-delay:-4s]" />
+            <ReadyChip className="float-y absolute top-[19rem] left-[19%] hidden md:inline-flex [animation-delay:-1s]" />
           </Reveal>
         </div>
       </Sky>
