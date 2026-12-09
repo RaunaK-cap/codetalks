@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PageSky } from "@/components/landing/sky";
 import { cn } from "@/lib/utils";
 
 /* Hairline white panel, the one surface used across the app. */
@@ -48,7 +49,8 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 pt-6 pb-4 text-white sm:flex-row sm:items-end sm:justify-between sm:pt-10 sm:pb-6">
+    <div className="relative flex flex-col gap-4 pt-6 pb-6 text-white sm:flex-row sm:items-end sm:justify-between sm:pt-10 sm:pb-8">
+      <PageSky />
       <h1 className="max-w-2xl text-[1.375rem] leading-tight tracking-[-0.03em] sm:text-h2">
         {title}
         {description && <span className="mt-1 block text-body text-white/85 sm:mt-2">{description}</span>}

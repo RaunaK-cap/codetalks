@@ -14,6 +14,20 @@ export function Clouds() {
   );
 }
 
+/*
+ * The sky behind a signed-in page's top section. Its parent is `relative`; it reaches up
+ * behind the site header, out to both edges (the inset clips it), and 9rem past the section,
+ * where it fades out behind the first cards.
+ */
+export function PageSky() {
+  return (
+    <div
+      aria-hidden
+      className="page-sky pointer-events-none absolute -inset-x-[100vw] -top-[calc(var(--header-height)+2rem)] -bottom-36 -z-10"
+    />
+  );
+}
+
 /* The blue sky panel used by the hero, the closing banner and the sign-in page. */
 export function Sky({ children, className, clouds = true }: { children: ReactNode; className?: string; clouds?: boolean }) {
   return (

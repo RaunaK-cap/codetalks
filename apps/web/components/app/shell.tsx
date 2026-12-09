@@ -32,7 +32,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       }
     >
       <AppSidebar variant="inset" />
-      <SidebarInset className="app-sky overflow-hidden">
+      <SidebarInset className="isolate overflow-hidden">
+        {/* Short sky behind the header while a page loads; each page's own PageSky covers it. */}
+        <div aria-hidden className="page-sky pointer-events-none absolute inset-x-0 top-0 -z-10 h-56" />
         <SiteHeader />
         <div className="@container/main flex flex-1 flex-col px-4 py-5 lg:px-6 lg:py-6">
           <div className="mx-auto w-full max-w-6xl">{children}</div>

@@ -7,6 +7,7 @@ import { ArrowLeft, Loader2, Minus, RotateCcw } from "lucide-react";
 import type { InterviewView, Line } from "@repo/contracts";
 import { Card } from "@/components/app/card";
 import { SourceIcon } from "@/components/app/score";
+import { PageSky } from "@/components/landing/sky";
 import { Empty, ErrorNote, LoadingCards } from "@/components/app/states";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -244,25 +245,28 @@ export function ReportView({ id }: { id: string }) {
 
   return (
     <>
-      <Link href="/history" className="inline-flex items-center gap-1.5 text-caption text-white/80 hover:text-white">
-        <ArrowLeft className="size-3" /> History
-      </Link>
-
-      <div className="mt-4 flex flex-col gap-4 text-white sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="flex items-center gap-2 text-caption text-white/80">
-            <SourceIcon kind="github" className="size-3" />
-            {view.repos.length > 1 ? `${view.repos.length} projects` : view.repos[0]} · {ROLE_LABEL[view.role]} ·{" "}
-            {formatDate(view.createdAt)}
-            {length && ` · ${length} min`}
-          </p>
-          <h1 className="mt-1.5 text-h1">
-            Interview report: {reposTitle(view.repos)}
-          </h1>
-        </div>
-        <Link href={retest} className={buttonVariants({ variant: "outline", size: "sm" })}>
-          <RotateCcw /> Practice again
+      <div className="relative pb-2">
+        <PageSky />
+        <Link href="/history" className="inline-flex items-center gap-1.5 text-caption text-white/80 hover:text-white">
+          <ArrowLeft className="size-3" /> History
         </Link>
+
+        <div className="mt-4 flex flex-col gap-4 text-white sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="flex items-center gap-2 text-caption text-white/80">
+              <SourceIcon kind="github" className="size-3" />
+              {view.repos.length > 1 ? `${view.repos.length} projects` : view.repos[0]} · {ROLE_LABEL[view.role]} ·{" "}
+              {formatDate(view.createdAt)}
+              {length && ` · ${length} min`}
+            </p>
+            <h1 className="mt-1.5 text-h1">
+              Interview report: {reposTitle(view.repos)}
+            </h1>
+          </div>
+          <Link href={retest} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <RotateCcw /> Practice again
+          </Link>
+        </div>
       </div>
 
       {/* The report body on one white card; its first section drops the divider it has on its own. */}

@@ -8,6 +8,7 @@ import type { InterviewSummary, Role } from "@repo/contracts";
 import { ChartAreaInteractive } from "@/components/chart-area-interactive";
 import { PrepTimeline } from "@/components/app/prep-timeline";
 import { ErrorNote, Skeleton } from "@/components/app/states";
+import { PageSky } from "@/components/landing/sky";
 import { GithubIcon } from "@/components/logo";
 import { SectionCards, type Scored } from "@/components/section-cards";
 import { Badge } from "@/components/ui/badge";
@@ -295,7 +296,8 @@ export function DashboardView() {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <div className="grid gap-8 pt-4 pb-6 text-white sm:pt-8 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center lg:pb-10">
+      <div className="relative grid gap-8 pt-4 pb-6 text-white sm:pt-8 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center lg:pb-10">
+        <PageSky />
         <div>
           <h1 className="text-[1.875rem] leading-[1.08] tracking-[-0.04em] sm:text-[2.5rem]">
             {greeting()}
