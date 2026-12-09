@@ -102,11 +102,12 @@ function NavLink({ item, active, collapsed }: { item: NavItem; active: boolean; 
   return (
     <li className="relative">
       {active && (
-        <motion.span
-          layoutId="nav-active"
-          className="absolute inset-0 rounded-lg bg-card shadow-[0_0_0_1px_var(--border),0_1px_2px_oklch(0_0_0/4%)]"
-          transition={spring}
-        />
+        <>
+          <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-foreground/[0.055]" transition={spring} />
+          {!collapsed && (
+            <motion.span layoutId="nav-marker" className="absolute top-1.5 bottom-1.5 -left-2.5 w-[3px] rounded-r-full bg-live" transition={spring} />
+          )}
+        </>
       )}
       <Link
         href={item.href}
@@ -298,7 +299,7 @@ function Sidebar({ collapsed, onToggle, pathname }: { collapsed: boolean; onTogg
       </Link>
 
       <nav aria-label="App" className="mt-6">
-        {!collapsed && <GroupLabel>Workspace</GroupLabel>}
+        {!collapsed && <GroupLabel>Main</GroupLabel>}
         <ul className="grid gap-0.5">
           {NAV.map((item) => (
             <NavLink key={item.href} item={item} active={isActive(pathname, item.href)} collapsed={collapsed} />
@@ -404,7 +405,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </header>
 
           <main className="px-4 pt-6 pb-28 sm:px-8 sm:pt-8 lg:pb-14">
-            <div className="mx-auto max-w-5xl">{children}</div>
+            <div className="mx-auto max-w-6xl">{children}</div>
           </main>
         </div>
       </div>

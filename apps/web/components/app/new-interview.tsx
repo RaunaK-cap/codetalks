@@ -7,16 +7,16 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, Loader2, Mic, Star } from "lucide-react";
 import type { GithubRepo, InterviewView, Role } from "@repo/contracts";
 import { Card, MonoLabel } from "@/components/app/card";
+import { PrepTimeline } from "@/components/app/prep-timeline";
 import { ConnectFirst, Empty, LoadingCards } from "@/components/app/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/api";
 import { useMe } from "@/lib/me";
-import { DIMENSION_LABEL, ROLES, ROLE_HINT, ROLE_LABEL, STEP_LABEL, formatDate } from "@/lib/labels";
+import { DIMENSION_LABEL, ROLES, ROLE_HINT, ROLE_LABEL, formatDate } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const SHOWN = 6;
-const STEPS = ["reading_repos", "building_fact_sheet", "writing_plan"] as const;
 const LATEST = 3;
 
 function Choice({
@@ -72,25 +72,7 @@ function StepLabel({ n, title, done }: { n: number; title: string; done?: boolea
 
 function PlanStatus({ view, onRetry }: { view: InterviewView; onRetry: () => void }) {
   if (view.status === "preparing") {
-    const current = view.step ? STEPS.indexOf(view.step) : 0;
-    return (
-      <ul className="mt-4 space-y-2.5" aria-live="polite">
-        {STEPS.map((s, i) => (
-          <li key={s} className="flex items-center gap-2.5 text-label">
-            <span className="grid size-4 place-items-center">
-              {i < current ? (
-                <Check className="size-3.5" />
-              ) : i === current ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <span className="size-1.5 rounded-full bg-foreground/20" />
-              )}
-            </span>
-            <span className={i <= current ? "text-foreground" : "text-muted-foreground"}>{STEP_LABEL[s]}</span>
-          </li>
-        ))}
-      </ul>
-    );
+    return <PrepTimeline step={view.step} repos={view.repos} className="mt-5" />;
   }
 
   if (view.status === "failed") {
