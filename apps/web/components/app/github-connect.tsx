@@ -125,7 +125,7 @@ export function GithubConnect({
               <AvatarFallback>{gh.login.slice(0, 1).toUpperCase()}</AvatarFallback>
             </Avatar>
             <span className="min-w-0 flex-1">
-              <span className="block text-body font-medium">{gh.name ?? gh.login}</span>
+              <span className="block text-body-sm font-medium">{gh.name ?? gh.login}</span>
               <span className="block truncate text-caption text-muted-foreground">
                 @{gh.login} · {gh.publicRepos} repos · {gh.followers} followers · synced {formatDate(gh.fetchedAt)}
               </span>

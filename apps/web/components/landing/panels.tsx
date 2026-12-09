@@ -36,8 +36,8 @@ export function FrameCard({
       </div>
       <div className="flex flex-1 flex-col px-2.5 pt-3 pb-2">
         {meta && <div className="flex items-center gap-1.5 text-micro text-muted-foreground">{meta}</div>}
-        <h3 className="mt-0.5 text-title font-medium">{title}</h3>
-        {body && <p className="mt-1 text-body-sm text-muted-foreground">{body}</p>}
+        <h3 className="mt-0.5 text-body-sm font-medium">{title}</h3>
+        {body && <p className="mt-1 text-caption text-muted-foreground">{body}</p>}
         {footer && (
           <div className="mt-auto pt-3">
             <div className="flex items-center justify-between gap-3 border-t border-border pt-2.5 text-micro text-muted-foreground">

@@ -34,7 +34,7 @@ export function Section({
       <Reveal className="mx-auto max-w-xl text-center">
         <Eyebrow>{eyebrow}</Eyebrow>
         <h2 className="mt-4 text-[1.375rem] leading-tight tracking-[-0.03em] sm:text-h2">{title}</h2>
-        {sub && <p className="mx-auto mt-3 max-w-md text-body text-muted-foreground">{sub}</p>}
+        {sub && <p className="mx-auto mt-3 max-w-md text-body-sm text-muted-foreground">{sub}</p>}
       </Reveal>
       <div className="mx-auto mt-12 max-w-5xl">{children}</div>
     </section>

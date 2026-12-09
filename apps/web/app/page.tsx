@@ -75,11 +75,11 @@ export default function Home() {
                 <Reveal delay={i * 0.06} className="h-full">
                   <div className="flex h-full flex-col rounded-[14px] border border-border bg-card p-5">
                     <span className="text-caption text-live tabular-nums">{s.n}</span>
-                    <h3 className="mt-6 text-h3 font-semibold tracking-[-0.02em]">{s.title}</h3>
-                    <p className="mt-1 text-body-sm text-muted-foreground">{s.body}</p>
+                    <h3 className="mt-6 text-body-sm font-medium">{s.title}</h3>
+                    <p className="mt-1 text-caption text-muted-foreground">{s.body}</p>
                     <ul className="mt-6 grid gap-2.5 border-t border-border pt-5">
                       {s.points.map((p) => (
-                        <li key={p} className="flex items-center gap-2 text-body-sm">
+                        <li key={p} className="flex items-center gap-2 text-caption">
                           <span className="grid size-4 shrink-0 place-items-center rounded-full bg-live/10 text-live">
                             <Check className="size-2.5" strokeWidth={3} />
                           </span>
@@ -132,7 +132,7 @@ export default function Home() {
               <LogoMark />
               <span className="text-title font-semibold">CodeTalk</span>
             </Link>
-            <p className="mt-3 text-body-sm text-muted-foreground">Voice mock interviews built from your own GitHub projects.</p>
+            <p className="mt-3 text-caption text-muted-foreground">Voice mock interviews built from your own GitHub projects.</p>
             <ModeToggle className="mt-4 -ml-1.5" />
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-16 gap-y-8">
@@ -142,7 +142,7 @@ export default function Home() {
                 <ul className="mt-3 space-y-2.5">
                   {col.links.map(([label, href]) => (
                     <li key={label}>
-                      <Link href={href} className="text-body-sm text-muted-foreground transition-colors hover:text-foreground">
+                      <Link href={href} className="text-caption text-muted-foreground transition-colors hover:text-foreground">
                         {label}
                       </Link>
                     </li>

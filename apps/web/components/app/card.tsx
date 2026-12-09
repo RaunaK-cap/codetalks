@@ -30,8 +30,8 @@ export function CardHead({
   return (
     <div className={cn("flex items-start justify-between gap-4 px-5 pt-4", className)}>
       <div>
-        <h2 className="text-title font-medium">{title}</h2>
-        {hint && <p className="mt-0.5 text-label text-muted-foreground">{hint}</p>}
+        <h2 className="text-body-sm font-medium">{title}</h2>
+        {hint && <p className="mt-1 text-caption text-muted-foreground">{hint}</p>}
       </div>
       {action}
     </div>

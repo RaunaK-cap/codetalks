@@ -208,7 +208,7 @@ export function CallRoom({ id }: { id: string }) {
     return (
       <div className="grid h-dvh place-items-center p-6 text-center">
         <div>
-          <p className="text-title font-medium">
+          <p className="text-body-sm font-medium">
             {loadError.status === 404
               ? "This interview doesn't exist."
               : errorMessage(loadError)}

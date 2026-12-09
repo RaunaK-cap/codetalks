@@ -25,7 +25,7 @@ function ProfileSummary({ profile }: { profile: LinkedinProfile }) {
   return (
     <div className="grid gap-4">
       <div>
-        <p className="text-title font-medium">{profile.name ?? "Name not found"}</p>
+        <p className="text-body-sm font-medium">{profile.name ?? "Name not found"}</p>
         {profile.headline && <p className="text-body-sm text-muted-foreground">{profile.headline}</p>}
         {profile.location && <MonoLabel className="mt-1">{profile.location}</MonoLabel>}
       </div>

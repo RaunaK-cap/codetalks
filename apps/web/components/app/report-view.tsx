@@ -60,9 +60,9 @@ function FullReport({ view }: { view: Reported }) {
       <section className="mt-6 grid gap-6 border-t border-border pt-6 md:grid-cols-[11rem_1fr]">
         <div>
           <Label>Overall</Label>
-          <p className="mt-1 font-display text-[2rem] leading-none tabular-nums">
+          <p className="mt-1 text-[1.75rem] leading-none font-semibold tracking-[-0.04em] tabular-nums">
             {total.toFixed(1)}
-            <span className="text-body font-normal text-muted-foreground">/5</span>
+            <span className="text-body-sm font-normal text-muted-foreground">/5</span>
           </p>
           <span
             className={cn(
@@ -73,7 +73,7 @@ function FullReport({ view }: { view: Reported }) {
             {SCREEN_LABEL[report.screen]}
           </span>
         </div>
-        <p className="max-w-2xl text-body leading-relaxed text-foreground/85">{report.overall}</p>
+        <p className="max-w-2xl text-body-sm leading-relaxed text-foreground/85">{report.overall}</p>
       </section>
 
       {/* Scores */}
@@ -146,7 +146,7 @@ function FullReport({ view }: { view: Reported }) {
                   <span className="text-label text-muted-foreground tabular-nums">Q{i + 1}</span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
-                      <h3 className="max-w-2xl text-title font-medium">{result?.askedAs ?? q.ask}</h3>
+                      <h3 className="max-w-2xl text-body-sm font-medium">{result?.askedAs ?? q.ask}</h3>
                       <span className="flex items-center gap-2 text-caption text-muted-foreground">
                         {DIMENSION_LABEL[q.dimension]} ·
                         {result?.score ? (
@@ -270,7 +270,7 @@ export function ReportView({ id }: { id: string }) {
         <div className="mt-6 flex items-center gap-3 border-t border-border pt-6" aria-live="polite">
           <Loader2 className="size-4 animate-spin" />
           <div>
-            <p className="text-body font-medium">Scoring your answers</p>
+            <p className="text-body-sm font-medium">Scoring your answers</p>
             <p className="text-caption text-muted-foreground">Usually under a minute. This page updates by itself.</p>
           </div>
         </div>

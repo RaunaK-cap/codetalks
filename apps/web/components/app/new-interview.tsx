@@ -65,7 +65,7 @@ function StepLabel({ n, title, done }: { n: number; title: string; done?: boolea
       >
         {done ? <Check className="size-2.5" strokeWidth={3} /> : n}
       </span>
-      <h2 className="text-body font-medium">{title}</h2>
+      <h2 className="text-body-sm font-medium">{title}</h2>
     </div>
   );
 }
