@@ -75,6 +75,8 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
   const github = candidate?.github;
   const repos = (github?.repos ?? []).filter((r) => !r.isFork).sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
   const status = view?.status;
+  // A saved interview whose details haven't arrived yet (a page reload): don't guess its step.
+  const loadingView = id !== null && !view && !creating;
   const busy = creating || status === "preparing" || (id !== null && !view);
 
   const prepare = async () => {
@@ -127,6 +129,14 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
         </div>
       </>
     );
+  } else if (loadingView) {
+    description = "Loading…";
+    body = (
+      <div aria-hidden className="grid gap-3">
+        <Skeleton className="h-14 rounded-lg" />
+        <Skeleton className="h-9 w-40 rounded-lg" />
+      </div>
+    );
   } else if (busy) {
     description = "Usually under a minute. You can leave this page.";
     body = (
@@ -168,7 +178,7 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
   }
 
   const title =
-    !github ? "Connect GitHub to start" : status === "ready" || status === "live" ? "Ready" : busy ? "Preparing your interview" : status === "failed" ? "Couldn't prepare this one" : "Start an interview";
+    !github ? "Connect GitHub to start" : status === "ready" || status === "live" ? "Ready" : loadingView ? "Your interview" : busy ? "Preparing your interview" : status === "failed" ? "Couldn't prepare this one" : "Start an interview";
 
   return (
     <Card data-start-card className={className}>
@@ -275,7 +285,7 @@ function InterviewsTable({ all }: { all: InterviewSummary[] }) {
 function DashboardSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="grid gap-4 md:gap-6">
-      <Skeleton className="h-72 rounded-[14px] bg-white/20" />
+      <Skeleton className="h-72 rounded-[14px]" />
       <Skeleton className="h-64 rounded-[14px]" />
       <Skeleton className="h-72 rounded-[14px]" />
       <div className="grid gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
