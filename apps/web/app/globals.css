@@ -8,8 +8,7 @@
  * CodeTalk: clean, light-first product UI. Near-white canvas, white cards on hairlines,
  * black primary actions, one blue accent for anything live. Dark mode mirrors every token.
  *
- * Type: Inter (optical sizes) for headings only, Geist Mono for every small-to-medium
- * size: body, UI, labels, numbers. Mono runs wide, so the small sizes sit a step lower.
+ * Type: Inter everywhere, small and tight. Geist Mono only for real code (font-code).
  * Hierarchy (use these, not arbitrary sizes):
  *   text-display  hero only            text-h1  page titles
  *   text-h2       section titles       text-h3  card / panel titles that lead
@@ -88,32 +87,36 @@
   --font-code: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --text-micro: 0.5625rem;
+  --text-micro: 0.625rem;
   --text-micro--line-height: 1.4;
-  --text-micro--letter-spacing: 0.01em;
-  --text-caption: 0.59375rem;
+  --text-micro--letter-spacing: 0;
+  --text-caption: 0.6875rem;
   --text-caption--line-height: 1.45;
-  --text-label: 0.625rem;
+  --text-caption--letter-spacing: -0.003em;
+  --text-label: 0.71875rem;
   --text-label--line-height: 1.45;
-  --text-body-sm: 0.6875rem;
-  --text-body-sm--line-height: 1.55;
-  --text-body: 0.71875rem;
-  --text-body--line-height: 1.65;
-  --text-title: 0.765625rem;
+  --text-label--letter-spacing: -0.006em;
+  --text-body-sm: 0.75rem;
+  --text-body-sm--line-height: 1.5;
+  --text-body-sm--letter-spacing: -0.008em;
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: -0.01em;
+  --text-title: 0.84375rem;
   --text-title--line-height: 1.4;
-  --text-title--letter-spacing: -0.015em;
-  --text-h3: 0.953125rem;
-  --text-h3--line-height: 1.25;
-  --text-h3--letter-spacing: -0.025em;
-  --text-h2: 1.90625rem;
-  --text-h2--line-height: 1.05;
-  --text-h2--letter-spacing: -0.04em;
-  --text-h1: 1.28125rem;
-  --text-h1--line-height: 1.15;
-  --text-h1--letter-spacing: -0.035em;
-  --text-display: 2.96875rem;
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.05em;
+  --text-title--letter-spacing: -0.014em;
+  --text-h3: 0.9375rem;
+  --text-h3--line-height: 1.35;
+  --text-h3--letter-spacing: -0.018em;
+  --text-h2: 1.75rem;
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.03em;
+  --text-h1: 1.25rem;
+  --text-h1--line-height: 1.25;
+  --text-h1--letter-spacing: -0.024em;
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.04em;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -161,19 +164,16 @@
   }
 
   body {
-    @apply bg-background text-body text-foreground font-mono antialiased;
-    letter-spacing: -0.01em;
+    @apply bg-background text-body text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss03";
     text-rendering: optimizeLegibility;
     font-optical-sizing: auto;
   }
 
-  /* Headings (and anything marked .font-display) switch to Inter. */
   h1,
   h2,
   .font-display {
-    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-    font-feature-settings: "cv11", "ss01", "ss03";
-    letter-spacing: -0.035em;
+    font-weight: 600;
   }
 
   h1,

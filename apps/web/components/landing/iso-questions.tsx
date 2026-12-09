@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { FileCode2 } from "lucide-react";
-import { OrbMark } from "@/components/orb";
+import { LogoMark } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
 /*
@@ -62,7 +62,7 @@ export function IsoQuestions({ className }: { className?: string }) {
       <div className="absolute top-[30%] left-[2%] w-[30rem] origin-top-left [transform:rotateX(55deg)_rotateZ(-38deg)_scale(1.35)] [transform-style:preserve-3d]">
         {/* Root */}
         <motion.div {...drop(0)} className="flex w-60 items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-3 shadow-float">
-          <OrbMark className="size-6" />
+          <LogoMark />
           <div>
             <p className="text-body-sm font-medium">ledger-sync</p>
             <p className="text-caption text-muted-foreground">5 questions · 3 files</p>

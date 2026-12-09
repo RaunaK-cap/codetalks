@@ -17,7 +17,6 @@ import type { Dimension, InterviewSummary, Role } from "@repo/contracts";
 import { PrepTimeline } from "@/components/app/prep-timeline";
 import { ErrorNote, Skeleton } from "@/components/app/states";
 import { GithubIcon } from "@/components/logo";
-import { Orb } from "@/components/orb";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -473,9 +472,6 @@ function StartCard({
               {body}
             </motion.div>
           </AnimatePresence>
-        </div>
-        <div className="hidden shrink-0 self-center pr-4 sm:block">
-          <Orb size={112} state={busy ? "thinking" : "idle"} />
         </div>
       </div>
     </Panel>

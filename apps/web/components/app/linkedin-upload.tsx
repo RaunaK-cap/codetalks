@@ -130,7 +130,7 @@ export function LinkedinUpload({
   const showUploader = !saved || replacing;
 
   return (
-    <Card className="mt-3">
+    <Card id="linkedin" className="mt-3 scroll-mt-16">
       <CardHead
         title="LinkedIn"
         hint="Optional. Upload screenshots of your profile; we read them, we never scrape LinkedIn."

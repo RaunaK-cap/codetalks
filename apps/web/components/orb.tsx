@@ -35,16 +35,3 @@ export function Orb({
     </div>
   );
 }
-
-/* Static mini orb for the logo and avatars: no animation, no bloom. */
-export function OrbMark({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "relative inline-block size-5 shrink-0 overflow-hidden rounded-full bg-[radial-gradient(circle_at_30%_25%,oklch(1_0_0/70%),transparent_35%),radial-gradient(circle_at_70%_75%,oklch(0.84_0.1_215),transparent_60%),radial-gradient(circle_at_30%_40%,oklch(0.62_0.2_256),oklch(0.3_0.12_262)_80%)] shadow-[inset_0_0_0_1px_oklch(1_0_0/12%)]",
-        className,
-      )}
-    />
-  );
-}

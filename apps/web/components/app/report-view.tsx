@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import useSWR from "swr";
-import { ArrowLeft, Loader2, RotateCcw } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowLeft, Loader2, Minus, RotateCcw } from "lucide-react";
 import type { InterviewView, Line } from "@repo/contracts";
-import { Card, CardHead, MonoLabel } from "@/components/app/card";
-import { ScoreBar, ScorePips, SourceIcon } from "@/components/app/score";
+import { SourceIcon } from "@/components/app/score";
 import { Empty, ErrorNote, LoadingCards } from "@/components/app/states";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -28,7 +28,7 @@ type Reported = Extract<InterviewView, { status: "reported" }>;
 function Transcript({ lines }: { lines: Line[] }) {
   if (!lines.length) return <Empty title="No transcript" body="Nothing was recorded during this call." />;
   return (
-    <ol className="space-y-4 p-5">
+    <ol className="space-y-4 py-5">
       {lines.map((l) => (
         <li key={l.seq} className="grid grid-cols-[5.5rem_1fr] gap-3">
           <span className="pt-0.5 text-micro text-muted-foreground uppercase">
@@ -43,158 +43,179 @@ function Transcript({ lines }: { lines: Line[] }) {
   );
 }
 
+function Label({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn("text-caption font-medium text-muted-foreground", className)}>{children}</p>;
+}
+
 function FullReport({ view }: { view: Reported }) {
   const { report, plan } = view;
   const total = average(report.scores.map((s) => s.score)) ?? 0;
   const byDim = new Map(report.scores.map((s) => [s.dimension, s]));
   const weakDim = [...report.scores].sort((a, b) => a.score - b.score)[0]?.dimension;
+  const pass = report.screen === "strong_yes" || report.screen === "yes";
 
   return (
     <>
-      <div className="mt-6 grid gap-3 lg:grid-cols-[16rem_1fr]">
-        <Card className="flex flex-col justify-between p-5">
-          <MonoLabel>Overall</MonoLabel>
-          <p className="mt-6 text-[2.125rem] leading-none font-medium tracking-[-0.05em] tabular-nums">
+      {/* Summary */}
+      <section className="mt-6 grid gap-6 border-t border-border pt-6 md:grid-cols-[11rem_1fr]">
+        <div>
+          <Label>Overall</Label>
+          <p className="mt-1 font-display text-[2rem] leading-none tabular-nums">
             {total.toFixed(1)}
-            <span className="text-[1.0625rem] text-muted-foreground">/5</span>
+            <span className="text-body font-normal text-muted-foreground">/5</span>
           </p>
           <span
             className={cn(
-              "mt-4 inline-flex self-start rounded-full px-2.5 py-0.5 text-caption",
-              report.screen === "strong_yes" || report.screen === "yes"
-                ? "bg-foreground text-background"
-                : "border border-foreground/15 text-foreground",
+              "mt-3 inline-flex rounded-md px-1.5 py-0.5 text-caption font-medium",
+              pass ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-amber-500/10 text-amber-700 dark:text-amber-400",
             )}
           >
             {SCREEN_LABEL[report.screen]}
           </span>
-          <p className="mt-3 text-body-sm leading-relaxed text-muted-foreground">{report.overall}</p>
-        </Card>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {DIMENSIONS.map((d) => {
-            const s = byDim.get(d);
-            return (
-              <Card key={d} className={cn("flex flex-col p-4", d === weakDim && "border-foreground/30")}>
-                <MonoLabel>{DIMENSION_LABEL[d]}</MonoLabel>
-                <p className="mt-3 text-[1.28125rem] leading-none font-medium tabular-nums">
-                  {s?.score ?? "—"}
-                  <span className="text-body text-muted-foreground">/5</span>
-                </p>
-                <ScoreBar value={s?.score ?? 0} className="mt-4" />
-                {d === weakDim && <span className="mt-2 text-micro text-muted-foreground">Weakest</span>}
-              </Card>
-            );
-          })}
-          <Card className="col-span-2 grid gap-4 p-4 sm:col-span-5 sm:grid-cols-2">
-            <div>
-              <MonoLabel>Strongest moment</MonoLabel>
-              <p className="mt-1.5 text-body-sm leading-relaxed">{report.strongest}</p>
-            </div>
-            <div>
-              <MonoLabel>Weakest moment</MonoLabel>
-              <p className="mt-1.5 text-body-sm leading-relaxed">{report.weakest}</p>
-            </div>
-          </Card>
-          <Card className="col-span-2 p-4 sm:col-span-5">
-            <MonoLabel>Next time</MonoLabel>
-            <ul className="mt-2 grid gap-1.5 sm:grid-cols-3">
-              {report.nextFocus.map((f) => (
-                <li key={f} className="flex gap-2 text-body-sm">
-                  <span className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-live" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-          </Card>
         </div>
-      </div>
+        <p className="max-w-2xl text-body leading-relaxed text-foreground/85">{report.overall}</p>
+      </section>
 
-      <Tabs defaultValue="questions" className="mt-8">
-        <TabsList className="h-9 rounded-full bg-foreground/[0.04] p-1">
-          <TabsTrigger value="questions" className="rounded-full px-3.5 text-caption">
-            Questions ({plan.questions.length})
+      {/* Scores */}
+      <section className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-5 sm:grid-cols-5">
+        {DIMENSIONS.map((d) => {
+          const score = byDim.get(d)?.score ?? 0;
+          return (
+            <div key={d}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-label text-foreground/80">{DIMENSION_LABEL[d]}</span>
+                <span className="text-label font-medium tabular-nums">
+                  {score}
+                  <span className="text-muted-foreground">/5</span>
+                </span>
+              </div>
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-foreground/[0.07]">
+                <div
+                  className={cn("h-full rounded-full", d === weakDim ? "bg-amber-500" : "bg-foreground")}
+                  style={{ width: `${(score / 5) * 100}%` }}
+                />
+              </div>
+              {d === weakDim && <p className="mt-1.5 text-micro text-amber-700 dark:text-amber-400">Weakest</p>}
+            </div>
+          );
+        })}
+      </section>
+
+      {/* Notes */}
+      <section className="mt-6 grid gap-6 border-t border-border pt-5 md:grid-cols-3">
+        <div>
+          <Label>Strongest moment</Label>
+          <p className="mt-1.5 text-body-sm leading-relaxed">{report.strongest}</p>
+        </div>
+        <div>
+          <Label>Weakest moment</Label>
+          <p className="mt-1.5 text-body-sm leading-relaxed">{report.weakest}</p>
+        </div>
+        <div>
+          <Label>Next time</Label>
+          <ol className="mt-1.5 grid gap-1.5">
+            {report.nextFocus.map((f, i) => (
+              <li key={f} className="flex gap-2 text-body-sm leading-relaxed">
+                <span className="text-muted-foreground tabular-nums">{i + 1}.</span>
+                {f}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <Tabs defaultValue="questions" className="mt-10">
+        <TabsList variant="line" className="h-8 w-full justify-start gap-4 border-b border-border p-0">
+          <TabsTrigger value="questions" className="flex-none px-0 text-label">
+            Questions <span className="text-muted-foreground">{plan.questions.length}</span>
           </TabsTrigger>
-          <TabsTrigger value="scores" className="rounded-full px-3.5 text-caption">
-            Scores
+          <TabsTrigger value="scores" className="flex-none px-0 text-label">
+            Evidence
           </TabsTrigger>
-          <TabsTrigger value="transcript" className="rounded-full px-3.5 text-caption">
+          <TabsTrigger value="transcript" className="flex-none px-0 text-label">
             Transcript
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="questions" className="mt-3 grid gap-3">
-          {plan.questions.map((q, i) => {
-            const result = report.perQuestion.find((p) => p.questionId === q.id);
-            return (
-              <Card key={q.id} className="p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-muted-foreground">
-                  <span>
-                    <span className="text-foreground">Q{i + 1}</span> · {DIMENSION_LABEL[q.dimension]}
-                  </span>
-                  {result?.score ? (
-                    <span className="flex items-center gap-2">
-                      <ScorePips value={result.score} /> <span className="text-foreground tabular-nums">{result.score}/5</span>
-                    </span>
-                  ) : (
-                    <span>{result?.askedAs === null ? "Not asked" : "Not answered"}</span>
-                  )}
-                </div>
-                <h3 className="mt-3 text-title font-medium tracking-[-0.01em]">{result?.askedAs ?? q.ask}</h3>
-                {result?.verdict && <p className="mt-2 text-body-sm leading-relaxed text-foreground/80">{result.verdict}</p>}
-                <div className="mt-4 grid gap-3 md:grid-cols-2">
-                  <div className="rounded-xl bg-foreground/[0.03] p-3.5">
-                    <MonoLabel>You said</MonoLabel>
-                    <p className="mt-1.5 text-body-sm leading-relaxed">
-                      {result?.quote ? `“${result.quote}”` : <span className="text-muted-foreground">Nothing on this question.</span>}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-foreground/[0.07] p-3.5">
-                    <MonoLabel>A strong answer mentions</MonoLabel>
-                    <ul className="mt-2 flex flex-wrap gap-1.5">
-                      {q.strongAnswerMentions.map((m) => (
-                        <li key={m} className="rounded-full border border-foreground/[0.08] px-2.5 py-0.5 text-caption">
-                          {m}
-                        </li>
-                      ))}
-                    </ul>
-                    {result && result.missing.length > 0 && (
-                      <>
-                        <MonoLabel className="mt-3">Missing</MonoLabel>
-                        <ul className="mt-1.5 space-y-1">
-                          {result.missing.map((m) => (
+        <TabsContent value="questions">
+          <ol className="divide-y divide-border">
+            {plan.questions.map((q, i) => {
+              const result = report.perQuestion.find((p) => p.questionId === q.id);
+              return (
+                <li key={q.id} className="grid gap-4 py-6 md:grid-cols-[2.5rem_1fr]">
+                  <span className="text-label text-muted-foreground tabular-nums">Q{i + 1}</span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
+                      <h3 className="max-w-2xl text-title font-medium">{result?.askedAs ?? q.ask}</h3>
+                      <span className="flex items-center gap-2 text-caption text-muted-foreground">
+                        {DIMENSION_LABEL[q.dimension]} ·
+                        {result?.score ? (
+                          <span className="font-medium text-foreground tabular-nums">{result.score}/5</span>
+                        ) : (
+                          <span>{result?.askedAs === null ? "Not asked" : "Not answered"}</span>
+                        )}
+                      </span>
+                    </div>
+                    {result?.verdict && <p className="mt-1.5 max-w-2xl text-body-sm leading-relaxed text-muted-foreground">{result.verdict}</p>}
+
+                    <div className="mt-4 grid gap-6 md:grid-cols-2">
+                      <div>
+                        <Label>You said</Label>
+                        <blockquote className="mt-1.5 border-l-2 border-foreground/15 pl-3 text-body-sm leading-relaxed">
+                          {result?.quote ? `“${result.quote}”` : <span className="text-muted-foreground">Nothing on this question.</span>}
+                        </blockquote>
+                      </div>
+                      <div>
+                        <Label>A strong answer mentions</Label>
+                        <ul className="mt-1.5 grid gap-1">
+                          {q.strongAnswerMentions.map((m) => (
                             <li key={m} className="flex gap-2 text-body-sm">
-                              <span className="mt-[0.5rem] h-px w-2.5 shrink-0 bg-foreground" />
+                              <span className="mt-[0.45rem] size-1 shrink-0 rounded-full bg-foreground/40" />
                               {m}
                             </li>
                           ))}
                         </ul>
-                      </>
-                    )}
+                        {result && result.missing.length > 0 && (
+                          <>
+                            <Label className="mt-3">Missing</Label>
+                            <ul className="mt-1.5 grid gap-1">
+                              {result.missing.map((m) => (
+                                <li key={m} className="flex gap-2 text-body-sm">
+                                  <Minus className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
+                                  {m}
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </div>
+                </li>
+              );
+            })}
+          </ol>
+        </TabsContent>
+
+        <TabsContent value="scores">
+          <ul className="divide-y divide-border">
+            {report.scores.map((s) => (
+              <li key={s.dimension} className="grid gap-2 py-5 md:grid-cols-[10rem_1fr]">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-label font-medium">{DIMENSION_LABEL[s.dimension]}</span>
+                  <span className="text-label text-muted-foreground tabular-nums">{s.score}/5</span>
                 </div>
-              </Card>
-            );
-          })}
+                <div>
+                  <p className="text-body-sm leading-relaxed">“{s.quote}”</p>
+                  <p className="mt-1 text-caption text-muted-foreground">Gap: {s.gap}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </TabsContent>
 
-        <TabsContent value="scores" className="mt-3 grid gap-3">
-          {report.scores.map((s) => (
-            <Card key={s.dimension} className="p-5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-title font-medium">{DIMENSION_LABEL[s.dimension]}</h3>
-                <ScorePips value={s.score} />
-              </div>
-              <p className="mt-3 text-body-sm leading-relaxed">“{s.quote}”</p>
-              <p className="mt-2 text-caption text-muted-foreground">Gap: {s.gap}</p>
-            </Card>
-          ))}
-        </TabsContent>
-
-        <TabsContent value="transcript" className="mt-3">
-          <Card>
-            <CardHead title="Full transcript" hint="Saved line by line during the call" />
-            <Transcript lines={view.lines} />
-          </Card>
+        <TabsContent value="transcript">
+          <Transcript lines={view.lines} />
         </TabsContent>
       </Tabs>
     </>
@@ -234,11 +255,11 @@ export function ReportView({ id }: { id: string }) {
             {formatDate(view.createdAt)}
             {length && ` · ${length} min`}
           </p>
-          <h1 className="mt-2 text-[1.28125rem] leading-tight font-medium tracking-[-0.03em]">
+          <h1 className="mt-1.5 text-h1">
             Interview report: {reposTitle(view.repos)}
           </h1>
         </div>
-        <Link href={retest} className={buttonVariants({ shape: "soft" })}>
+        <Link href={retest} className={buttonVariants({ size: "sm" })}>
           <RotateCcw /> Practice again
         </Link>
       </div>
@@ -246,13 +267,13 @@ export function ReportView({ id }: { id: string }) {
       {view.status === "reported" && <FullReport view={view} />}
 
       {view.status === "finishing" && (
-        <Card className="mt-6 flex items-center gap-3 p-5" aria-live="polite">
+        <div className="mt-6 flex items-center gap-3 border-t border-border pt-6" aria-live="polite">
           <Loader2 className="size-4 animate-spin" />
           <div>
             <p className="text-body font-medium">Scoring your answers</p>
             <p className="text-caption text-muted-foreground">Usually under a minute. This page updates by itself.</p>
           </div>
-        </Card>
+        </div>
       )}
 
       {(view.status === "preparing" || view.status === "ready" || view.status === "live") && (
@@ -269,10 +290,10 @@ export function ReportView({ id }: { id: string }) {
           <ErrorNote message="We couldn't score this interview.">
             <p className="mt-1 text-caption text-muted-foreground">{view.failure?.reason}</p>
           </ErrorNote>
-          <Card className="mt-3">
-            <CardHead title="Transcript" hint="Your answers are saved" />
+          <div className="mt-6 border-t border-border pt-4">
+            <Label>Transcript · your answers are saved</Label>
             <Transcript lines={view.lines} />
-          </Card>
+          </div>
         </>
       )}
 
