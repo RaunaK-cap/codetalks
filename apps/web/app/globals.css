@@ -276,6 +276,42 @@
     background: radial-gradient(closest-side, var(--glow), transparent);
   }
 
+  /* Blue sky: deep at the top, pale near the clouds. */
+  .sky {
+    background:
+      radial-gradient(90% 60% at 50% 0%, oklch(0.56 0.2 263 / 70%), transparent 70%),
+      linear-gradient(to bottom, oklch(0.6 0.19 259), oklch(0.7 0.15 248) 55%, oklch(0.84 0.08 238));
+  }
+
+  .dark .sky {
+    background:
+      radial-gradient(90% 60% at 50% 0%, oklch(0.3 0.14 265 / 80%), transparent 70%),
+      linear-gradient(to bottom, oklch(0.36 0.15 264), oklch(0.45 0.15 256) 55%, oklch(0.56 0.12 246));
+  }
+
+  /* Small blue tiles: same sky, but it stays blue to the bottom so white text reads. */
+  .sky-tile {
+    background: linear-gradient(160deg, oklch(0.6 0.19 259), oklch(0.66 0.16 250));
+  }
+
+  .dark .sky-tile {
+    background: linear-gradient(160deg, oklch(0.4 0.15 263), oklch(0.47 0.15 255));
+  }
+
+  .cloud-drift {
+    animation: cloud-drift 18s ease-in-out infinite;
+  }
+
+  .cloud-drift-slow {
+    animation: cloud-drift 26s ease-in-out infinite reverse;
+  }
+
+  /* One voice bar; each bar gets its own delay and speed. */
+  .eq-bar {
+    transform-origin: center;
+    animation: eq 1.1s ease-in-out infinite;
+  }
+
   /* Small section eyebrow. */
   .eyebrow {
     font-size: var(--text-label);
@@ -362,6 +398,26 @@
   animation: blob-drift 14s ease-in-out infinite;
 }
 
+@keyframes cloud-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4%);
+  }
+}
+
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -370,7 +426,10 @@
   .live-ping,
   .marquee,
   .float-y,
-  .blob-drift {
+  .blob-drift,
+  .cloud-drift,
+  .cloud-drift-slow,
+  .eq-bar {
     animation: none;
   }
 
