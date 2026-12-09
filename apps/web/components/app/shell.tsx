@@ -26,13 +26,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     <SidebarProvider
       style={
         {
-          "--sidebar-width": "calc(var(--spacing) * 64)",
+          "--sidebar-width": "calc(var(--spacing) * 54)",
           "--header-height": "calc(var(--spacing) * 12)",
         } as React.CSSProperties
       }
     >
       <AppSidebar variant="inset" />
-      <SidebarInset>
+      <SidebarInset className="app-sky overflow-hidden">
         <SiteHeader />
         <div className="@container/main flex flex-1 flex-col px-4 py-5 lg:px-6 lg:py-6">
           <div className="mx-auto w-full max-w-6xl">{children}</div>

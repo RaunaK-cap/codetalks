@@ -5,6 +5,7 @@ import useSWR from "swr";
 import type { ReactNode } from "react";
 import { ArrowLeft, Loader2, Minus, RotateCcw } from "lucide-react";
 import type { InterviewView, Line } from "@repo/contracts";
+import { Card } from "@/components/app/card";
 import { SourceIcon } from "@/components/app/score";
 import { Empty, ErrorNote, LoadingCards } from "@/components/app/states";
 import { buttonVariants } from "@/components/ui/button";
@@ -243,13 +244,13 @@ export function ReportView({ id }: { id: string }) {
 
   return (
     <>
-      <Link href="/history" className="inline-flex items-center gap-1.5 text-caption text-muted-foreground hover:text-foreground">
+      <Link href="/history" className="inline-flex items-center gap-1.5 text-caption text-white/80 hover:text-white">
         <ArrowLeft className="size-3" /> History
       </Link>
 
-      <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mt-4 flex flex-col gap-4 text-white sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="flex items-center gap-2 text-caption text-muted-foreground">
+          <p className="flex items-center gap-2 text-caption text-white/80">
             <SourceIcon kind="github" className="size-3" />
             {view.repos.length > 1 ? `${view.repos.length} projects` : view.repos[0]} · {ROLE_LABEL[view.role]} ·{" "}
             {formatDate(view.createdAt)}
@@ -259,49 +260,52 @@ export function ReportView({ id }: { id: string }) {
             Interview report: {reposTitle(view.repos)}
           </h1>
         </div>
-        <Link href={retest} className={buttonVariants({ size: "sm" })}>
+        <Link href={retest} className={buttonVariants({ variant: "outline", size: "sm" })}>
           <RotateCcw /> Practice again
         </Link>
       </div>
 
-      {view.status === "reported" && <FullReport view={view} />}
+      {/* The report body on one white card; its first section drops the divider it has on its own. */}
+      <Card className="mt-8 px-5 pb-6 sm:px-8 [&>:first-child]:mt-6 [&>:first-child]:border-t-0">
+        {view.status === "reported" && <FullReport view={view} />}
 
-      {view.status === "finishing" && (
-        <div className="mt-6 flex items-center gap-3 border-t border-border pt-6" aria-live="polite">
-          <Loader2 className="size-4 animate-spin" />
-          <div>
-            <p className="text-body-sm font-medium">Scoring your answers</p>
-            <p className="text-caption text-muted-foreground">Usually under a minute. This page updates by itself.</p>
+        {view.status === "finishing" && (
+          <div className="mt-6 flex items-center gap-3 border-t border-border pt-6" aria-live="polite">
+            <Loader2 className="size-4 animate-spin" />
+            <div>
+              <p className="text-body-sm font-medium">Scoring your answers</p>
+              <p className="text-caption text-muted-foreground">Usually under a minute. This page updates by itself.</p>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {(view.status === "preparing" || view.status === "ready" || view.status === "live") && (
-        <Empty
-          className="mt-6 py-14"
-          title="No report yet"
-          body={view.status === "preparing" ? "The questions are still being written." : "The call hasn't finished."}
-          action={view.status === "preparing" ? undefined : { label: "Go to the call", href: `/interviews/${view.id}/call` }}
-        />
-      )}
+        {(view.status === "preparing" || view.status === "ready" || view.status === "live") && (
+          <Empty
+            className="mt-6 py-14"
+            title="No report yet"
+            body={view.status === "preparing" ? "The questions are still being written." : "The call hasn't finished."}
+            action={view.status === "preparing" ? undefined : { label: "Go to the call", href: `/interviews/${view.id}/call` }}
+          />
+        )}
 
-      {view.status === "report_failed" && (
-        <>
-          <ErrorNote message="We couldn't score this interview.">
+        {view.status === "report_failed" && (
+          <>
+            <ErrorNote message="We couldn't score this interview.">
+              <p className="mt-1 text-caption text-muted-foreground">{view.failure?.reason}</p>
+            </ErrorNote>
+            <div className="mt-6 border-t border-border pt-4">
+              <Label>Transcript · your answers are saved</Label>
+              <Transcript lines={view.lines} />
+            </div>
+          </>
+        )}
+
+        {view.status === "failed" && (
+          <ErrorNote message="This interview couldn't be prepared.">
             <p className="mt-1 text-caption text-muted-foreground">{view.failure?.reason}</p>
           </ErrorNote>
-          <div className="mt-6 border-t border-border pt-4">
-            <Label>Transcript · your answers are saved</Label>
-            <Transcript lines={view.lines} />
-          </div>
-        </>
-      )}
-
-      {view.status === "failed" && (
-        <ErrorNote message="This interview couldn't be prepared.">
-          <p className="mt-1 text-caption text-muted-foreground">{view.failure?.reason}</p>
-        </ErrorNote>
-      )}
+        )}
+      </Card>
     </>
   );
 }

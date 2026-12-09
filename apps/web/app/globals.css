@@ -488,3 +488,22 @@
     opacity: 0;
   }
 }
+
+/*
+ * Signed-in pages: the landing sky fills the top of the content area and fades into the page
+ * colour, so cards further down sit on plain white (or the dark page colour).
+ * Unlayered so it wins over the inset's bg-background utility.
+ */
+.app-sky {
+  background:
+    radial-gradient(90% 26rem at 50% 0%, oklch(0.56 0.2 263 / 60%), transparent 70%) top / 100% 48rem no-repeat,
+    linear-gradient(to bottom, oklch(0.6 0.19 259), oklch(0.7 0.15 248) 30%, oklch(0.84 0.08 238) 58%, var(--background)) top / 100% 48rem no-repeat,
+    var(--background);
+}
+
+.dark .app-sky {
+  background:
+    radial-gradient(90% 26rem at 50% 0%, oklch(0.36 0.14 264 / 60%), transparent 70%) top / 100% 48rem no-repeat,
+    linear-gradient(to bottom, oklch(0.3 0.12 264), oklch(0.22 0.07 262) 50%, var(--background)) top / 100% 48rem no-repeat,
+    var(--background);
+}

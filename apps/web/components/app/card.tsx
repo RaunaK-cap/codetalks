@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Sky } from "@/components/landing/sky";
 import { cn } from "@/lib/utils";
 
 /* Hairline white panel, the one surface used across the app. */
@@ -49,15 +48,13 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <Sky clouds={false} className="px-6 py-8 sm:px-8 sm:py-10">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="max-w-2xl text-[1.375rem] leading-tight tracking-[-0.03em] sm:text-h2">
-          {title}
-          {description && <span className="mt-1 block text-body text-white/85 sm:mt-2">{description}</span>}
-        </h1>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-      </div>
-    </Sky>
+    <div className="flex flex-col gap-4 pt-6 pb-4 text-white sm:flex-row sm:items-end sm:justify-between sm:pt-10 sm:pb-6">
+      <h1 className="max-w-2xl text-[1.375rem] leading-tight tracking-[-0.03em] sm:text-h2">
+        {title}
+        {description && <span className="mt-1 block text-body text-white/85 sm:mt-2">{description}</span>}
+      </h1>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
   );
 }
 

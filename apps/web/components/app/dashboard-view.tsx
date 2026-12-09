@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import useSWR from "swr";
-import { ArrowRight, ChevronRight, Mic, RotateCcw } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Mic, RotateCcw } from "lucide-react";
 import type { InterviewSummary, Role } from "@repo/contracts";
 import { ChartAreaInteractive } from "@/components/chart-area-interactive";
 import { PrepTimeline } from "@/components/app/prep-timeline";
 import { ErrorNote, Skeleton } from "@/components/app/states";
 import { GithubIcon } from "@/components/logo";
-import { Sky } from "@/components/landing/sky";
 import { SectionCards, type Scored } from "@/components/section-cards";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -21,8 +20,8 @@ import { useMe } from "@/lib/me";
 import { ROLES, ROLE_LABEL, STATUS_LABEL, average, formatDate, reposTitle } from "@/lib/labels";
 
 /*
- * Overview: a sky banner like the landing hero with the start card on it, then four stat
- * cards, the score chart, and a table of every interview.
+ * Overview: the greeting and start card on the sky, then the latest interviews, the score
+ * chart, and four stat cards at the end.
  */
 
 const LATEST = "latest";
@@ -182,7 +181,12 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
 
 /* ---------- interviews table ---------- */
 
+const FIRST = 5;
+
 function InterviewsTable({ all }: { all: InterviewSummary[] }) {
+  const [expanded, setExpanded] = useState(false);
+  const shown = expanded ? all : all.slice(0, FIRST);
+
   return (
     <Card>
       <CardHeader>
@@ -212,7 +216,7 @@ function InterviewsTable({ all }: { all: InterviewSummary[] }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {all.slice(0, 8).map((i) => {
+              {shown.map((i) => {
                 const score = i.scores ? average(i.scores.map((s) => s.score)) : null;
                 const href = i.status === "ready" || i.status === "live" ? `/interviews/${i.id}/call` : `/interviews/${i.id}`;
                 const failed = i.status === "failed" || i.status === "report_failed";
@@ -243,6 +247,12 @@ function InterviewsTable({ all }: { all: InterviewSummary[] }) {
             </TableBody>
           </Table>
         )}
+        {all.length > FIRST && (
+          <Button variant="ghost" size="sm" className="mt-2 w-full text-muted-foreground" onClick={() => setExpanded(!expanded)}>
+            {expanded ? "Show less" : `Show ${all.length - FIRST} more`}
+            <ChevronDown className={expanded ? "rotate-180 transition-transform" : "transition-transform"} />
+          </Button>
+        )}
       </CardContent>
     </Card>
   );
@@ -251,14 +261,14 @@ function InterviewsTable({ all }: { all: InterviewSummary[] }) {
 function DashboardSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="grid gap-4 md:gap-6">
-      <Skeleton className="h-80 rounded-[20px]" />
+      <Skeleton className="h-72 rounded-[14px] bg-white/20" />
+      <Skeleton className="h-64 rounded-[14px]" />
+      <Skeleton className="h-72 rounded-[14px]" />
       <div className="grid gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <Skeleton key={i} className="h-32 rounded-[14px]" />
         ))}
       </div>
-      <Skeleton className="h-72 rounded-[14px]" />
-      <Skeleton className="h-64 rounded-[14px]" />
     </div>
   );
 }
@@ -285,29 +295,23 @@ export function DashboardView() {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <Sky className="p-5 pb-20 sm:p-8 sm:pb-24">
-        <div className="grid gap-8 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-caption text-white/90 backdrop-blur-sm">
-              <span className="size-1.5 rounded-full bg-white" />
-              {candidate?.github ? `@${candidate.github.login}` : "Overview"}
-            </p>
-            <h1 className="mt-5 text-[1.875rem] leading-[1.08] tracking-[-0.04em] sm:text-[2.25rem]">
-              {greeting()}
-              {firstName ? `, ${firstName}` : ""}
-            </h1>
-            <p className="mt-3 max-w-sm text-body text-white/80">
-              {all.length === 0
-                ? "Pick a project and take your first five-minute call."
-                : `${all.length} interview${all.length === 1 ? "" : "s"} so far. Here's how you're doing.`}
-            </p>
-          </div>
-          <StartCard pending={pending} className="shadow-[0_24px_60px_-28px_oklch(0.25_0.12_262/60%)]" />
+      <div className="grid gap-8 pt-4 pb-6 text-white sm:pt-8 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center lg:pb-10">
+        <div>
+          <h1 className="text-[1.875rem] leading-[1.08] tracking-[-0.04em] sm:text-[2.5rem]">
+            {greeting()}
+            {firstName ? `, ${firstName}` : ""}
+          </h1>
+          <p className="mt-3 max-w-sm text-body text-white/80">
+            {all.length === 0
+              ? "Pick a project and take your first five-minute call."
+              : `${all.length} interview${all.length === 1 ? "" : "s"} so far. Here's how you're doing.`}
+          </p>
         </div>
-      </Sky>
-      <SectionCards all={all} scored={scored} />
-      <ChartAreaInteractive scored={scored} />
+        <StartCard pending={pending} className="text-card-foreground shadow-[0_24px_60px_-28px_oklch(0.25_0.12_262/60%)]" />
+      </div>
       <InterviewsTable all={all} />
+      <ChartAreaInteractive scored={scored} />
+      <SectionCards all={all} scored={scored} />
     </div>
   );
 }
