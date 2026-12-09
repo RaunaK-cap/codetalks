@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils"
  * Buttons with a little depth: a top-to-bottom gradient, a slightly darker edge, a 1px light
  * line along the inside top, and a soft shadow under it. "soft" corners are the default.
  */
-const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center gap-2 border text-body-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform,filter] duration-150 ease-out outline-none select-none focus-visible:ring-4 focus-visible:ring-foreground/10 focus-visible:outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+const buttonStyles = cva(
+  "group/button relative inline-flex shrink-0 items-center justify-center gap-1.5 border font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform,filter] duration-150 ease-out outline-none select-none focus-visible:ring-4 focus-visible:ring-foreground/10 focus-visible:outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
   {
     variants: {
       variant: {
@@ -23,14 +23,15 @@ const buttonVariants = cva(
         link: "h-auto border-transparent px-0 text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground",
       },
       size: {
-        sm: "h-8 px-3",
-        default: "h-9 px-3.5",
-        lg: "h-10 px-4",
-        icon: "size-8",
+        // Compact, like a toolbar button: 28 / 30 / 32px tall.
+        sm: "h-7 px-2.5 text-label [&_svg:not([class*='size-'])]:size-3",
+        default: "h-[30px] px-3 text-label",
+        lg: "h-8 px-3.5 text-body-sm",
+        icon: "size-7",
       },
       shape: {
         pill: "rounded-full",
-        soft: "rounded-[9px]",
+        soft: "rounded-[8px]",
       },
     },
     defaultVariants: {
@@ -41,17 +42,22 @@ const buttonVariants = cva(
   }
 )
 
+// Merged with cn, so a className passed in (say h-7) replaces the size's own value.
+function buttonVariants({ className, ...props }: VariantProps<typeof buttonStyles> & { className?: string } = {}) {
+  return cn(buttonStyles(props), className)
+}
+
 function Button({
   className,
   variant,
   size,
   shape,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props & VariantProps<typeof buttonStyles>) {
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, shape, className }))}
+      className={cn(buttonStyles({ variant, size, shape, className }))}
       {...props}
     />
   )

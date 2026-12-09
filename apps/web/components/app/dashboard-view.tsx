@@ -259,7 +259,7 @@ function Picker<T extends string>({
     >
       <SelectTrigger
         aria-label={label}
-        className="h-9 w-full min-w-0 rounded-lg border-border bg-background px-3 text-body-sm"
+        className="h-8 w-full min-w-0 rounded-lg border-border bg-background px-2.5 text-label"
       >
         <span className="text-muted-foreground">{label}</span>
         <SelectValue className="ml-auto truncate font-medium" />
