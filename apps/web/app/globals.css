@@ -276,6 +276,28 @@
     background: radial-gradient(closest-side, var(--glow), transparent);
   }
 
+  /* Dotted border with room between the dots (a CSS dotted border can't set the gap).
+     Drawn as four 1px background strips: 1px dot, 4px gap. Square corners only. */
+  .border-dots,
+  .border-dots-t {
+    --dot: color-mix(in oklch, var(--foreground) 30%, transparent);
+    --dots-x: repeating-linear-gradient(to right, var(--dot) 0 1px, transparent 1px 5px);
+    --dots-y: repeating-linear-gradient(to bottom, var(--dot) 0 1px, transparent 1px 5px);
+    background-repeat: no-repeat;
+  }
+
+  .border-dots {
+    background-image: var(--dots-x), var(--dots-x), var(--dots-y), var(--dots-y);
+    background-size: 100% 1px, 100% 1px, 1px 100%, 1px 100%;
+    background-position: 0 0, 0 100%, 0 0, 100% 0;
+  }
+
+  .border-dots-t {
+    background-image: var(--dots-x);
+    background-size: 100% 1px;
+    background-position: 0 0;
+  }
+
   /* Small section eyebrow. */
   .eyebrow {
     font-size: var(--text-label);

@@ -7,7 +7,7 @@ export function Card({ className, children, id }: { className?: string; children
     <section
       id={id}
       className={cn(
-        "rounded-[14px] border border-dotted border-foreground/20 bg-card",
+        "border-dots bg-card",
         className,
       )}
     >

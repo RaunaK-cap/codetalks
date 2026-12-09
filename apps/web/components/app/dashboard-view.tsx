@@ -251,13 +251,13 @@ function DashboardSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="grid gap-4">
       <div className="grid gap-4 lg:grid-cols-5">
-        <Skeleton className="h-72 rounded-xl lg:col-span-2" />
-        <Skeleton className="h-72 rounded-xl lg:col-span-3" />
+        <Skeleton className="h-72 rounded-none lg:col-span-2" />
+        <Skeleton className="h-72 rounded-none lg:col-span-3" />
       </div>
-      <Skeleton className="h-64 rounded-xl" />
+      <Skeleton className="h-64 rounded-none" />
       <div className="grid gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-32 rounded-xl" />
+          <Skeleton key={i} className="h-32 rounded-none" />
         ))}
       </div>
     </div>

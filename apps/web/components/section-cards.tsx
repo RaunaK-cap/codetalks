@@ -40,7 +40,7 @@ function Stat({
   hint: string
 }) {
   return (
-    <Card className="@container/card">
+    <Card className="@container/card border-dots">
       <CardHeader>
         <CardDescription>{label}</CardDescription>
         <CardTitle className="text-h1 font-semibold tabular-nums @[250px]/card:text-[1.25rem]">{value}</CardTitle>
@@ -68,7 +68,7 @@ export function SectionCards({ all, scored }: { all: InterviewSummary[]; scored:
   const weakest = scored.length ? [...DIMENSIONS].sort((a, b) => dimAvg(scored, a) - dimAvg(scored, b))[0]! : null
 
   return (
-    <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-none @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
+    <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
       <Stat
         label="Last score"
         value={last === null ? "–" : `${last.toFixed(1)}/5`}
