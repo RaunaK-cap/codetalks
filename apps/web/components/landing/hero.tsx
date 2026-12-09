@@ -8,7 +8,6 @@ import { Sky } from "@/components/landing/sky";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { label: "Why CodeTalk", href: "#why" },
   { label: "Features", href: "#features" },
   { label: "How it works", href: "#how" },
 ];

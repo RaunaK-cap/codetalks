@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check, Gauge, IdCard, Lock, Mic, Quote, Waypoints } from "lucide-react";
+import { ArrowRight, Check, IdCard, Mic } from "lucide-react";
 import { GithubIcon, GoogleIcon, LogoMark } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
 import { buttonVariants } from "@/components/ui/button";
@@ -13,15 +13,6 @@ import { Sky } from "@/components/landing/sky";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
-
-const WHY = [
-  { icon: Quote, title: "Questions cite your files", body: "Every question names the file, README line or LinkedIn entry it came from." },
-  { icon: Mic, title: "Five minutes, voice only", body: "Short enough to do before a real call. Long enough to find the gaps." },
-  { icon: Waypoints, title: "Follow-ups when you're vague", body: "A loose answer gets a second, sharper question, like a real interviewer." },
-  { icon: Lock, title: "Public repos only", body: "Read through the official GitHub API. Nothing private, nothing kept." },
-  { icon: Gauge, title: "Five honest scores", body: "Depth, correctness, ownership, communication and tradeoffs." },
-  { icon: IdCard, title: "Your LinkedIn too", body: "Add profile screenshots and the questions cover your roles as well." },
-];
 
 const STATS: [string, string][] = [
   ["5 min", "Every call, start to finish"],
@@ -37,7 +28,7 @@ const STEPS = [
 ];
 
 const FOOTER: { title: string; links: [string, string][] }[] = [
-  { title: "Product", links: [["Why CodeTalk", "#why"], ["Features", "#features"], ["How it works", "#how"]] },
+  { title: "Product", links: [["Features", "#features"], ["How it works", "#how"]] },
   { title: "Account", links: [["Sign in", "/auth"], ["Create account", "/auth?mode=signup"], ["Dashboard", "/dashboard"]] },
 ];
 
@@ -47,28 +38,6 @@ export default function Home() {
       <Hero />
 
       <main>
-        <Section id="why" eyebrow="Why CodeTalk" title="Why people practise with CodeTalk" sub="Generic question banks don't know what you built. CodeTalk reads it first.">
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {WHY.map((w, i) => (
-              <li key={w.title}>
-                <Reveal delay={i * 0.05} className="h-full">
-                  <FrameCard
-                    className="h-full"
-                    mediaClassName="h-20"
-                    media={
-                      <span className="grid size-8 place-items-center rounded-[8px] bg-card shadow-sm">
-                        <w.icon className="size-4 text-live" strokeWidth={1.75} />
-                      </span>
-                    }
-                    title={w.title}
-                    body={w.body}
-                  />
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-        </Section>
-
         <Section eyebrow="Built from your code" title="An interviewer that has read your repos" sub="It reads your projects, plans five questions, and only then calls you." className="bg-muted/40">
           <div className="grid gap-3 md:grid-cols-[1fr_1.3fr_1fr]">
             <div className="grid gap-3">
