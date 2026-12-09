@@ -21,7 +21,7 @@ export function CtaCollage() {
           </div>
         </div>
         <div className="grid place-items-center rounded-xl border border-border bg-card py-8 shadow-soft">
-          <LogoMark className="size-12 rounded-[14px]" />
+          <LogoMark className="size-10" />
           <p className="mt-4 text-caption text-muted-foreground">Listening…</p>
         </div>
       </div>

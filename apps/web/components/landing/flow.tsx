@@ -49,7 +49,7 @@ function Pill({ label, className, style }: { label: string; className?: string; 
 function Tile({ className, size = 112 }: { className?: string; size?: number }) {
   return (
     <div className={cn("grid place-items-center", className)}>
-      <LogoMark className="rounded-[28%] shadow-soft" style={{ width: size * 0.6, height: size * 0.6 }} />
+      <LogoMark style={{ width: size * 0.5, height: size * 0.5 }} />
     </div>
   );
 }

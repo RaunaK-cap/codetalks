@@ -139,9 +139,6 @@ function UserMenu({ compact = false }: { compact?: boolean }) {
         <DropdownMenuItem render={<Link href="/settings" />}>
           <Settings /> Settings
         </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/" />}>
-          <House /> Landing page
-        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={signOut}>
           <LogOut /> Sign out
@@ -160,8 +157,8 @@ function Sidebar({ pathname }: { pathname: string }) {
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-card px-3 py-3 lg:flex">
-      <Link href="/dashboard" className="flex items-center gap-2.5 rounded-lg p-1.5 hover:bg-foreground/[0.03]">
-        <LogoMark className="size-8 rounded-[9px]" />
+      <Link href="/" aria-label="CodeTalk home page" className="flex items-center gap-2.5 rounded-lg p-1.5 hover:bg-foreground/[0.03]">
+        <LogoMark className="size-7" />
         <span className="min-w-0">
           <span className="block text-title leading-tight font-semibold">CodeTalk</span>
           <span className="block text-caption text-muted-foreground">Interview practice</span>

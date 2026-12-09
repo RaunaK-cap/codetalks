@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-/* The brand mark: a dark rounded square with three voice bars. */
+/* The brand mark: three voice bars, no background. */
 export function LogoMark({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
-    <span style={style} className={cn("grid size-6 shrink-0 place-items-center rounded-[7px] bg-foreground text-background", className)}>
-      <svg viewBox="0 0 16 16" aria-hidden className="size-[62%]" fill="currentColor">
+    <span style={style} className={cn("grid size-6 shrink-0 place-items-center text-foreground", className)}>
+      <svg viewBox="0 0 16 16" aria-hidden className="size-[88%]" fill="currentColor">
         <rect x="2.5" y="5.5" width="2.5" height="5" rx="1.25" />
         <rect x="6.75" y="2.5" width="2.5" height="11" rx="1.25" />
         <rect x="11" y="4.5" width="2.5" height="7" rx="1.25" />
