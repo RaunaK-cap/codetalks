@@ -38,7 +38,7 @@ function Nav() {
         <Link href="/auth" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex", onSky)}>
           Sign in
         </Link>
-        <Link href="/auth?mode=signup" className={buttonVariants({ variant: "outline", size: "sm" })}>
+        <Link href="/auth" className={buttonVariants({ variant: "outline", size: "sm" })}>
           Get started
         </Link>
       </div>
@@ -65,7 +65,7 @@ export function Hero() {
               said.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-2">
-              <Link href="/auth?mode=signup" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "group")}>
+              <Link href="/auth" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "group")}>
                 Start free <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
               </Link>
               <a href="#how" className={cn(buttonVariants({ variant: "ghost", size: "lg" }), onSky, "border-white/30 bg-white/15 text-white hover:bg-white/25")}>

@@ -59,7 +59,7 @@ export default function NotFound() {
               Back home
             </Link>
             <Link
-              href="/auth?mode=signup"
+              href="/auth"
               className={buttonVariants({ variant: "outline", size: "lg" })}
             >
               Start an interview <ArrowRight />

@@ -93,7 +93,7 @@ export default function Home() {
             ))}
           </ol>
           <div className="mt-8 text-center">
-            <Link href="/auth?mode=signup" className={buttonVariants()}>
+            <Link href="/auth" className={buttonVariants()}>
               Start your first interview
             </Link>
           </div>
@@ -113,7 +113,7 @@ export default function Home() {
                 Connect GitHub and your first interview is ready in under a minute.
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-2">
-                <Link href="/auth?mode=signup" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "group")}>
+                <Link href="/auth" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "group")}>
                   Start free <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
                 </Link>
                 <Link href="/auth" className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "border-white/30 bg-white/15 text-white hover:bg-white/25 hover:text-white")}>
