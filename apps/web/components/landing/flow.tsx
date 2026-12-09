@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { Orb } from "@/components/orb";
+import { LogoMark } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
 /*
@@ -49,7 +49,7 @@ function Pill({ label, className, style }: { label: string; className?: string; 
 function Tile({ className, size = 112 }: { className?: string; size?: number }) {
   return (
     <div className={cn("grid place-items-center", className)}>
-      <Orb size={size} />
+      <LogoMark className="rounded-[28%] shadow-soft" style={{ width: size * 0.6, height: size * 0.6 }} />
     </div>
   );
 }

@@ -45,13 +45,13 @@ function Orb({
         {/* Halo that swells with the voice */}
         <span
           aria-hidden
-          className={cn("absolute inset-0 rounded-full", dark ? "bg-foreground/[0.07]" : "bg-live/[0.1]")}
+          className={cn("absolute inset-0 rounded-full", dark ? "bg-orange-500/[0.09]" : "bg-orange-500/[0.06]")}
           style={{ transform: "scale(calc(1 + var(--lvl) * 0.45))", transition: "transform 80ms linear" }}
         />
         {thinking && (
           <span
             aria-hidden
-            className="absolute -inset-1 animate-spin rounded-full [animation-duration:2.4s] [background:conic-gradient(from_0deg,transparent_0deg,oklch(0_0_0/35%)_80deg,transparent_160deg)] [mask:radial-gradient(farthest-side,transparent_calc(100%-2px),black_calc(100%-2px))]"
+            className="absolute -inset-1 animate-spin rounded-full [animation-duration:2.4s] [background:conic-gradient(from_0deg,transparent_0deg,oklch(0.7_0.17_50/70%)_80deg,transparent_160deg)] [mask:radial-gradient(farthest-side,transparent_calc(100%-2px),black_calc(100%-2px))]"
           />
         )}
         <span

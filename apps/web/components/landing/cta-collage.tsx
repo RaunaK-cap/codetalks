@@ -1,5 +1,5 @@
 import { Check, Mic } from "lucide-react";
-import { Orb } from "@/components/orb";
+import { LogoMark } from "@/components/logo";
 
 /* A loose collage of product fragments that fades out at the edges, for the closing CTA. */
 export function CtaCollage() {
@@ -21,7 +21,7 @@ export function CtaCollage() {
           </div>
         </div>
         <div className="grid place-items-center rounded-xl border border-border bg-card py-8 shadow-soft">
-          <Orb size={84} quiet />
+          <LogoMark className="size-12 rounded-[14px]" />
           <p className="mt-4 text-caption text-muted-foreground">Listening…</p>
         </div>
       </div>

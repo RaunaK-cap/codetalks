@@ -285,35 +285,6 @@
   animation: live-ping 1.8s var(--ease-out) infinite;
 }
 
-/* The orb: two blurred blobs orbit inside a sphere, and the sphere breathes. */
-@keyframes orb-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes orb-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.04);
-  }
-}
-
-.orb-spin {
-  animation: orb-spin 9s linear infinite;
-}
-
-.orb-spin-rev {
-  animation: orb-spin 13s linear infinite reverse;
-}
-
-.orb-breathe {
-  animation: orb-breathe 5s ease-in-out infinite;
-}
-
 @keyframes marquee {
   to {
     transform: translateX(-50%);
@@ -350,9 +321,6 @@
   }
 
   .live-ping,
-  .orb-spin,
-  .orb-spin-rev,
-  .orb-breathe,
   .marquee,
   .float-y,
   .blob-drift {

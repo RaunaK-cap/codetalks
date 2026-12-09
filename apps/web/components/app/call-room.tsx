@@ -269,8 +269,8 @@ export function CallRoom({ id }: { id: string }) {
           >
             {phase === "live" && (
               <span className="relative flex size-1.5">
-                <span className="live-ping absolute inset-0 rounded-full bg-live" />
-                <span className="relative size-1.5 rounded-full bg-live" />
+                <span className="live-ping absolute inset-0 rounded-full bg-orange-500" />
+                <span className="relative size-1.5 rounded-full bg-orange-500" />
               </span>
             )}
             {fmt(elapsed)} / {fmt(LIMIT)}
