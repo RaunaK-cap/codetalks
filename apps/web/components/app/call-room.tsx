@@ -314,8 +314,8 @@ export function CallRoom({ id }: { id: string }) {
             )}
           </div>
 
-          <div className="glass relative mt-8 w-full max-w-xl rounded-2xl p-1.5">
-            <div className="rounded-[12px] bg-card/75 p-4 sm:p-5">
+          <div className="relative mt-6 w-full max-w-xl text-center">
+            <div>
               {phase === "lobby" && plan ? (
                 <>
                   <p className="text-caption text-muted-foreground">

@@ -20,8 +20,8 @@ import { useMe } from "@/lib/me";
 import { ROLES, ROLE_LABEL, STATUS_LABEL, average, formatDate, reposTitle } from "@/lib/labels";
 
 /*
- * Overview, laid out like shadcn's dashboard-01: four stat cards, then the start card and
- * the score chart side by side, then a table of every interview.
+ * Overview, laid out like shadcn's dashboard-01: the start card and the score chart side by
+ * side, a table of every interview, then four stat cards at the bottom.
  */
 
 const LATEST = "latest";
@@ -250,16 +250,16 @@ function InterviewsTable({ all }: { all: InterviewSummary[] }) {
 function DashboardSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="grid gap-4">
-      <div className="grid gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-32 rounded-xl" />
-        ))}
-      </div>
       <div className="grid gap-4 lg:grid-cols-5">
         <Skeleton className="h-72 rounded-xl lg:col-span-2" />
         <Skeleton className="h-72 rounded-xl lg:col-span-3" />
       </div>
       <Skeleton className="h-64 rounded-xl" />
+      <div className="grid gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-32 rounded-xl" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -280,12 +280,12 @@ export function DashboardView() {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <SectionCards all={all} scored={scored} />
       <div className="grid gap-4 md:gap-6 lg:grid-cols-5">
         <StartCard pending={pending} className="lg:col-span-2" />
         <ChartAreaInteractive scored={scored} className="lg:col-span-3" />
       </div>
       <InterviewsTable all={all} />
+      <SectionCards all={all} scored={scored} />
     </div>
   );
 }
