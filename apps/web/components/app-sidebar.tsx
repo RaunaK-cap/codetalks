@@ -40,7 +40,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             {/* Same padding and icon size as the menu items, so the logo lines up with them. Goes to the landing page. */}
-            <SidebarMenuButton render={<Link href="/" />}>
+            <SidebarMenuButton className="text-sidebar-foreground" render={<Link href="/" />}>
               <LogoMark className="size-4" />
               <span className="font-semibold">CodeTalk</span>
             </SidebarMenuButton>

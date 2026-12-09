@@ -50,7 +50,7 @@ export function NavUser() {
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
-          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" className="aria-expanded:bg-muted" />}>
+          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" className="text-sidebar-foreground aria-expanded:bg-sidebar-foreground/[0.05]" />}>
             {who}
             <EllipsisVerticalIcon className="ml-auto size-4" />
           </DropdownMenuTrigger>
