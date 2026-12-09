@@ -40,7 +40,7 @@ function Stat({
   hint: string
 }) {
   return (
-    <Card className="@container/card border-dots">
+    <Card className="@container/card">
       <CardHeader>
         <CardDescription>{label}</CardDescription>
         <CardTitle className="text-h1 font-semibold tabular-nums @[250px]/card:text-[1.25rem]">{value}</CardTitle>
