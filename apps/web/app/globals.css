@@ -48,6 +48,20 @@
   --glass-edge: oklch(0.2 0.01 260 / 8%);
   --shadow-soft: 0 1px 2px oklch(0.2 0.01 260 / 5%), 0 12px 32px -16px oklch(0.2 0.01 260 / 14%);
   --shadow-float: 0 0 0 1px oklch(0.2 0.01 260 / 6%), 0 2px 4px oklch(0.2 0.01 260 / 4%), 0 18px 40px -18px oklch(0.2 0.01 260 / 22%);
+  /* Sidebar (shadcn dashboard-01) and chart colours. */
+  --sidebar: oklch(0.972 0.002 260);
+  --sidebar-foreground: oklch(0.16 0.006 260);
+  --sidebar-primary: oklch(0.56 0.2 263);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.93 0.003 260);
+  --sidebar-accent-foreground: oklch(0.16 0.006 260);
+  --sidebar-border: oklch(0.2 0.01 260 / 9%);
+  --sidebar-ring: oklch(0.6 0.2 256);
+  --chart-1: oklch(0.6 0.2 256);
+  --chart-2: oklch(0.72 0.12 225);
+  --chart-3: oklch(0.7 0.15 162);
+  --chart-4: oklch(0.76 0.15 70);
+  --chart-5: oklch(0.65 0.2 25);
 }
 
 .dark {
@@ -78,6 +92,19 @@
   --glass-edge: oklch(1 0 0 / 8%);
   --shadow-soft: 0 1px 2px oklch(0 0 0 / 40%), 0 16px 40px -16px oklch(0 0 0 / 60%);
   --shadow-float: 0 0 0 1px oklch(1 0 0 / 8%), 0 2px 4px oklch(0 0 0 / 30%), 0 18px 40px -18px oklch(0 0 0 / 70%);
+  --sidebar: oklch(0.12 0.004 260);
+  --sidebar-foreground: oklch(0.97 0.002 260);
+  --sidebar-primary: oklch(0.62 0.19 260);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.21 0.005 260);
+  --sidebar-accent-foreground: oklch(0.97 0.002 260);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.7 0.16 252);
+  --chart-1: oklch(0.7 0.16 252);
+  --chart-2: oklch(0.78 0.1 225);
+  --chart-3: oklch(0.74 0.14 162);
+  --chart-4: oklch(0.8 0.14 70);
+  --chart-5: oklch(0.7 0.19 22);
   color-scheme: dark;
 }
 
@@ -87,6 +114,13 @@
   --font-code: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
+  /* Tailwind's own sizes, scaled to match ours, so shadcn components stay small too. */
+  --text-xs: 0.6875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.78125rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.5;
   --text-micro: 0.625rem;
   --text-micro--line-height: 1.4;
   --text-micro--letter-spacing: 0;
@@ -137,6 +171,19 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-live: var(--live);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --color-live-2: var(--live-2);
 
   --shadow-soft: var(--shadow-soft);

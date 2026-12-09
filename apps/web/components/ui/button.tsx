@@ -28,6 +28,7 @@ const buttonStyles = cva(
         default: "h-[30px] px-3 text-label",
         lg: "h-8 px-3.5 text-body-sm",
         icon: "size-7",
+        "icon-sm": "size-6 [&_svg:not([class*='size-'])]:size-3",
       },
       shape: {
         pill: "rounded-full",
