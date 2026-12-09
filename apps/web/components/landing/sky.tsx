@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /* Soft white clouds along the bottom edge. Pure CSS blobs, drifting slowly. */
-function Clouds() {
+export function Clouds() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 dark:hidden">
       <div className="cloud-drift absolute -bottom-16 -left-[10%] h-40 w-[55%] rounded-full bg-white/90 blur-2xl" />

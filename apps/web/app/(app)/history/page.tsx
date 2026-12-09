@@ -14,7 +14,7 @@ export default function HistoryPage() {
         title="History"
         description="Every interview and its report"
         actions={
-          <Link href="/interviews/new" className={buttonVariants({ shape: "soft" })}>
+          <Link href="/interviews/new" className={buttonVariants({ variant: "outline" })}>
             <Plus /> New interview
           </Link>
         }

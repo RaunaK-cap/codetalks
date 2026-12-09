@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Sky } from "@/components/landing/sky";
 import { cn } from "@/lib/utils";
 
 /* Hairline white panel, the one surface used across the app. */
@@ -7,7 +8,7 @@ export function Card({ className, children, id }: { className?: string; children
     <section
       id={id}
       className={cn(
-        "rounded-[10px] border border-border bg-card",
+        "rounded-[14px] border border-border bg-card",
         className,
       )}
     >
@@ -48,16 +49,15 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-[1.171875rem] leading-tight font-medium tracking-[-0.03em] sm:text-h1">
+    <Sky clouds={false} className="px-6 py-8 sm:px-8 sm:py-10">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="max-w-2xl text-[1.375rem] leading-tight tracking-[-0.03em] sm:text-h2">
           {title}
-          {description && !/[.!?]$/.test(title) && "."}
-          {description && <span className="block text-muted-foreground sm:inline"> {description}</span>}
+          {description && <span className="mt-1 block text-body text-white/85 sm:mt-2">{description}</span>}
         </h1>
+        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-    </div>
+    </Sky>
   );
 }
 

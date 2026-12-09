@@ -40,7 +40,11 @@ function Stat({
   hint: string
 }) {
   return (
-    <Card className="@container/card">
+    <Card className="group isolate @container/card">
+      <div
+        aria-hidden
+        className="hover-wash pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+      />
       <CardHeader>
         <CardDescription>{label}</CardDescription>
         <CardTitle className="text-[1.75rem] leading-none font-semibold tracking-[-0.04em] tabular-nums">{value}</CardTitle>

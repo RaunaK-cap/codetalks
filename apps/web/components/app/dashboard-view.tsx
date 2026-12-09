@@ -9,6 +9,7 @@ import { ChartAreaInteractive } from "@/components/chart-area-interactive";
 import { PrepTimeline } from "@/components/app/prep-timeline";
 import { ErrorNote, Skeleton } from "@/components/app/states";
 import { GithubIcon } from "@/components/logo";
+import { Sky } from "@/components/landing/sky";
 import { SectionCards, type Scored } from "@/components/section-cards";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -20,8 +21,8 @@ import { useMe } from "@/lib/me";
 import { ROLES, ROLE_LABEL, STATUS_LABEL, average, formatDate, reposTitle } from "@/lib/labels";
 
 /*
- * Overview, laid out like shadcn's dashboard-01: the start card and the score chart side by
- * side, a table of every interview, then four stat cards at the bottom.
+ * Overview: a sky banner like the landing hero with the start card on it, then four stat
+ * cards, the score chart, and a table of every interview.
  */
 
 const LATEST = "latest";
@@ -249,19 +250,22 @@ function InterviewsTable({ all }: { all: InterviewSummary[] }) {
 
 function DashboardSkeleton() {
   return (
-    <div role="status" aria-label="Loading" className="grid gap-4">
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Skeleton className="h-72 rounded-[10px] lg:col-span-2" />
-        <Skeleton className="h-72 rounded-[10px] lg:col-span-3" />
-      </div>
-      <Skeleton className="h-64 rounded-[10px]" />
+    <div role="status" aria-label="Loading" className="grid gap-4 md:gap-6">
+      <Skeleton className="h-80 rounded-[20px]" />
       <div className="grid gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-32 rounded-[10px]" />
+          <Skeleton key={i} className="h-32 rounded-[14px]" />
         ))}
       </div>
+      <Skeleton className="h-72 rounded-[14px]" />
+      <Skeleton className="h-64 rounded-[14px]" />
     </div>
   );
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
 /* ---------- page ---------- */
@@ -277,15 +281,33 @@ export function DashboardView() {
   const all = list.data ?? [];
   const scored = all.filter((i): i is Scored => i.status === "reported" && i.scores !== null);
   const pending = all.find((i) => i.status === "ready" || i.status === "live" || i.status === "preparing");
+  const firstName = user.name.split(" ")[0];
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <div className="grid gap-4 md:gap-6 lg:grid-cols-5">
-        <StartCard pending={pending} className="lg:col-span-2" />
-        <ChartAreaInteractive scored={scored} className="lg:col-span-3" />
-      </div>
-      <InterviewsTable all={all} />
+      <Sky className="p-5 pb-20 sm:p-8 sm:pb-24">
+        <div className="grid gap-8 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-caption text-white/90 backdrop-blur-sm">
+              <span className="size-1.5 rounded-full bg-white" />
+              {candidate?.github ? `@${candidate.github.login}` : "Overview"}
+            </p>
+            <h1 className="mt-5 text-[1.875rem] leading-[1.08] tracking-[-0.04em] sm:text-[2.25rem]">
+              {greeting()}
+              {firstName ? `, ${firstName}` : ""}
+            </h1>
+            <p className="mt-3 max-w-sm text-body text-white/80">
+              {all.length === 0
+                ? "Pick a project and take your first five-minute call."
+                : `${all.length} interview${all.length === 1 ? "" : "s"} so far. Here's how you're doing.`}
+            </p>
+          </div>
+          <StartCard pending={pending} className="shadow-[0_24px_60px_-28px_oklch(0.25_0.12_262/60%)]" />
+        </div>
+      </Sky>
       <SectionCards all={all} scored={scored} />
+      <ChartAreaInteractive scored={scored} />
+      <InterviewsTable all={all} />
     </div>
   );
 }
