@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { LiveDemo } from "@/components/landing/live-demo";
 import { Reveal } from "@/components/landing/reveal";
 import { Sky } from "@/components/landing/sky";
+import { Meteors } from "@/components/ui/meteors";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -51,6 +52,10 @@ export function Hero() {
   return (
     <div className="px-2 pt-2 sm:px-3 sm:pt-3">
       <Sky>
+        {/* A few faint meteors behind the text. Off for reduced motion. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden motion-reduce:hidden">
+          <Meteors number={12} minDuration={6} maxDuration={14} className="text-white/45 dark:text-white/25" />
+        </div>
         <Nav />
         <div className="px-5 pt-16 text-center sm:pt-24">
           <Reveal>
