@@ -10,7 +10,9 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border border-input bg-transparent hover:bg-muted",
+        // Selected: the dark button in light mode, the white button in dark mode (same depth as ui/button).
+        outline:
+          "border border-input bg-transparent hover:bg-muted aria-pressed:border-[oklch(0.2_0.005_260)] aria-pressed:bg-[linear-gradient(to_bottom,oklch(0.3_0.005_260),oklch(0.2_0.005_260))] aria-pressed:text-white aria-pressed:shadow-[inset_0_1px_0_oklch(1_0_0/12%),0_1px_2px_oklch(0_0_0/20%),0_2px_6px_-2px_oklch(0_0_0/25%)] aria-pressed:hover:text-white dark:aria-pressed:border-black/15 dark:aria-pressed:bg-[linear-gradient(to_bottom,oklch(1_0_0),oklch(0.93_0_0))] dark:aria-pressed:text-[oklch(0.16_0.006_260)] dark:aria-pressed:shadow-[inset_0_1px_0_oklch(1_0_0),0_1px_2px_oklch(0_0_0/40%)] dark:aria-pressed:hover:text-[oklch(0.16_0.006_260)]",
       },
       size: {
         default:
