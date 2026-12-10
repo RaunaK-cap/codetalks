@@ -69,7 +69,7 @@ All routes except `/health`, `/providers` and `/auth/*` need a signed-in session
 
 A candidate needs at least one source (GitHub, resume or LinkedIn); the first one creates the profile. Every interview view and summary carries `type`, `difficulty`, `minutes` and `focus` (the dimension a retest targets, else null).
 
-Limits: each account gets `CALL_CREDITS` calls in total (default 3, spent when a call starts, `402 no_credits` at zero), plus `CALL_MINUTES_PER_DAY` for everyone, `PREPARES_PER_USER_PER_DAY` (5) and `OPEN_INTERVIEWS_PER_USER` (2 prepared but not started). Rate limits behind sign-in count per user, otherwise per IP.
+Limits: each account gets `CALL_CREDITS` calls in total (default 3, spent when a call starts, `402 no_credits` at zero), plus `CALL_MINUTES_PER_DAY` for everyone, `PREPARES_PER_USER_PER_DAY` (5) and `OPEN_INTERVIEWS_PER_USER` (2 preparing at once). Rate limits behind sign-in count per user, otherwise per IP.
 
 | Method | Path | What it does |
 | --- | --- | --- |

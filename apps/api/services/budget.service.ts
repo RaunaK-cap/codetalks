@@ -7,8 +7,8 @@ import { prisma } from "@repo/db";
  * Calls and interview prep cost money. Every cap here is counted from the database, so it survives restarts:
  * - credits: each account can take CALL_CREDITS calls in total, spent when a call starts;
  * - call minutes per day across everyone;
- * - preps per user per day (each prep is two OpenAI calls), and how many prepared but
- *   never started interviews a user can have open, so nobody prepares forever without calling.
+ * - preps per user per day (each prep is two OpenAI calls), and how many preps can run at once.
+ *   Ready interviews don't count: "Change setup" leaves one behind, and that shouldn't lock anyone out.
  */
 
 function startOfUtcDay(): Date {
@@ -38,9 +38,9 @@ export async function assertCanPrepare(userId: string): Promise<void> {
     throw new HttpError(429, "daily_prepare_limit", `You can set up ${env.PREPARES_PER_USER_PER_DAY} interviews a day. Come back tomorrow.`);
   }
 
-  const open = await prisma.interview.count({ where: { ...mine, status: { in: ["preparing", "ready"] } } });
-  if (open >= env.OPEN_INTERVIEWS_PER_USER) {
-    throw new HttpError(429, "too_many_open", `You have ${open} interviews waiting. Take one before setting up another.`);
+  const preparing = await prisma.interview.count({ where: { ...mine, status: "preparing" } });
+  if (preparing >= env.OPEN_INTERVIEWS_PER_USER) {
+    throw new HttpError(429, "too_many_open", "Another interview is still being prepared. Wait a moment and try again.");
   }
 }
 
