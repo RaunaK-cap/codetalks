@@ -37,7 +37,7 @@ export const linkedinLimit = limiter("LinkedIn upload", 5, 30 * MINUTE);
 /** POST /me/resume: parses a PDF of up to 5 MB in memory. */
 export const resumeLimit = limiter("resume upload", 10, 30 * MINUTE);
 
-/** POST /interviews: GitHub reads plus two OpenAI calls. */
+/** POST /interviews and /interviews/:id/retest: GitHub reads plus two OpenAI calls. */
 export const prepareLimit = limiter("interview setup", 6, 30 * MINUTE);
 
 /** POST /interviews/:id/call: creates a paid voice session. */

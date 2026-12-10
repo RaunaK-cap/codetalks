@@ -183,6 +183,11 @@ export const Report = z.object({
 });
 export type Report = z.infer<typeof Report>;
 
+/** The lowest-scoring dimension (the first one on a tie). A retest targets it. */
+export function weakestDimension(report: Report): Dimension | null {
+  return [...report.scores].sort((a, b) => a.score - b.score)[0]?.dimension ?? null;
+}
+
 export const Line = z.object({
   seq: z.number().int().min(0),
   speaker: Speaker,

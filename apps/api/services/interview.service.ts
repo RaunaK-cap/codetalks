@@ -5,6 +5,7 @@ import {
   Plan,
   Report,
   ResumeProfile,
+  weakestDimension,
   type CallMinutes,
   type CreateInterviewBody,
   type Difficulty,
@@ -163,22 +164,49 @@ export async function createInterview(userId: string, body: CreateInterviewBody,
       github ? `@${github.login} has no public repos of their own. Push one, or add a resume or LinkedIn.` : "Add GitHub, a resume or LinkedIn first.",
     );
   }
-  await assertCanPrepare(userId);
 
-  const row = await prisma.interview.create({
-    data: {
-      candidateId: candidate.id,
-      role: body.role,
-      type: body.type,
-      difficulty: body.difficulty,
-      minutes: body.minutes,
-      repos: repos.map((r) => r.fullName),
-      status: "preparing",
-      step: "reading_repos",
-      clientIp: ip,
-    },
+  return queuePrepare(userId, {
+    candidateId: candidate.id,
+    role: body.role,
+    type: body.type,
+    difficulty: body.difficulty,
+    minutes: body.minutes,
+    repos: repos.map((r) => r.fullName),
+    clientIp: ip,
   });
-  return toView(row); // the worker prepares it
+}
+
+/** Same role, type, level and repos as a reported interview, 3 minutes long, aimed at its weakest dimension. */
+export async function retestInterview(id: string, userId: string, ip: string) {
+  const source = await loadOwned(id, userId);
+  if (source.status !== "reported") {
+    throw new HttpError(409, "not_reported", `Interview is ${source.status}; only a scored interview can be retested.`);
+  }
+  const focus = weakestDimension(Report.parse(source.report));
+  if (!focus) throw new HttpError(409, "no_scores", "This report has no scores to retest.");
+  const candidate = await candidateOf(userId);
+  if (source.repos.length && !candidate.github) {
+    throw new HttpError(409, "no_github", "Reconnect GitHub to retest an interview about your repos.");
+  }
+
+  return queuePrepare(userId, {
+    candidateId: source.candidateId,
+    role: source.role,
+    type: source.type,
+    difficulty: source.difficulty,
+    minutes: 3,
+    focus,
+    retestOf: source.id,
+    repos: source.repos,
+    clientIp: ip,
+  });
+}
+
+// Every new interview starts as a preparing job, within the user's prep caps. The worker takes it from there.
+async function queuePrepare(userId: string, data: Omit<Prisma.InterviewUncheckedCreateInput, "status" | "step">) {
+  await assertCanPrepare(userId);
+  const row = await prisma.interview.create({ data: { ...data, status: "preparing", step: "reading_repos" } });
+  return toView(row);
 }
 
 async function setStep(id: string, step: PrepareStep) {

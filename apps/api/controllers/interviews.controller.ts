@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { AppendLineBody, CreateInterviewBody } from "@repo/contracts";
-import { appendLine, createInterview, endInterview, getInterview, startCall } from "../services/interview.service";
+import { appendLine, createInterview, endInterview, getInterview, retestInterview, startCall } from "../services/interview.service";
 import { kickWorker } from "../services/worker.service";
 
 // A bad body throws a ZodError, which the error handler turns into a 400.
@@ -9,6 +9,12 @@ export async function create(req: Request, res: Response) {
   const body = CreateInterviewBody.parse(req.body ?? {});
   const interview = await createInterview(req.userId, body, req.ip ?? "unknown");
   kickWorker(); // so preparing starts now
+  res.status(202).json(interview);
+}
+
+export async function retest(req: Request<{ id: string }>, res: Response) {
+  const interview = await retestInterview(req.params.id, req.userId, req.ip ?? "unknown");
+  kickWorker();
   res.status(202).json(interview);
 }
 
