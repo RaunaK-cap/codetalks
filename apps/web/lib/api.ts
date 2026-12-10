@@ -71,6 +71,7 @@ export const api = {
   removeResume: () => request<CandidateView>("/me/resume", { method: "DELETE" }),
 
   createInterview: (input: CreateInterviewBody) => post<InterviewView>("/interviews", input),
+  retestInterview: (id: string) => post<InterviewView>(`/interviews/${id}/retest`),
   getInterview: (id: string) => request<InterviewView>(`/interviews/${id}`),
   startCall: (id: string) => post<StartCallResponse>(`/interviews/${id}/call`),
   appendLine: (id: string, line: Line) => post<void>(`/interviews/${id}/lines`, line),

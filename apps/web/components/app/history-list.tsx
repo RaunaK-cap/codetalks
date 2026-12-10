@@ -44,7 +44,7 @@ function Row({ i }: { i: InterviewSummary }) {
         <span className="min-w-0">
           <span className="block truncate text-body-sm font-medium">{interviewTitle(i)}</span>
           <span className="block truncate text-caption text-muted-foreground">
-            {i.repos.length > 1 ? `${i.repos.length} latest projects` : (i.repos[0] ?? "Resume and LinkedIn")}
+            {i.repos.length > 1 ? `${i.repos.length} latest projects` : (i.repos[0] ?? "Your experience")}
             <span className="md:hidden">
               {" "}
               · {ROLE_LABEL[i.role]} · {formatDate(i.createdAt)}

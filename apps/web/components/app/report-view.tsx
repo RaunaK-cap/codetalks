@@ -1,21 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import useSWR from "swr";
-import type { ReactNode } from "react";
-import { ArrowLeft, Loader2, Minus, RotateCcw } from "lucide-react";
-import type { InterviewView, Line } from "@repo/contracts";
+import { useState, type ReactNode } from "react";
+import { ArrowLeft, Crosshair, Loader2, Minus, RotateCcw } from "lucide-react";
+import { weakestDimension, type InterviewView, type Line, type Report } from "@repo/contracts";
 import { Card } from "@/components/app/card";
 import { SourceIcon } from "@/components/app/score";
 import { PageSky } from "@/components/landing/sky";
 import { Empty, ErrorNote, LoadingCards } from "@/components/app/states";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, errorMessage } from "@/lib/api";
 import {
+  DIFFICULTY_LABEL,
   DIMENSIONS,
   DIMENSION_LABEL,
   ROLE_LABEL,
+  TYPE_LABEL,
   SCREEN_LABEL,
   average,
   formatDate,
@@ -53,7 +56,7 @@ function FullReport({ view }: { view: Reported }) {
   const { report, plan } = view;
   const total = average(report.scores.map((s) => s.score)) ?? 0;
   const byDim = new Map(report.scores.map((s) => [s.dimension, s]));
-  const weakDim = [...report.scores].sort((a, b) => a.score - b.score)[0]?.dimension;
+  const weakDim = weakestDimension(report);
   const pass = report.screen === "strong_yes" || report.screen === "yes";
 
   return (
@@ -224,6 +227,40 @@ function FullReport({ view }: { view: Reported }) {
   );
 }
 
+/* A 3-minute interview on the weakest dimension, same setup. Opens its prep on the New interview page. */
+function RetestButton({ id, report }: { id: string; report: Report }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const focus = weakestDimension(report);
+  if (!focus) return null;
+
+  const retest = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const created = await api.retestInterview(id);
+      router.push(`/interviews/new?id=${created.id}`);
+    } catch (e) {
+      setError(errorMessage(e));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Button size="sm" onClick={retest} disabled={busy}>
+        {busy ? <Loader2 className="animate-spin" /> : <Crosshair />} Retest {DIMENSION_LABEL[focus].toLowerCase()}
+      </Button>
+      {error && (
+        <p role="alert" className="w-full rounded-md bg-card/90 px-2.5 py-1 text-caption text-destructive sm:order-first">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
 export function ReportView({ id }: { id: string }) {
   const { data: view, error, mutate } = useSWR(["interview", id], () => api.getInterview(id), {
     refreshInterval: (latest) => (latest?.status === "finishing" || latest?.status === "preparing" ? 2000 : 0),
@@ -241,7 +278,15 @@ export function ReportView({ id }: { id: string }) {
   if (!view) return <LoadingCards count={2} />;
 
   const length = "startedAt" in view && "endedAt" in view ? formatDuration(view.startedAt, view.endedAt) : null;
-  const retest = practiceAgainHref(view.repos);
+  const meta = [
+    view.repos.length > 1 ? `${view.repos.length} projects` : (view.repos[0] ?? "Your experience"),
+    view.repos.length ? TYPE_LABEL[view.type] : null, // without repos the title already says the type
+    DIFFICULTY_LABEL[view.difficulty],
+    ROLE_LABEL[view.role],
+    formatDate(view.createdAt),
+    length && `${length} min`,
+    view.focus && `Retest of ${DIMENSION_LABEL[view.focus].toLowerCase()}`,
+  ].filter((part) => !!part);
 
   return (
     <>
@@ -254,19 +299,19 @@ export function ReportView({ id }: { id: string }) {
         <div className="mt-4 flex flex-col gap-4 text-white sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="flex items-center gap-2 text-caption text-white/80">
-              <SourceIcon kind={view.repos.length ? "github" : "profile"} className="size-3" />
-              {view.repos.length > 1 ? `${view.repos.length} projects` : (view.repos[0] ?? "Resume and LinkedIn")} ·{" "}
-              {ROLE_LABEL[view.role]} ·{" "}
-              {formatDate(view.createdAt)}
-              {length && ` · ${length} min`}
+              <SourceIcon kind={view.repos.length ? "github" : "profile"} className="size-3 shrink-0" />
+              {meta.join(" · ")}
             </p>
             <h1 className="mt-1.5 text-h1">
               Interview report: {interviewTitle(view)}
             </h1>
           </div>
-          <Link href={retest} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            <RotateCcw /> Practice again
-          </Link>
+          <div className="flex flex-wrap items-center gap-2 sm:max-w-sm sm:justify-end">
+            {view.status === "reported" && <RetestButton id={view.id} report={view.report} />}
+            <Link href={practiceAgainHref(view.repos)} className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <RotateCcw /> Practice again
+            </Link>
+          </div>
         </div>
       </div>
 
