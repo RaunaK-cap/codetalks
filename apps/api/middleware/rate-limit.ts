@@ -31,6 +31,9 @@ export const githubLimit = limiter("GitHub lookup", 10, 10 * MINUTE);
 /** POST /candidates/:id/linkedin: an LLM vision call on up to 4 images. */
 export const linkedinLimit = limiter("LinkedIn upload", 5, 30 * MINUTE);
 
+/** POST /me/resume: parses a PDF of up to 5 MB in memory. */
+export const resumeLimit = limiter("resume upload", 10, 30 * MINUTE);
+
 /** POST /interviews: GitHub reads plus two OpenAI calls. */
 export const prepareLimit = limiter("interview setup", 6, 30 * MINUTE);
 

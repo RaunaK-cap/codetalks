@@ -14,7 +14,7 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
     return;
   }
   if (error instanceof MulterError) {
-    const message = error.code === "LIMIT_FILE_SIZE" ? "Each screenshot must be under 5 MB." : error.message;
+    const message = error.code === "LIMIT_FILE_SIZE" ? "Each file must be under 5 MB." : error.message;
     res.status(400).json({ error: { code: "invalid_upload", message } });
     return;
   }

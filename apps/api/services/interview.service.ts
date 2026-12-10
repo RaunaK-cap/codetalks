@@ -4,6 +4,7 @@ import {
   LinkedinProfile,
   Plan,
   Report,
+  ResumeProfile,
   type CallMinutes,
   type CreateInterviewBody,
   type Difficulty,
@@ -151,8 +152,16 @@ export async function toView(row: InterviewRow): Promise<InterviewView> {
 
 export async function createInterview(userId: string, body: CreateInterviewBody, ip: string) {
   const candidate = await candidateOf(userId);
-  if (!candidate.github) throw new HttpError(400, "no_github", "Connect a GitHub account first.");
-  const repos = pickRepos(GithubProfile.parse(candidate.github), body.repo);
+  const github = candidate.github ? GithubProfile.parse(candidate.github) : null;
+  if (body.repo && !github) throw new HttpError(400, "no_github", "Connect GitHub to interview on a repo.");
+  const repos = github ? pickRepos(github, body.repo) : [];
+  if (!repos.length && !candidate.resume && !candidate.linkedin) {
+    throw new HttpError(
+      400,
+      "no_sources",
+      github ? `@${github.login} has no public repos of their own. Push one, or add a resume or LinkedIn.` : "Add GitHub, a resume or LinkedIn first.",
+    );
+  }
 
   const row = await prisma.interview.create({
     data: {
@@ -180,10 +189,14 @@ async function setStep(id: string, step: PrepareStep) {
 async function prepare(id: string) {
   try {
     const row = await prisma.interview.findUniqueOrThrow({ where: { id }, include: { candidate: true } });
-    const github = GithubProfile.parse(row.candidate.github);
-    const linkedin = row.candidate.linkedin ? LinkedinProfile.parse(row.candidate.linkedin) : null;
-    const repos = reposByName(github, row.repos);
-    const token = await githubTokenOf(row.candidate.userId);
+    const { candidate } = row;
+    const github = candidate.github ? GithubProfile.parse(candidate.github) : null;
+    const linkedin = candidate.linkedin ? LinkedinProfile.parse(candidate.linkedin) : null;
+    const resume = candidate.resume ? ResumeProfile.parse(candidate.resume) : null;
+    // GitHub may have been disconnected since the interview was created.
+    if (row.repos.length && !github) throw new HttpError(409, "no_github", "Reconnect GitHub to prepare this interview.");
+    const repos = github ? reposByName(github, row.repos) : [];
+    const token = await githubTokenOf(candidate.userId);
     const role = row.role as Role;
 
     // How many code files to read per repo: 3 for a single-repo deep dive,
@@ -196,7 +209,7 @@ async function prepare(id: string) {
     );
 
     await setStep(id, "building_fact_sheet");
-    const factSheet = await buildFactSheet(role, github, materials, linkedin);
+    const factSheet = await buildFactSheet(role, { github, materials, linkedin, resume });
 
     await setStep(id, "writing_plan");
     const plan = await writePlan(role, row.repos, factSheet);
@@ -211,25 +224,28 @@ async function prepare(id: string) {
 // ---------- The call ----------
 
 export async function startCall(id: string, userId: string, ip: string): Promise<StartCallResponse> {
-  const row = await prisma.interview.findFirst({ where: { id, candidate: { userId } }, include: { candidate: true } });
+  const row = await prisma.interview.findFirst({
+    where: { id, candidate: { userId } },
+    include: { candidate: { include: { user: true } } },
+  });
   if (!row) throw new HttpError(404, "not_found", "Interview not found");
   if (row.status !== "ready") {
     throw new HttpError(409, "not_ready", `Interview is ${row.status}; a call can only start when it is ready.`);
   }
 
-  if (!row.candidate.github) throw new HttpError(409, "no_github", "Reconnect GitHub to start this interview.");
   await assertCallBudget(userId);
 
-  const github = GithubProfile.parse(row.candidate.github);
+  const github = row.candidate.github ? GithubProfile.parse(row.candidate.github) : null;
+  const candidateName = github?.name ?? row.candidate.user.name;
   const plan = Plan.parse(row.plan);
   const repoNames = row.repos.map((r) => r.split("/")[1]).join(", ");
 
   const session = await fish.createSession({
-    name: `${github.login} · ${repoNames}`,
+    name: `${candidateName} · ${repoNames || row.type}`,
     endUserId: row.candidateId,
     systemPrompt: interviewerPrompt({
       role: row.role as Role,
-      candidateName: github.name ?? github.login,
+      candidateName,
       repos: row.repos,
       plan,
     }),

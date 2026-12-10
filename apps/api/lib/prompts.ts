@@ -26,7 +26,9 @@ export function factSheetSystem(role: Role, repoCount: number): string {
   const scope =
     repoCount > 1
       ? `The material covers the candidate's ${repoCount} most recent projects. Include facts from every project, and set repo to the project's owner/name.`
-      : "The material covers one project in depth. Set repo to its owner/name.";
+      : repoCount === 1
+        ? "The material covers one project in depth. Set repo to its owner/name."
+        : "There are no GitHub repos. Take facts from the resume and LinkedIn, including the projects they describe.";
   return [
     `You prepare a mock interview for a ${roleLabel(role)}.`,
     "From the material, write a fact sheet: a two-sentence summary of who the candidate is and what they build, then 8 to 14 facts.",
@@ -34,8 +36,8 @@ export function factSheetSystem(role: Role, repoCount: number): string {
     "Each fact is one specific, checkable claim with short evidence quoted or paraphrased from the material.",
     "Prefer facts an interviewer can ask about: design decisions, tradeoffs, bugs, scale claims, ownership claims.",
     "Include claims that the code does not support (for example the README says real-time but the code polls). Say so in the claim.",
-    "Profile-level facts (bio, LinkedIn roles) have repo null.",
-    "Fact ids are f1, f2, f3 and so on. source is github, readme, code, or linkedin.",
+    "Profile-level facts (bio, resume, LinkedIn roles) have repo null.",
+    "Fact ids are f1, f2, f3 and so on. source is github, readme, code, linkedin, or resume.",
     UNTRUSTED_RULE,
   ].join("\n");
 }
@@ -52,7 +54,9 @@ export function planSystem(role: Role, repoCount: number): string {
   const spread =
     repoCount > 1
       ? "Spread the questions across the projects: at least one question per project, and say the project's name."
-      : "Go deep on the one project.";
+      : repoCount === 1
+        ? "Go deep on the one project."
+        : "Ask about the projects and roles in the fact sheet.";
   return [
     `You write the question plan for a five-minute spoken mock interview for a ${roleLabel(role)}.`,
     "Write an opener (one or two friendly sentences) and 5 questions.",
@@ -76,7 +80,9 @@ export function interviewerPrompt(input: { role: Role; candidateName: string; re
     `You are a friendly, calm senior engineer running a five-minute mock interview with ${input.candidateName}, a ${roleLabel(input.role)} candidate.`,
     input.repos.length > 1
       ? `The interview is about their recent projects: ${input.repos.join(", ")}.`
-      : `The interview is about their project ${input.repos[0]}.`,
+      : input.repos.length === 1
+        ? `The interview is about their project ${input.repos[0]}.`
+        : "The interview is about the work on their resume and LinkedIn.",
     "",
     "Ask these questions in order, one at a time:",
     questions,

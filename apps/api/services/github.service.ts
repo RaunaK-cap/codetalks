@@ -46,7 +46,8 @@ export const LATEST_REPOS = 3;
 
 /*
  * The repos an interview covers. With `wanted`, that one repo (a deep dive).
- * Without it, the latest few non-fork repos, so questions span the candidate's projects.
+ * Without it, the latest few non-fork repos, so questions span the candidate's projects
+ * (none if they have no repos of their own; a resume or LinkedIn can still carry the interview).
  */
 export function pickRepos(profile: GithubProfile, wanted?: string): GithubRepo[] {
   if (wanted) {
@@ -55,12 +56,10 @@ export function pickRepos(profile: GithubProfile, wanted?: string): GithubRepo[]
     if (!repo) throw new HttpError(400, "unknown_repo", `"${wanted}" is not one of @${profile.login}'s public repos.`);
     return [repo];
   }
-  const own = profile.repos
+  return profile.repos
     .filter((r) => !r.isFork)
     .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt))
     .slice(0, LATEST_REPOS);
-  if (!own.length) throw new HttpError(400, "no_repos", `@${profile.login} has no public repos of their own.`);
-  return own;
 }
 
 /** Finds stored "owner/name" values again in a freshly read profile. */

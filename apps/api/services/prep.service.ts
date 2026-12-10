@@ -1,10 +1,18 @@
-import { FactSheet, Plan, type GithubProfile, type LinkedinProfile, type Role } from "@repo/contracts";
+import { FactSheet, Plan, type GithubProfile, type LinkedinProfile, type ResumeProfile, type Role } from "@repo/contracts";
 import { factSheetSystem, factsForPlanner, planSystem } from "../lib/prompts";
 import { untrusted } from "../lib/untrusted";
 import { askForJson } from "../lib/llm";
 import type { RepoMaterial } from "./github.service";
 
-// Step 1 turns GitHub (and LinkedIn) into a fact sheet. Step 2 turns the fact sheet into questions.
+// Step 1 turns the candidate's sources into a fact sheet. Step 2 turns the fact sheet into questions.
+
+/** Everything we know about the candidate. Any one source may be missing, but not all of them. */
+export type Sources = {
+  github: GithubProfile | null;
+  materials: RepoMaterial[];
+  linkedin: LinkedinProfile | null;
+  resume: ResumeProfile | null;
+};
 
 // The model writes everything except the code samples, which we copy in ourselves.
 const FactSheetDraft = FactSheet.omit({ codeSamples: true });
@@ -41,18 +49,16 @@ function repoText(m: RepoMaterial, readmeChars: number): string[] {
   return parts;
 }
 
-export async function buildFactSheet(
-  role: Role,
-  github: GithubProfile,
-  materials: RepoMaterial[],
-  linkedin: LinkedinProfile | null,
-): Promise<FactSheet> {
+export async function buildFactSheet(role: Role, sources: Sources): Promise<FactSheet> {
+  const { github, materials, linkedin, resume } = sources;
   const covered = materials.map((m) => m.repo.fullName);
   // Split the README budget so one long README can't crowd out the others.
-  const readmeChars = Math.floor(18_000 / materials.length);
+  const readmeChars = Math.floor(18_000 / Math.max(1, materials.length));
 
-  const parts = [untrusted("github_profile", profileText(github, covered))];
+  const parts: string[] = [];
+  if (github) parts.push(untrusted("github_profile", profileText(github, covered)));
   for (const m of materials) parts.push(...repoText(m, readmeChars));
+  if (resume) parts.push(untrusted("resume", resume.text));
   if (linkedin) parts.push(untrusted("linkedin", JSON.stringify(linkedin), 6_000));
 
   const draft = await askForJson("fact_sheet", FactSheetDraft, factSheetSystem(role, materials.length), parts.join("\n\n"));
@@ -66,7 +72,7 @@ export async function buildFactSheet(
 export async function writePlan(role: Role, repos: string[], factSheet: FactSheet): Promise<Plan> {
   const codePaths = factSheet.codeSamples.map((c) => c.path).join("\n") || "none";
   const input = [
-    `Projects: ${repos.join(", ")}`,
+    `Projects: ${repos.join(", ") || "none on GitHub"}`,
     untrusted("fact_sheet", factsForPlanner(factSheet)),
     untrusted("code_paths", codePaths),
   ].join("\n\n");

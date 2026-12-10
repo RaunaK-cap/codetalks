@@ -4,8 +4,12 @@ import { HttpError } from "../lib/http-error";
 import { prisma, Prisma } from "@repo/db";
 import { loadGithubProfile } from "./github.service";
 import { extractLinkedinProfile, type Screenshot } from "./linkedin.service";
+import { readResume } from "./resume.service";
 
-/* A user's interview profile. One candidate per user, created when GitHub is connected. */
+/*
+ * A user's interview profile. One candidate per user, created by the first source they add:
+ * GitHub, a resume, or LinkedIn. An interview needs at least one of them.
+ */
 
 type Row = { id: string; github: unknown; linkedin: unknown; resume: unknown; updatedAt: Date };
 
@@ -30,8 +34,20 @@ export async function githubTokenOf(userId: string): Promise<string | null> {
 
 export async function candidateOf(userId: string) {
   const row = await prisma.candidate.findUnique({ where: { userId } });
-  if (!row) throw new HttpError(404, "not_found", "GitHub profile not found");
+  if (!row) throw new HttpError(404, "no_sources", "Add GitHub, a resume or LinkedIn first.");
   return row;
+}
+
+type Sources = { githubLogin?: string; github?: GithubProfile; linkedin?: LinkedinProfile; resume?: ResumeProfile };
+
+// Saves sources on the user's profile, creating the profile if this is their first source.
+async function saveSources(userId: string, sources: Sources): Promise<CandidateView> {
+  const row = await prisma.candidate.upsert({
+    where: { userId },
+    create: { userId, ...sources },
+    update: sources,
+  });
+  return toCandidateView(row);
 }
 
 /** Reads a GitHub user and saves it as this user's profile (replacing any earlier one). */
@@ -44,15 +60,10 @@ export async function connectGithub(userId: string, input: string): Promise<Cand
     throw new HttpError(409, "github_taken", `@${github.login} is already connected to another account.`);
   }
 
-  const row = await prisma.candidate.upsert({
-    where: { userId },
-    create: { userId, githubLogin: login, github },
-    update: { githubLogin: login, github },
-  });
-  return toCandidateView(row);
+  return saveSources(userId, { githubLogin: login, github });
 }
 
-/** Clears the GitHub profile. Interviews and LinkedIn stay, so the user can connect another account. */
+/** Clears the GitHub profile. Interviews and other sources stay, so the user can connect another account. */
 export async function disconnectGithub(userId: string): Promise<CandidateView> {
   const candidate = await candidateOf(userId);
   const row = await prisma.candidate.update({
@@ -97,8 +108,15 @@ export async function getMe(userId: string): Promise<MeView> {
 }
 
 export async function attachLinkedin(userId: string, screenshots: Screenshot[]): Promise<CandidateView> {
+  return saveSources(userId, { linkedin: await extractLinkedinProfile(screenshots) });
+}
+
+export async function attachResume(userId: string, fileName: string, data: Buffer): Promise<CandidateView> {
+  return saveSources(userId, { resume: await readResume(fileName, data) });
+}
+
+export async function detachResume(userId: string): Promise<CandidateView> {
   const candidate = await candidateOf(userId);
-  const linkedin = await extractLinkedinProfile(screenshots);
-  const row = await prisma.candidate.update({ where: { id: candidate.id }, data: { linkedin } });
+  const row = await prisma.candidate.update({ where: { id: candidate.id }, data: { resume: Prisma.DbNull } });
   return toCandidateView(row);
 }
