@@ -13,6 +13,7 @@ model User {
   updatedAt       DateTime  @updatedAt
   username        String?
   displayUsername String?
+  isAdmin         Boolean   @default(false) // set by hand in the database; admins skip the daily credit limit
   sessions        Session[]
   accounts        Account[]
   candidate       Candidate?

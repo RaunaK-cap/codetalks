@@ -5,7 +5,7 @@ import { prisma } from "@repo/db";
 
 /*
  * Calls and interview prep cost money. Every cap here is counted from the database, so it survives restarts:
- * - credits: each account can take CALL_CREDITS calls in total, spent when a call starts;
+ * - credits: CALL_CREDITS calls per user per day, spent when a call starts. Admins have no credit limit;
  * - call minutes per day across everyone;
  * - preps per user per day (each prep is two OpenAI calls), and how many preps can run at once.
  *   Ready interviews don't count: "Change setup" leaves one behind, and that shouldn't lock anyone out.
@@ -18,14 +18,15 @@ function startOfUtcDay(): Date {
 }
 
 export async function creditsOf(userId: string): Promise<Credits> {
-  const used = await prisma.interview.count({ where: { candidate: { userId }, startedAt: { not: null } } });
-  return { total: env.CALL_CREDITS, used, left: Math.max(0, env.CALL_CREDITS - used) };
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { isAdmin: true } });
+  const used = await prisma.interview.count({ where: { candidate: { userId }, startedAt: { gte: startOfUtcDay() } } });
+  return { total: env.CALL_CREDITS, used, left: Math.max(0, env.CALL_CREDITS - used), unlimited: user.isAdmin };
 }
 
 async function assertCreditLeft(userId: string) {
   const credits = await creditsOf(userId);
-  if (credits.left === 0) {
-    throw new HttpError(402, "no_credits", `You've used all ${credits.total} of your interviews.`);
+  if (!credits.unlimited && credits.left === 0) {
+    throw new HttpError(402, "no_credits", `You've used all ${credits.total} of today's interviews. Come back tomorrow.`);
   }
 }
 

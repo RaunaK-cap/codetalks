@@ -46,6 +46,11 @@ export function SettingsForm() {
             </span>
           </span>
         </div>
+        {user.isAdmin && (
+          <p className="border-t border-border px-5 py-3 text-caption text-muted-foreground">
+            You&apos;re an admin. You have unlimited interview credits for testing. Other limits still apply.
+          </p>
+        )}
       </Card>
 
       <Card className="mt-3">

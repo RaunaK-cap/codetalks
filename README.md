@@ -69,13 +69,13 @@ All routes except `/health`, `/providers` and `/auth/*` need a signed-in session
 
 A candidate needs at least one source (GitHub, resume or LinkedIn); the first one creates the profile. Every interview view and summary carries `type`, `difficulty`, `minutes` and `focus` (the dimension a retest targets, else null).
 
-Limits: each account gets `CALL_CREDITS` calls in total (default 3, spent when a call starts, `402 no_credits` at zero), plus `CALL_MINUTES_PER_DAY` for everyone, `PREPARES_PER_USER_PER_DAY` (5) and `OPEN_INTERVIEWS_PER_USER` (2 preparing at once). Rate limits behind sign-in count per user, otherwise per IP.
+Limits: each account gets `CALL_CREDITS` calls per UTC day (default 3, spent when a call starts, `402 no_credits` at zero; users with `isAdmin` have no credit limit, set by hand in the database), plus `CALL_MINUTES_PER_DAY` for everyone, `PREPARES_PER_USER_PER_DAY` (5) and `OPEN_INTERVIEWS_PER_USER` (2 preparing at once). Rate limits behind sign-in count per user, otherwise per IP.
 
 | Method | Path | What it does |
 | --- | --- | --- |
 | * | `/api/auth/*` | Better Auth: email/username + password, GitHub, Google, sessions, sign-out |
 | GET | `/api/providers` | Which social sign-ins are configured |
-| GET | `/api/me` | The user, their candidate profile (or null), `credits: { total, used, left }`, and whether they signed in with GitHub (auto-connects GitHub) |
+| GET | `/api/me` | The user, their candidate profile (or null), `credits: { total, used, left, unlimited }`, and whether they signed in with GitHub (auto-connects GitHub) |
 | POST | `/api/me/github` `{ github }` | Reads a GitHub user + repos (REST) and saves it as the user's profile |
 | DELETE | `/api/me/github` | Disconnects GitHub; interviews and other sources stay |
 | POST | `/api/me/resume` | Multipart `resume` (one PDF, 5 MB) → text with `pdf-parse`, no LLM. Saved as `{ fileName, text, uploadedAt }` |

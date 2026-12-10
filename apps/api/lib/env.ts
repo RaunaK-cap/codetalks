@@ -27,7 +27,7 @@ const schema = z.object({
   FISH_API_KEY: z.string(),
   FISH_AGENT_ID: z.string(),
 
-  // Voice calls cost money: calls per account in total (no reset yet), and minutes per day for everyone.
+  // Voice calls cost money: calls per user per day (admins have no limit), and minutes per day for everyone.
   CALL_CREDITS: z.coerce.number().default(3),
   CALL_MINUTES_PER_DAY: z.coerce.number().default(60),
 

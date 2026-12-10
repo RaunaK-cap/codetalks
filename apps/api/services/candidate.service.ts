@@ -102,6 +102,7 @@ export async function getMe(userId: string): Promise<MeView> {
       email: user.email,
       username: user.displayUsername ?? user.username,
       image: user.image,
+      isAdmin: user.isAdmin,
     },
     candidate,
     credits: await creditsOf(userId),

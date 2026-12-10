@@ -173,8 +173,8 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
     ];
     const typeItems = TYPES.map((t) => ({ value: t, label: TYPE_LABEL[t] }));
     const roleItems = ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }));
-    const noCredits = credits?.left === 0;
-    if (noCredits) description = `You've used all ${credits!.total} of your interviews.`;
+    const noCredits = !!credits && !credits.unlimited && credits.left === 0;
+    if (noCredits) description = `You've used all ${credits!.total} of today's interviews. Come back tomorrow.`;
     body = (
       <>
         <div className="grid gap-2 sm:grid-cols-2">
@@ -193,9 +193,9 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
           <Link href="/interviews/new" className="text-caption text-muted-foreground underline underline-offset-4 hover:text-foreground">
             More options
           </Link>
-          {credits && !noCredits && (
+          {credits && !credits.unlimited && !noCredits && (
             <span className="ml-auto text-caption text-muted-foreground">
-              {credits.left} interview{credits.left === 1 ? "" : "s"} left
+              {credits.left} interview{credits.left === 1 ? "" : "s"} left today
             </span>
           )}
         </div>

@@ -191,7 +191,7 @@ export function NewInterview({ initialRepo, initialId }: { initialRepo?: string;
     candidate.linkedin ? "your LinkedIn" : null,
   ].filter((x) => x !== null);
   const credits = me?.credits;
-  const noCredits = credits?.left === 0;
+  const noCredits = !!credits && !credits.unlimited && credits.left === 0;
   const locked = interviewId !== null;
   const ready = view?.status === "ready";
   const focus = view?.focus ?? null;
@@ -398,11 +398,6 @@ export function NewInterview({ initialRepo, initialId }: { initialRepo?: string;
                   {creating ? <Loader2 className="animate-spin" /> : null}
                   {creating ? "Starting…" : "Prepare interview"} {!creating && <ArrowRight />}
                 </Button>
-                {noCredits && !error && (
-                  <p className="mt-2 text-caption text-muted-foreground">
-                    You&apos;ve used all {credits!.total} of your interviews.
-                  </p>
-                )}
                 {error && <p className="mt-2 text-caption text-destructive">{error}</p>}
               </motion.div>
             ) : (
@@ -427,11 +422,15 @@ export function NewInterview({ initialRepo, initialId }: { initialRepo?: string;
               ["Length", `${minutes} minutes, voice`],
               ...(focus ? [["Retest on", DIMENSION_LABEL[focus]]] : []),
               ["Sources", listOf(sources)],
-              ...(credits ? [["Interviews left", `${credits.left} of ${credits.total}`]] : []),
+              ...(credits
+                ? [["Interviews left", credits.unlimited ? "Unlimited (admin)" : `${credits.left} of ${credits.total} today`]]
+                : []),
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4">
                 <dt className="text-caption text-muted-foreground">{k}</dt>
-                <dd className="truncate text-right font-medium">{v}</dd>
+                <dd className={cn("truncate text-right font-medium", k === "Interviews left" && noCredits && "text-destructive")}>
+                  {v}
+                </dd>
               </div>
             ))}
           </dl>
@@ -447,6 +446,11 @@ export function NewInterview({ initialRepo, initialId }: { initialRepo?: string;
             <Button className="mt-5 w-full" disabled>
               {view?.status === "preparing" ? "Preparing…" : "Prepare first"}
             </Button>
+          )}
+          {noCredits && !ready && (
+            <p className="mt-3 text-center text-caption font-medium text-destructive">
+              You&apos;ve used all {credits!.total} of today&apos;s interviews. Come back tomorrow.
+            </p>
           )}
           {locked && view && view.status !== "preparing" && (
             <button
