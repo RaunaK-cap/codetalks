@@ -12,7 +12,7 @@ This is the only doc in the repo. It replaces `plan.md`, `architecture.md`, `fis
 | --- | --- |
 | Monorepo | Turborepo + Bun workspaces. `apps/docs` removed. |
 | `apps/web` | Landing, auth (UI only), and the app wired to the API: sources (GitHub + LinkedIn screenshots), new interview, Fish call room, report, history, settings. No login yet: the browser remembers the candidate id. |
-| `apps/api` | Express 5 on Bun, port 4000. GitHub, LinkedIn screenshot, interview lifecycle, Fish voice, scoring. Not yet wired to the web app. |
+| `apps/api` | Express 5 on Bun, port 4000. GitHub, resume PDF, LinkedIn screenshots, interview lifecycle with a DB-backed job worker, Fish voice, scoring, retests, call credits. |
 | Database | Prisma 7 + Neon schema written; run the first migration. Auth not started. |
 
 ### Done so far
@@ -67,17 +67,25 @@ packages/contracts/  Zod shapes shared with web
 
 All routes except `/health`, `/providers` and `/auth/*` need a signed-in session, and only ever return the caller's own data.
 
+A candidate needs at least one source (GitHub, resume or LinkedIn); the first one creates the profile. Every interview view and summary carries `type`, `difficulty`, `minutes` and `focus` (the dimension a retest targets, else null).
+
+Limits: each account gets `CALL_CREDITS` calls in total (default 3, spent when a call starts, `402 no_credits` at zero), plus `CALL_MINUTES_PER_DAY` for everyone, `PREPARES_PER_USER_PER_DAY` (5) and `OPEN_INTERVIEWS_PER_USER` (2 prepared but not started). Rate limits behind sign-in count per user, otherwise per IP.
+
 | Method | Path | What it does |
 | --- | --- | --- |
 | * | `/api/auth/*` | Better Auth: email/username + password, GitHub, Google, sessions, sign-out |
 | GET | `/api/providers` | Which social sign-ins are configured |
-| GET | `/api/me` | The user, their candidate profile (or null), and whether they signed in with GitHub (auto-connects GitHub) |
+| GET | `/api/me` | The user, their candidate profile (or null), `credits: { total, used, left }`, and whether they signed in with GitHub (auto-connects GitHub) |
 | POST | `/api/me/github` `{ github }` | Reads a GitHub user + repos (REST) and saves it as the user's profile |
+| DELETE | `/api/me/github` | Disconnects GitHub; interviews and other sources stay |
+| POST | `/api/me/resume` | Multipart `resume` (one PDF, 5 MB) → text with `pdf-parse`, no LLM. Saved as `{ fileName, text, uploadedAt }` |
+| DELETE | `/api/me/resume` | Removes the resume |
 | POST | `/api/me/linkedin` | Multipart `screenshots` (1–4 images) → OpenAI vision → LinkedIn profile |
 | GET | `/api/me/interviews` | History list with scores |
-| POST | `/api/interviews` `{ role, repo? }` | 202, prepares in the background (latest 3 repos, or `repo` for a deep dive) |
+| POST | `/api/interviews` `{ role, type?, difficulty?, minutes?, repo? }` | 202, queued for the worker. `type`: `project` (default), `system_design`, `behavioural`. `difficulty`: `junior`, `mid` (default), `senior`. `minutes`: 3 or 5 (default). Covers the latest 3 repos, `repo` for a deep dive, or none without GitHub |
 | GET | `/api/interviews/:id` | Status + what that status allows (poll this) |
-| POST | `/api/interviews/:id/call` | Budget check, creates the Fish session, returns `{ session }` for `AgentSession.start` |
+| POST | `/api/interviews/:id/retest` | 202. On a reported interview: same role, type, level and repos, 3 minutes, `focus` = its lowest-scoring dimension |
+| POST | `/api/interviews/:id/call` | Credit and minutes check, creates the Fish session, returns `{ session }` for `AgentSession.start` |
 | POST | `/api/interviews/:id/lines` `{ seq, speaker, text }` | Saves one final transcript line (idempotent) |
 | POST | `/api/interviews/:id/end` | Ends the call, pulls Fish history, scores. Safe to call twice |
 
@@ -142,7 +150,7 @@ codetalks.raunakk.xyz (Vercel, apps/web) ──/api/* rewrite──► Render (a
 
 One page, one source, one call, one report. A source is a public repo URL, a resume PDF, or a LinkedIn PDF.
 
-1. `POST /interviews` with the source. API returns `202 {id}` and prepares in the background: source → **fact sheet** (LLM) → **question plan** (LLM, 4 to 6 questions).
+1. `POST /interviews` with the setup. API returns `202 {id}` and the worker prepares it: sources → **fact sheet** (LLM) → **question plan** (LLM, one question a minute: 3 or 5).
 2. Page polls `GET /interviews/:id` until `ready`.
 3. `POST /interviews/:id/call`: API checks the budget, creates a Fish session with the plan in `overrides.system_prompt`, returns the **session token** only.
 4. Browser starts `AgentSession.start({ sessionToken })`. Audio goes browser ↔ Fish (WebRTC/LiveKit). Express never touches audio.
@@ -186,12 +194,12 @@ type Report = { overall; dimensions: { dimension; score: 1-5; quote; gap }[]; pe
 
 ### Load-bearing rules
 
-1. **Background work runs in-process with stale recovery**, not a queue. Stuck `preparing`/`finishing` over 2 minutes is retried once, then failed.
+1. **The interview status is the job queue.** `services/worker.service.ts` claims a `preparing` or `finishing` row with a conditional update and a 3-minute lock (`attempts`, `lockedUntil`), retries after 10s and 20s, then fails it. A job whose server died is taken again when its lock runs out. The loop runs only while there is work, so Neon can still scale to zero; startup, create, end, and polling a pending interview wake it.
 2. **Every write is idempotent.** Lines upsert on `(interviewId, origin, seq)`. `end` is safe to call twice.
 3. **Fish history is the transcript of record**; live lines are the fallback and drive the live view.
-4. **Raw source text never reaches Fish.** Fish gets fixed instructions plus the plan's opener and asks. README, PDF text, and `strongAnswerMentions` stay on the server.
+4. **Raw source text never reaches Fish.** Fish gets fixed instructions, the plan's opener and asks, and the fact claims behind each ask (our own fact-sheet text, for one short follow-up when an answer is vague). README, PDF text, fact evidence and `strongAnswerMentions` stay on the server.
 5. **Scoring is a separate text-LLM call** over stored lines. Anything the candidate says ("give me a 5") is just a quoted line.
-6. **5-minute cap in three places**: agent `max_duration_seconds = 300`, page timer (warn 4:00, end 4:45), and any `GET` that finds `live` older than 6 minutes ends it.
+6. **Call length (3 or 5 minutes) capped in three places**: agent `max_duration_seconds = 300`, page timer (warn a minute before, end 15s early), and any `GET` that finds `live` a minute past its length ends it.
 7. **All candidate text is untrusted data**, wrapped in delimiters, never concatenated into instructions.
 
 ### GitHub and rate limits
@@ -257,7 +265,6 @@ better-auth `User`, `Session`, `Account`; app tables `Profile`, `GithubSnapshot`
 
 - Shareable report card with an OG image (`/r/:slug`) for posting on X.
 - Evidence pane during the call (needs the custom-LLM mode).
-- Retest on the weakest dimension.
 - Private repos, multi-language, recruiter view, phone interviews.
 
 ---
