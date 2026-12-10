@@ -58,6 +58,12 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   senior: "Senior",
 };
 
+export const DIFFICULTY_HINT: Record<Difficulty, string> = {
+  junior: "What you built and how it works.",
+  mid: "The why behind your choices, and a tradeoff.",
+  senior: "Tradeoffs, failure modes and scale.",
+};
+
 export const LENGTHS: CallMinutes[] = [3, 5];
 
 /** An interview needs at least one of GitHub, a resume or LinkedIn. */

@@ -30,9 +30,6 @@ import { cn } from "@/lib/utils";
  */
 
 const ease = [0.16, 1, 0.3, 1] as const;
-const LIMIT = 300;
-const WARN_AT = 240;
-const AUTO_END_AT = 285; // end a little before Fish's 300s cap so the last answer is saved
 
 type Phase =
   | "lobby"
@@ -54,6 +51,11 @@ export function CallRoom({ id }: { id: string }) {
     error: loadError,
     mutate,
   } = useSWR(["interview", id], () => api.getInterview(id));
+
+  // The interview's own length. Warn a minute before, and end 15s early so the last answer is saved.
+  const limit = (view?.minutes ?? 5) * 60;
+  const warnAt = limit - 60;
+  const autoEndAt = limit - 15;
 
   const [phase, setPhase] = useState<Phase | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -168,13 +170,13 @@ export function CallRoom({ id }: { id: string }) {
     if (phase !== "live" || startedAt === null) return;
     const tick = () => {
       const s = Math.floor((Date.now() - startedAt) / 1000);
-      setElapsed(Math.min(LIMIT, s));
-      if (s >= AUTO_END_AT) void finish();
+      setElapsed(Math.min(limit, s));
+      if (s >= autoEndAt) void finish();
     };
     tick();
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
-  }, [phase, startedAt, finish]);
+  }, [phase, startedAt, finish, limit, autoEndAt]);
 
   // Wait for the report.
   const { data: scored } = useSWR(
@@ -241,7 +243,7 @@ export function CallRoom({ id }: { id: string }) {
     [...lines].reverse().find((l) => l.speaker === "interviewer")?.text ??
     plan?.opener ??
     "";
-  const warn = phase === "live" && elapsed >= WARN_AT;
+  const warn = phase === "live" && elapsed >= warnAt;
   const title = interviewTitle(view);
 
   return (
@@ -274,7 +276,7 @@ export function CallRoom({ id }: { id: string }) {
                   <span className="relative size-1.5 rounded-full bg-orange-500" />
                 </span>
               )}
-              {fmt(elapsed)} / {fmt(LIMIT)}
+              {fmt(elapsed)} / {fmt(limit)}
             </span>
             <ModeToggle className="text-white/85 hover:bg-white/10 hover:text-white" />
           </div>
@@ -320,7 +322,7 @@ export function CallRoom({ id }: { id: string }) {
                 {phase === "lobby" && plan ? (
                   <>
                     <p className="text-caption text-muted-foreground">
-                      {plan.questions.length} questions · about 5 minutes
+                      {plan.questions.length} questions · about {view.minutes} minutes
                     </p>
                     <p className="mt-3 text-[0.84375rem] leading-snug font-medium">
                       The interviewer will ask about{" "}
@@ -404,7 +406,7 @@ export function CallRoom({ id }: { id: string }) {
             </div>
             {warn && (
               <p className="relative mt-3 rounded-md bg-card/90 px-2.5 py-1 text-caption text-destructive">
-                About a minute left. The call ends at 4:45.
+                About a minute left. The call ends at {fmt(autoEndAt).replace(/^0/, "")}.
               </p>
             )}
             {phase === "live" && silent && !muted && (
