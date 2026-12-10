@@ -154,6 +154,9 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
     try {
       const created = await api.createInterview({
         role,
+        type: "project",
+        difficulty: "mid",
+        minutes: 5,
         repo: mode === "one" ? selected.fullName : undefined,
       });
       setInterviewId(created.id);

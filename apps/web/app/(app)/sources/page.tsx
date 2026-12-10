@@ -9,7 +9,7 @@ export default function SourcesPage() {
     <>
       <PageHeader
         title="Sources"
-        description="What your interviews are built from. GitHub is required, LinkedIn is optional."
+        description="What your interviews are built from. Add any one: GitHub, a resume, or LinkedIn."
       />
       <SourcesView />
     </>

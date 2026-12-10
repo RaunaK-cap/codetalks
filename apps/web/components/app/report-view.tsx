@@ -20,8 +20,8 @@ import {
   average,
   formatDate,
   formatDuration,
+  interviewTitle,
   practiceAgainHref,
-  reposTitle,
 } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
@@ -254,13 +254,14 @@ export function ReportView({ id }: { id: string }) {
         <div className="mt-4 flex flex-col gap-4 text-white sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="flex items-center gap-2 text-caption text-white/80">
-              <SourceIcon kind="github" className="size-3" />
-              {view.repos.length > 1 ? `${view.repos.length} projects` : view.repos[0]} · {ROLE_LABEL[view.role]} ·{" "}
+              <SourceIcon kind={view.repos.length ? "github" : "profile"} className="size-3" />
+              {view.repos.length > 1 ? `${view.repos.length} projects` : (view.repos[0] ?? "Resume and LinkedIn")} ·{" "}
+              {ROLE_LABEL[view.role]} ·{" "}
               {formatDate(view.createdAt)}
               {length && ` · ${length} min`}
             </p>
             <h1 className="mt-1.5 text-h1">
-              Interview report: {reposTitle(view.repos)}
+              Interview report: {interviewTitle(view)}
             </h1>
           </div>
           <Link href={retest} className={buttonVariants({ variant: "outline", size: "sm" })}>

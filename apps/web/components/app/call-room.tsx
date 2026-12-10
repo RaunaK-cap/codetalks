@@ -20,7 +20,7 @@ import { LogoMark } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/api";
-import { ROLE_LABEL, reposTitle } from "@/lib/labels";
+import { ROLE_LABEL, interviewTitle } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 /*
@@ -242,7 +242,7 @@ export function CallRoom({ id }: { id: string }) {
     plan?.opener ??
     "";
   const warn = phase === "live" && elapsed >= WARN_AT;
-  const title = reposTitle(view.repos);
+  const title = interviewTitle(view);
 
   return (
     <div className="flex h-dvh flex-col bg-background p-2 sm:p-3">
@@ -324,7 +324,7 @@ export function CallRoom({ id }: { id: string }) {
                     </p>
                     <p className="mt-3 text-[0.84375rem] leading-snug font-medium">
                       The interviewer will ask about{" "}
-                      {view.repos.length > 1 ? "your recent projects" : title}.
+                      {view.repos.length > 1 ? "your recent projects" : view.repos.length ? title : "your experience"}.
                       Speak naturally; you can pause and think.
                     </p>
                   </>

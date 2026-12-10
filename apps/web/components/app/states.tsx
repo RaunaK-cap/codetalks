@@ -73,14 +73,14 @@ export function ErrorNote({ message, onRetry, children }: { message: string; onR
   );
 }
 
-/** Shown on every page that needs a GitHub-connected candidate. */
+/** Shown on every page that needs at least one source. */
 export function ConnectFirst() {
   return (
     <Empty
       className="mt-8 py-16"
-      title="Connect your GitHub to get started"
-      body="Interviews are built from your public repos. It takes a few seconds."
-      action={{ label: "Connect GitHub", href: "/sources" }}
+      title="Add a source to get started"
+      body="Interviews are built from your GitHub, your resume, or LinkedIn. Any one is enough."
+      action={{ label: "Add a source", href: "/sources" }}
     />
   );
 }

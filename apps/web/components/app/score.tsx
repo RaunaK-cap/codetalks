@@ -77,7 +77,8 @@ export function Sparkline({ values, className }: { values: number[]; className?:
   );
 }
 
-export function SourceIcon({ kind, className }: { kind: "github" | "linkedin"; className?: string }) {
+/** GitHub for interviews about repos, a profile card for ones built from a resume or LinkedIn. */
+export function SourceIcon({ kind, className }: { kind: "github" | "profile"; className?: string }) {
   const c = cn("size-3.5", className);
   return kind === "github" ? <GithubIcon className={c} /> : <FileUser className={c} />;
 }

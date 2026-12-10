@@ -5,7 +5,7 @@ import type { Dimension, InterviewSummary } from "@repo/contracts"
 
 import { Badge } from "@/components/ui/badge"
 import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { DIMENSIONS, DIMENSION_LABEL, average, reposTitle } from "@/lib/labels"
+import { DIMENSIONS, DIMENSION_LABEL, average, interviewTitle } from "@/lib/labels"
 
 export type Scored = InterviewSummary & { scores: NonNullable<InterviewSummary["scores"]> }
 
@@ -77,7 +77,7 @@ export function SectionCards({ all, scored }: { all: InterviewSummary[]; scored:
         label="Last score"
         value={last === null ? "–" : `${last.toFixed(1)}/5`}
         trend={<Trend value={lastDelta} />}
-        line={latest ? reposTitle(latest.repos) : "No report yet"}
+        line={latest ? interviewTitle(latest) : "No report yet"}
         hint={lastDelta === null ? "Compared with your previous interview" : lastDelta >= 0 ? "Up from your previous interview" : "Down from your previous interview"}
       />
       <Stat

@@ -111,7 +111,7 @@ export function LinkedinUpload({
   };
 
   const analyze = async () => {
-    if (!candidate || !files.length) return;
+    if (!files.length) return;
     setBusy(true);
     setError(null);
     try {
@@ -143,9 +143,7 @@ export function LinkedinUpload({
         }
       />
       <div className="p-5">
-        {!candidate ? (
-          <p className="text-caption text-muted-foreground">Connect GitHub first.</p>
-        ) : showUploader ? (
+        {showUploader ? (
           <>
             <div
               onDragOver={(e) => e.preventDefault()}

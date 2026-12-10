@@ -1,12 +1,12 @@
 import type {
   ApiErrorBody,
   CandidateView,
+  CreateInterviewBody,
   InterviewSummary,
   InterviewView,
   Line,
   MeView,
   ProvidersView,
-  Role,
   StartCallResponse,
 } from "@repo/contracts";
 
@@ -63,9 +63,14 @@ export const api = {
     for (const f of files) form.append("screenshots", f);
     return request<CandidateView>("/me/linkedin", { method: "POST", body: form });
   },
+  uploadResume: (file: File) => {
+    const form = new FormData();
+    form.append("resume", file);
+    return request<CandidateView>("/me/resume", { method: "POST", body: form });
+  },
+  removeResume: () => request<CandidateView>("/me/resume", { method: "DELETE" }),
 
-  createInterview: (input: { role: Role; repo?: string }) =>
-    post<InterviewView>("/interviews", input),
+  createInterview: (input: CreateInterviewBody) => post<InterviewView>("/interviews", input),
   getInterview: (id: string) => request<InterviewView>(`/interviews/${id}`),
   startCall: (id: string) => post<StartCallResponse>(`/interviews/${id}/call`),
   appendLine: (id: string, line: Line) => post<void>(`/interviews/${id}/lines`, line),

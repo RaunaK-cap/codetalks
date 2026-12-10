@@ -154,14 +154,14 @@ export function GithubConnect({
           </div>
           {confirming && (
             <p className="mt-2 text-caption text-muted-foreground">
-              Your past interviews and LinkedIn stay. You can connect the same or a different GitHub account after.
+              Your past interviews, resume and LinkedIn stay. You can connect the same or a different GitHub account after.
             </p>
           )}
           {error && <p className="mt-2 text-caption text-destructive">{error}</p>}
 
           <MonoLabel className="mt-5">Repositories ({repos.length})</MonoLabel>
           {repos.length === 0 ? (
-            <Empty className="mt-2" title="No public repos" body="Interviews need at least one public repo you own." />
+            <Empty className="mt-2" title="No public repos" body="Push a repo you own to get questions about your code." />
           ) : (
             <>
               <ul className="mt-2 grid gap-2 sm:grid-cols-2">

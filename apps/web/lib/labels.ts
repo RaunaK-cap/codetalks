@@ -1,4 +1,14 @@
-import type { Dimension, InterviewStatus, PrepareStep, Role, ScreenVerdict } from "@repo/contracts";
+import type {
+  CallMinutes,
+  CandidateView,
+  Difficulty,
+  Dimension,
+  InterviewStatus,
+  InterviewType,
+  PrepareStep,
+  Role,
+  ScreenVerdict,
+} from "@repo/contracts";
 
 export const DIMENSIONS: Dimension[] = ["depth", "correctness", "ownership", "communication", "tradeoffs"];
 
@@ -26,6 +36,33 @@ export const ROLE_HINT: Record<Role, string> = {
   new_grad: "Fundamentals, projects",
 };
 
+export const TYPES: InterviewType[] = ["project", "system_design", "behavioural"];
+
+export const TYPE_LABEL: Record<InterviewType, string> = {
+  project: "Project deep-dive",
+  system_design: "System design",
+  behavioural: "Behavioural",
+};
+
+export const TYPE_HINT: Record<InterviewType, string> = {
+  project: "How and why you built it",
+  system_design: "Scaling your own systems",
+  behavioural: "Teamwork, ownership, conflict",
+};
+
+export const DIFFICULTIES: Difficulty[] = ["junior", "mid", "senior"];
+
+export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
+  junior: "Junior",
+  mid: "Mid-level",
+  senior: "Senior",
+};
+
+export const LENGTHS: CallMinutes[] = [3, 5];
+
+/** An interview needs at least one of GitHub, a resume or LinkedIn. */
+export const hasSource = (c: CandidateView | undefined) => !!(c?.github || c?.resume || c?.linkedin);
+
 export const STATUS_LABEL: Record<InterviewStatus, string> = {
   preparing: "Preparing",
   ready: "Ready",
@@ -37,7 +74,7 @@ export const STATUS_LABEL: Record<InterviewStatus, string> = {
 };
 
 export const STEP_LABEL: Record<PrepareStep, string> = {
-  reading_repos: "Reading your GitHub",
+  reading_repos: "Reading your sources",
   building_fact_sheet: "Building the fact sheet",
   writing_plan: "Writing the question plan",
 };
@@ -70,6 +107,11 @@ export const repoName = (fullName: string) => fullName.split("/")[1] ?? fullName
 export function reposTitle(repos: string[]): string {
   const names = repos.map(repoName);
   return names.length <= 2 ? names.join(", ") : `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
+}
+
+/** The repos it covered, or its type when it had none (built from a resume or LinkedIn). */
+export function interviewTitle(i: { repos: string[]; type: InterviewType }): string {
+  return i.repos.length ? reposTitle(i.repos) : TYPE_LABEL[i.type];
 }
 
 /** Same setup again: the deep-dive repo if there was one, otherwise latest projects. */

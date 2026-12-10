@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 const STEPS: PrepareStep[] = ["reading_repos", "building_fact_sheet", "writing_plan"];
 
 const DETAIL: Record<PrepareStep, string> = {
-  reading_repos: "Profile, READMEs and a few source files",
+  reading_repos: "Repos, resume and LinkedIn",
   building_fact_sheet: "What you built, the stack, the decisions",
-  writing_plan: "Five questions, each tied to your code",
+  writing_plan: "Questions tied to what you built",
 };
 
 const ACTIVE_TAG: Record<PrepareStep, string> = {

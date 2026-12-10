@@ -21,7 +21,7 @@ import {
   average,
   formatDate,
   formatDuration,
-  reposTitle,
+  interviewTitle,
 } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
@@ -39,12 +39,12 @@ function Row({ i }: { i: InterviewSummary }) {
     >
       <span className="flex min-w-0 items-center gap-3">
         <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-foreground/[0.08]">
-          <SourceIcon kind="github" />
+          <SourceIcon kind={i.repos.length ? "github" : "profile"} />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-body-sm font-medium">{reposTitle(i.repos)}</span>
+          <span className="block truncate text-body-sm font-medium">{interviewTitle(i)}</span>
           <span className="block truncate text-caption text-muted-foreground">
-            {i.repos.length > 1 ? `${i.repos.length} latest projects` : i.repos[0]}
+            {i.repos.length > 1 ? `${i.repos.length} latest projects` : (i.repos[0] ?? "Resume and LinkedIn")}
             <span className="md:hidden">
               {" "}
               · {ROLE_LABEL[i.role]} · {formatDate(i.createdAt)}
@@ -104,7 +104,7 @@ export function HistoryList() {
     () =>
       (list.data ?? []).filter(
         (i) => (role === "all" || i.role === role) &&
-          i.repos.join(" ").toLowerCase().includes(query.trim().toLowerCase()),
+          `${i.repos.join(" ")} ${interviewTitle(i)}`.toLowerCase().includes(query.trim().toLowerCase()),
       ),
     [list.data, query, role],
   );
@@ -132,8 +132,8 @@ export function HistoryList() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by repo"
-            aria-label="Search by repo"
+            placeholder="Search by repo or type"
+            aria-label="Search by repo or type"
             className="pl-9"
           />
         </div>

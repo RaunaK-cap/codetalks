@@ -17,6 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { hasSource } from "@/lib/labels"
 import { useMe } from "@/lib/me"
 
 // Each item is named exactly like the page title in the header.
@@ -30,7 +31,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       title: "Sources",
       url: "/sources",
       icon: <FolderGit2Icon />,
-      meta: candidate?.github ? `@${candidate.github.login}` : "Connect",
+      meta: candidate?.github ? `@${candidate.github.login}` : hasSource(candidate) ? undefined : "Add one",
     },
   ]
 

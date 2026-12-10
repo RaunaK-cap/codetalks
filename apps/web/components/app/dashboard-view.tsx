@@ -5,12 +5,12 @@ import { useState, type ReactNode } from "react";
 import useSWR from "swr";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ChevronDown, ChevronRight, Mic, RotateCcw } from "lucide-react";
-import type { InterviewSummary, Role } from "@repo/contracts";
+import type { InterviewSummary, InterviewType, Role } from "@repo/contracts";
 import { ChartAreaInteractive } from "@/components/chart-area-interactive";
 import { PrepTimeline } from "@/components/app/prep-timeline";
+import { SourceIcon } from "@/components/app/score";
 import { ErrorNote, Skeleton } from "@/components/app/states";
 import { PageSky } from "@/components/landing/sky";
-import { GithubIcon } from "@/components/logo";
 import { SectionCards, type Scored } from "@/components/section-cards";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -19,7 +19,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api, errorMessage } from "@/lib/api";
 import { useMe } from "@/lib/me";
-import { ROLES, ROLE_LABEL, STATUS_LABEL, average, formatDate, reposTitle } from "@/lib/labels";
+import {
+  ROLES,
+  ROLE_LABEL,
+  STATUS_LABEL,
+  TYPES,
+  TYPE_LABEL,
+  average,
+  formatDate,
+  interviewTitle,
+} from "@/lib/labels";
 
 /*
  * Overview: the greeting and start card on the sky, then the latest interviews, the score
@@ -61,8 +70,9 @@ function Picker<T extends string>({
 /* ---------- start card: pick, prepare, join ---------- */
 
 function StartCard({ pending, className }: { pending: InterviewSummary | undefined; className?: string }) {
-  const { candidate } = useMe();
+  const { me, candidate } = useMe();
   const [scope, setScope] = useState<string>(LATEST);
+  const [type, setType] = useState<InterviewType>("project");
   const [role, setRole] = useState<Role>("backend");
   const [id, setId] = useState<string | null>(pending?.id ?? null);
   const [creating, setCreating] = useState(false);
@@ -74,6 +84,9 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
 
   const github = candidate?.github;
   const repos = (github?.repos ?? []).filter((r) => !r.isFork).sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
+  // Repos, a resume or LinkedIn: any one is enough to build an interview from.
+  const usable = repos.length > 0 || !!candidate?.resume || !!candidate?.linkedin;
+  const credits = me?.credits;
   const status = view?.status;
   // A saved interview whose details haven't arrived yet (a page reload): don't guess its step.
   const loadingView = id !== null && !view && !creating;
@@ -83,7 +96,13 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
     setCreating(true);
     setError(null);
     try {
-      const created = await api.createInterview({ role, repo: scope === LATEST ? undefined : scope });
+      const created = await api.createInterview({
+        role,
+        type,
+        difficulty: "mid",
+        minutes: 5,
+        repo: repos.length && scope !== LATEST ? scope : undefined,
+      });
       setId(created.id);
     } catch (e) {
       setError(errorMessage(e));
@@ -100,18 +119,13 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
   let description = "Five plain-English questions, five minutes, voice only.";
   let body: ReactNode;
 
-  if (!github) {
-    description = "We read your profile and latest public repos. Read-only.";
+  if (!usable) {
+    description = github
+      ? `@${github.login} has no public repos of their own yet. Add a resume or LinkedIn, or push a repo.`
+      : "Your GitHub, a resume, or LinkedIn. Any one is enough.";
     body = (
       <Link href="/sources" className={buttonVariants()}>
-        <GithubIcon className="size-3.5" /> Connect GitHub
-      </Link>
-    );
-  } else if (!repos.length) {
-    description = `@${github.login} has no public repos of their own yet.`;
-    body = (
-      <Link href="/sources" className={buttonVariants({ variant: "outline" })}>
-        Refresh GitHub on Sources
+        Add a source
       </Link>
     );
   } else if (status === "ready" || status === "live") {
@@ -157,20 +171,33 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
       { value: LATEST, label: `Latest ${Math.min(3, repos.length)} projects` },
       ...repos.slice(0, 12).map((r) => ({ value: r.fullName, label: r.name })),
     ];
+    const typeItems = TYPES.map((t) => ({ value: t, label: TYPE_LABEL[t] }));
     const roleItems = ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }));
+    const noCredits = credits?.left === 0;
+    if (noCredits) description = `You've used all ${credits!.total} of your interviews.`;
     body = (
       <>
         <div className="grid gap-2 sm:grid-cols-2">
-          <Picker label="Cover" value={scope} items={scopeItems} onChange={setScope} disabled={creating} />
+          {/* Without repos there is nothing to pick for Cover, so the type takes its place. */}
+          {repos.length ? (
+            <Picker label="Cover" value={scope} items={scopeItems} onChange={setScope} disabled={creating} />
+          ) : (
+            <Picker label="Type" value={type} items={typeItems} onChange={setType} disabled={creating} />
+          )}
           <Picker label="Role" value={role} items={roleItems} onChange={setRole} disabled={creating} />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button onClick={prepare} disabled={creating}>
+          <Button onClick={prepare} disabled={creating || noCredits}>
             Prepare interview <ArrowRight />
           </Button>
           <Link href="/interviews/new" className="text-caption text-muted-foreground underline underline-offset-4 hover:text-foreground">
             More options
           </Link>
+          {credits && !noCredits && (
+            <span className="ml-auto text-caption text-muted-foreground">
+              {credits.left} interview{credits.left === 1 ? "" : "s"} left
+            </span>
+          )}
         </div>
         {error && <p className="mt-3 text-label text-destructive">{error}</p>}
       </>
@@ -178,7 +205,7 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
   }
 
   const title =
-    !github ? "Connect GitHub to start" : status === "ready" || status === "live" ? "Ready" : loadingView ? "Your interview" : busy ? "Preparing your interview" : status === "failed" ? "Couldn't prepare this one" : "Start an interview";
+    !usable ? "Add a source to start" : status === "ready" || status === "live" ? "Ready" : loadingView ? "Your interview" : busy ? "Preparing your interview" : status === "failed" ? "Couldn't prepare this one" : "Start an interview";
 
   return (
     <Card data-start-card className={className}>
@@ -231,7 +258,7 @@ function InterviewsTable({ all }: { all: InterviewSummary[] }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Projects</TableHead>
+                <TableHead>Interview</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Score</TableHead>
@@ -248,8 +275,8 @@ function InterviewsTable({ all }: { all: InterviewSummary[] }) {
                   <TableRow key={i.id}>
                     <TableCell className="max-w-56">
                       <Link href={href} className="flex items-center gap-2 font-medium hover:underline">
-                        <GithubIcon className="size-3 shrink-0 text-muted-foreground" />
-                        <span className="truncate">{reposTitle(i.repos)}</span>
+                        <SourceIcon kind={i.repos.length ? "github" : "profile"} className="size-3 shrink-0 text-muted-foreground" />
+                        <span className="truncate">{interviewTitle(i)}</span>
                       </Link>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{ROLE_LABEL[i.role]}</TableCell>

@@ -3,6 +3,7 @@
 import type { CandidateView } from "@repo/contracts";
 import { GithubConnect } from "@/components/app/github-connect";
 import { LinkedinUpload } from "@/components/app/linkedin-upload";
+import { ResumeUpload } from "@/components/app/resume-upload";
 import { ErrorNote } from "@/components/app/states";
 import { errorMessage } from "@/lib/api";
 import { useMe } from "@/lib/me";
@@ -14,6 +15,7 @@ export function SourcesView() {
     <>
       {error && <ErrorNote message={errorMessage(error)} onRetry={() => mutate()} />}
       <GithubConnect candidate={candidate} loading={isLoading} viaGithubSignIn={!!me?.hasGithubAccount} onChange={update} />
+      <ResumeUpload candidate={candidate} onChange={update} />
       <LinkedinUpload candidate={candidate} onChange={update} />
     </>
   );
