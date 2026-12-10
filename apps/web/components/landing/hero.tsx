@@ -17,18 +17,21 @@ const NAV = [
 /* White text buttons on the sky. */
 const onSky = "text-white/85 hover:bg-white/10 hover:text-white";
 
+/* The header's links: black on the light sky, white on the dark one. */
+const ink = "text-foreground/85 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10";
+
 function Nav() {
   return (
     <header className="relative flex h-14 items-center justify-between gap-4 px-4 sm:px-6">
-      <Link href="/" className="inline-flex items-center gap-2" aria-label="CodeTalk home">
-        <LogoMark className="text-white" />
+      <Link href="/" className="inline-flex items-center gap-2 text-foreground" aria-label="CodeTalk home">
+        <LogoMark />
         <span className="text-title font-semibold">CodeTalk</span>
       </Link>
       <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
         <ul className="flex items-center gap-0.5">
           {NAV.map((n) => (
             <li key={n.href}>
-              <a href={n.href} className={cn("rounded-md px-3 py-1.5 text-label transition-colors", onSky)}>
+              <a href={n.href} className={cn("rounded-md px-3 py-1.5 text-label transition-colors", ink)}>
                 {n.label}
               </a>
             </li>
@@ -36,8 +39,8 @@ function Nav() {
         </ul>
       </nav>
       <div className="flex items-center gap-1">
-        <ModeToggle className={onSky} />
-        <Link href="/auth" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex", onSky)}>
+        <ModeToggle className={ink} />
+        <Link href="/auth" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex", ink)}>
           Sign in
         </Link>
         <Link href="/auth" className={buttonVariants({ variant: "outline", size: "sm" })}>
@@ -71,7 +74,7 @@ export function Hero() {
               Voice mock interviews from your GitHub
             </p>
             <h1 className="mx-auto mt-6 max-w-2xl text-[1.875rem] leading-[1.08] tracking-[-0.04em] sm:text-display">
-              Practise the interview on the code you wrote
+              Practise the <span className="text-foreground">interview</span> on the code you wrote
             </h1>
             <p className="mx-auto mt-4 max-w-md text-body text-white/80">
               Five questions built from your own repos, a five-minute voice call, and a report that quotes what you
