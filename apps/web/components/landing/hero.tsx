@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
 import { buttonVariants } from "@/components/ui/button";
+import { LiveDemo } from "@/components/landing/live-demo";
 import { Reveal } from "@/components/landing/reveal";
 import { Sky } from "@/components/landing/sky";
 import { cn } from "@/lib/utils";
@@ -75,30 +75,12 @@ export function Hero() {
             </div>
           </Reveal>
 
-          {/* The live interview page, light or dark to match, inside a dotted outline with a small gap. Its lower part fades into the page. */}
+          {/* The live interview page, playing a short call on a loop. Its lower part fades into the page. */}
           <Reveal delay={0.15} className="mx-auto mt-14 max-w-5xl sm:mt-16">
-            <div className="rounded-[22px] border border-dotted border-white/60 p-2 sm:p-2.5 dark:border-white/25">
-              <Image
-                src="/landing/interview-light.webp"
-                alt="A CodeTalk interview call: the interviewer and you, with the live transcript beside you"
-                width={2512}
-                height={1472}
-                sizes="(min-width: 1100px) 64rem, 100vw"
-                priority
-                className="rounded-[14px] shadow-[0_30px_60px_-30px_oklch(0.25_0.12_262/55%)] dark:hidden"
-              />
-              <Image
-                src="/landing/interview-dark.webp"
-                alt="A CodeTalk interview call: the interviewer and you, with the live transcript beside you"
-                width={2512}
-                height={1472}
-                sizes="(min-width: 1100px) 64rem, 100vw"
-                className="hidden rounded-[14px] dark:block"
-              />
-            </div>
+            <LiveDemo />
           </Reveal>
         </div>
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-linear-to-b from-transparent to-background sm:h-56" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent to-background sm:h-32" />
       </Sky>
     </div>
   );

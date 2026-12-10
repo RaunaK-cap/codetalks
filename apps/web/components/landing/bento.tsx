@@ -1,4 +1,4 @@
-import { Check, FileCode2, Gauge, IdCard, Lock, MessageSquare, Mic, Quote, Search, Waypoints, X } from "lucide-react";
+import { Check, FileCode2, Gauge, IdCard, Lock, MessageSquare, Mic, Quote, Search, Waypoints } from "lucide-react";
 import { GithubIcon, LogoMark } from "@/components/logo";
 import { Reveal } from "@/components/landing/reveal";
 import { cn } from "@/lib/utils";
@@ -114,81 +114,55 @@ function Pills() {
   );
 }
 
-/* What gets read, and what never does. */
-function Checklist() {
-  const rows: [string, string, boolean][] = [
-    ["Public repos", "Read", true],
-    ["LinkedIn screenshots", "Optional", true],
-    ["Private repos", "Never", false],
-  ];
-  return (
-    <div className="relative grid grid-cols-[6.5rem_1fr] items-center gap-2 pt-5 pl-4">
-      <div>
-        <p className="text-[1.75rem] leading-none font-semibold tracking-[-0.04em]">0</p>
-        <p className="mt-1 text-body-sm text-muted-foreground">Private repos</p>
-      </div>
-      <ul className="divide-y divide-border rounded-l-[10px] border border-r-0 border-border bg-card text-caption">
-        {rows.map(([label, value, ok]) => (
-          <li key={label} className="flex items-center justify-between gap-2 px-3 py-2">
-            <span>{label}</span>
-            <span className={cn("inline-flex items-center gap-1.5", ok ? "text-live" : "text-muted-foreground")}>
-              {value}
-              <span className={cn("grid size-4 place-items-center rounded-[4px]", ok ? "bg-live text-white" : "bg-foreground/10")}>
-                {ok ? <Check className="size-2.5" strokeWidth={3} /> : <X className="size-2.5" strokeWidth={3} />}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 const REPORT: { q: string; skill: string; icon: React.ElementType; score: string; low?: boolean }[] = [
   { q: "Retry limit in the job queue", skill: "Tradeoffs", icon: Waypoints, score: "2.8", low: true },
   { q: "Cache hit rate claim", skill: "Correctness", icon: Check, score: "3.8" },
   { q: "Why polling over websockets", skill: "Depth", icon: Gauge, score: "4.2" },
 ];
 
-/* A report table with each answer as a lifted row, offset like a stack. */
+/* A report table: each answer is a lifted row that slides out a little on hover. The Skill column hides on phones. */
+const COLS = "grid grid-cols-[1.25rem_1fr_2.75rem] gap-3 sm:grid-cols-[1.25rem_1fr_7rem_2.75rem]";
+
 function ReportTable() {
   return (
-    <div className="relative overflow-hidden pt-6 pl-8 sm:pl-24">
-      <div className="rounded-tl-[12px] border-t border-l border-border bg-card/70">
+    <div className="relative pt-6 pl-6 sm:pl-16">
+      <div className="rounded-tl-[12px] border-t border-l border-border bg-card/70 pb-5">
         <div className="flex items-center gap-2 border-b border-border px-3 py-2 text-caption text-muted-foreground">
           <Search className="size-3.5" /> Search answers
         </div>
-        <div className="grid grid-cols-[1.25rem_1fr_7rem_3rem] gap-3 border-b border-border px-3 py-2 text-micro tracking-[0.06em] text-muted-foreground uppercase">
+        <div className={cn(COLS, "border-b border-border py-2 pr-3 pl-[21px] text-micro tracking-[0.06em] text-muted-foreground uppercase")}>
           <span />
           <span>Question</span>
-          <span>Skill</span>
+          <span className="hidden sm:block">Skill</span>
           <span>Score</span>
         </div>
-        <div className="h-40" />
-      </div>
-      <div className="absolute inset-x-0 top-[6.75rem] grid gap-2.5">
-        {REPORT.map((r, i) => (
-          <div
-            key={r.q}
-            style={{ marginLeft: `${(2 - i) * 1.25 + 1}rem` }}
-            className="grid grid-cols-[1.25rem_1fr_7rem_3rem] items-center gap-3 rounded-l-[10px] border border-r-0 border-border bg-card px-3 py-2.5 text-caption shadow-[0_10px_24px_-14px_oklch(0.3_0.1_262/35%)] transition-transform duration-500 ease-out group-hover:-translate-x-2"
-          >
-            <span className="size-3.5 rounded-[4px] border border-foreground/25" />
-            <span className="truncate">{r.q}</span>
-            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-              <r.icon className="size-3.5 text-live" strokeWidth={1.75} />
-              {r.skill}
-            </span>
-            <span
+        <div className="grid gap-2 pt-3 pl-2">
+          {REPORT.map((r, i) => (
+            <div
+              key={r.q}
+              style={{ transitionDelay: `${i * 60}ms` }}
               className={cn(
-                "w-fit rounded-[5px] border px-1.5 font-mono text-micro tabular-nums",
-                r.low ? "border-amber-500/30 text-amber-600 dark:text-amber-400" : "border-border",
+                COLS,
+                "items-center rounded-l-[10px] border border-r-0 border-border bg-card px-3 py-2.5 text-caption shadow-[0_10px_24px_-14px_oklch(0.3_0.1_262/35%)] transition-transform duration-500 ease-out group-hover:-translate-x-1.5",
               )}
             >
-              {r.score}
-            </span>
-          </div>
-        ))}
+              <span className="size-3.5 rounded-[4px] border border-foreground/25" />
+              <span className="truncate">{r.q}</span>
+              <span className="hidden items-center gap-1.5 text-muted-foreground sm:inline-flex">
+                <r.icon className="size-3.5 text-live" strokeWidth={1.75} />
+                {r.skill}
+              </span>
+              <span
+                className={cn(
+                  "w-fit rounded-[5px] border px-1.5 font-mono text-micro tabular-nums",
+                  r.low ? "border-amber-500/30 text-amber-600 dark:text-amber-400" : "border-border",
+                )}
+              >
+                {r.score}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -223,11 +197,8 @@ export function Bento() {
       <Tile className="md:col-start-1 md:row-start-2 md:min-h-44" title="Scored on what matters" body="Five skills, a verdict, and your own words.">
         <Pills />
       </Tile>
-      <Tile className="md:col-span-2 md:col-start-2 md:row-span-2 md:row-start-2" title="A report with receipts" body="Every score points to the answer and the file it came from.">
+      <Tile className="md:col-span-2 md:col-start-2 md:row-start-2" title="A report with receipts" body="Every score points to the answer and the file it came from.">
         <ReportTable />
-      </Tile>
-      <Tile className="md:col-start-1 md:row-start-3 md:min-h-44" title="Your code stays yours" body="Only public data, only for your own interviews.">
-        <Checklist />
       </Tile>
     </div>
   );

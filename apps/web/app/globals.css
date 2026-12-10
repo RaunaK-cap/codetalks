@@ -286,8 +286,8 @@
   /* Dark: deep blue at the top that settles into the page colour, so the panel's edge disappears. */
   .dark .sky {
     background:
-      radial-gradient(90% 60% at 50% 0%, oklch(0.36 0.14 264 / 70%), transparent 70%),
-      linear-gradient(to bottom, oklch(0.3 0.12 264), oklch(0.22 0.07 262) 55%, var(--background));
+      radial-gradient(90% 60% at 50% 0%, oklch(0.28 0.1 264 / 45%), transparent 70%),
+      linear-gradient(to bottom, oklch(0.23 0.08 264), oklch(0.18 0.045 262) 55%, var(--background));
   }
 
   /* Small blue tiles: same sky, but it stays blue to the bottom so white text reads. */
@@ -502,6 +502,6 @@
 
 .dark .page-sky {
   background:
-    radial-gradient(90% 22rem at 50% 0%, oklch(0.36 0.14 264 / 60%), transparent 70%),
-    linear-gradient(to bottom, oklch(0.3 0.12 264), oklch(0.24 0.09 263) calc(100% - 9rem), var(--background));
+    radial-gradient(90% 22rem at 50% 0%, oklch(0.28 0.1 264 / 40%), transparent 70%),
+    linear-gradient(to bottom, oklch(0.23 0.08 264), oklch(0.19 0.055 263) calc(100% - 9rem), var(--background));
 }
