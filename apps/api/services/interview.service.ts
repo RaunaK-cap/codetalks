@@ -43,7 +43,8 @@ import { scoreInterview } from "./scoring.service";
 
 const STALE_PREPARE_MS = 3 * 60_000;
 const STALE_FINISH_MS = 3 * 60_000;
-const MAX_LIVE_MS = 6 * 60_000; // calls last 5 minutes; after 6 the browser is gone
+// A call lasts its interview's minutes. A minute after that, the browser is gone.
+const maxLiveMs = (minutes: number) => (minutes + 1) * 60_000;
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Unknown error";
@@ -197,7 +198,7 @@ async function prepare(id: string) {
     if (row.repos.length && !github) throw new HttpError(409, "no_github", "Reconnect GitHub to prepare this interview.");
     const repos = github ? reposByName(github, row.repos) : [];
     const token = await githubTokenOf(candidate.userId);
-    const role = row.role as Role;
+    const setup = setupOf(row);
 
     // How many code files to read per repo: 3 for a single-repo deep dive,
     // otherwise 2 from the newest repo and none from the rest, to keep GitHub calls low.
@@ -209,10 +210,10 @@ async function prepare(id: string) {
     );
 
     await setStep(id, "building_fact_sheet");
-    const factSheet = await buildFactSheet(role, { github, materials, linkedin, resume });
+    const factSheet = await buildFactSheet(setup, { github, materials, linkedin, resume });
 
     await setStep(id, "writing_plan");
-    const plan = await writePlan(role, row.repos, factSheet);
+    const plan = await writePlan(setup, row.repos, factSheet);
 
     await move(id, "preparing", "ready", { factSheet, plan, step: null });
   } catch (error) {
@@ -244,10 +245,11 @@ export async function startCall(id: string, userId: string, ip: string): Promise
     name: `${candidateName} · ${repoNames || row.type}`,
     endUserId: row.candidateId,
     systemPrompt: interviewerPrompt({
-      role: row.role as Role,
+      setup: setupOf(row),
       candidateName,
       repos: row.repos,
       plan,
+      factSheet: FactSheet.parse(row.factSheet),
     }),
     firstMessage: plan.opener,
     metadata: { interviewId: id },
@@ -340,7 +342,7 @@ async function finish(id: string) {
       await move(id, "finishing", "report_failed", fail("report", "No answers were recorded during the call."));
       return;
     }
-    const report = await scoreInterview(Plan.parse(row.plan), lines);
+    const report = await scoreInterview(setupOf(row), Plan.parse(row.plan), lines);
     await move(id, "finishing", "reported", { report });
   } catch (error) {
     console.error(`score ${id} failed:`, error);
@@ -357,7 +359,7 @@ async function recoverIfStale(row: InterviewRow) {
 
   if (row.status === "preparing" && idleMs > STALE_PREPARE_MS) {
     await move(row.id, "preparing", "failed", fail("prepare", "Preparing took too long. Please try again.")).catch(() => {});
-  } else if (row.status === "live" && row.startedAt && now - row.startedAt.getTime() > MAX_LIVE_MS) {
+  } else if (row.status === "live" && row.startedAt && now - row.startedAt.getTime() > maxLiveMs(row.minutes)) {
     await endCall(row.id).catch(() => {});
   } else if (row.status === "finishing" && idleMs > STALE_FINISH_MS) {
     await move(row.id, "finishing", "report_failed", fail("report", "Scoring took too long. Your transcript is saved.")).catch(

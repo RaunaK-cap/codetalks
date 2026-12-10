@@ -1,4 +1,4 @@
-import { FactSheet, Plan, type GithubProfile, type LinkedinProfile, type ResumeProfile, type Role } from "@repo/contracts";
+import { FactSheet, Plan, type GithubProfile, type InterviewSetup, type LinkedinProfile, type ResumeProfile } from "@repo/contracts";
 import { factSheetSystem, factsForPlanner, planSystem } from "../lib/prompts";
 import { untrusted } from "../lib/untrusted";
 import { askForJson } from "../lib/llm";
@@ -49,7 +49,7 @@ function repoText(m: RepoMaterial, readmeChars: number): string[] {
   return parts;
 }
 
-export async function buildFactSheet(role: Role, sources: Sources): Promise<FactSheet> {
+export async function buildFactSheet(setup: InterviewSetup, sources: Sources): Promise<FactSheet> {
   const { github, materials, linkedin, resume } = sources;
   const covered = materials.map((m) => m.repo.fullName);
   // Split the README budget so one long README can't crowd out the others.
@@ -61,7 +61,7 @@ export async function buildFactSheet(role: Role, sources: Sources): Promise<Fact
   if (resume) parts.push(untrusted("resume", resume.text));
   if (linkedin) parts.push(untrusted("linkedin", JSON.stringify(linkedin), 6_000));
 
-  const draft = await askForJson("fact_sheet", FactSheetDraft, factSheetSystem(role, materials.length), parts.join("\n\n"));
+  const draft = await askForJson("fact_sheet", FactSheetDraft, factSheetSystem(setup, materials.length), parts.join("\n\n"));
 
   const codeSamples = materials.flatMap((m) =>
     m.files.map((f) => ({ path: `${m.repo.fullName}/${f.path}`, excerpt: f.excerpt })),
@@ -69,7 +69,7 @@ export async function buildFactSheet(role: Role, sources: Sources): Promise<Fact
   return { ...draft, codeSamples };
 }
 
-export async function writePlan(role: Role, repos: string[], factSheet: FactSheet): Promise<Plan> {
+export async function writePlan(setup: InterviewSetup, repos: string[], factSheet: FactSheet): Promise<Plan> {
   const codePaths = factSheet.codeSamples.map((c) => c.path).join("\n") || "none";
   const input = [
     `Projects: ${repos.join(", ") || "none on GitHub"}`,
@@ -77,7 +77,9 @@ export async function writePlan(role: Role, repos: string[], factSheet: FactShee
     untrusted("code_paths", codePaths),
   ].join("\n\n");
 
-  const plan = await askForJson("question_plan", Plan, planSystem(role, repos.length), input);
+  const plan = await askForJson("question_plan", Plan, planSystem(setup, repos.length), input);
+  // The call has time for one question a minute; drop any extra the model wrote.
+  plan.questions = plan.questions.slice(0, setup.minutes);
 
   // Drop fact ids the model made up, so the report only links to real evidence.
   const realIds = factSheet.facts.map((f) => f.id);
