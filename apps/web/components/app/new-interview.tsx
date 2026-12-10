@@ -182,8 +182,9 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
 
   return (
     <div className="mt-8 grid gap-3 lg:grid-cols-[1fr_20rem]">
-      <div className="grid gap-3">
-        <Card className="p-5">
+      {/* The three steps in one panel. Its bottom edge and border fade out into the page. */}
+      <section className="relative rounded-t-[14px] bg-linear-to-b from-card from-70% to-transparent">
+        <div className="p-5">
           <StepLabel n={1} title="What should the interview cover?" done={locked} />
           {/* Same switcher as the dashboard's score chart. Clicking the selected one keeps it selected. */}
           <ToggleGroup
@@ -253,9 +254,9 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
               )}
             </>
           )}
-        </Card>
+        </div>
 
-        <Card className="p-5">
+        <div className="border-t border-border p-5">
           <StepLabel n={2} title="Which role are you practicing for?" done={locked} />
           <div role="radiogroup" aria-label="Role" className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
             {ROLES.map((r) => (
@@ -265,9 +266,9 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
               </Choice>
             ))}
           </div>
-        </Card>
+        </div>
 
-        <Card className="p-5">
+        <div className="border-t border-border p-5 pb-16">
           <StepLabel n={3} title="Your question plan" done={ready} />
           <AnimatePresence mode="wait" initial={false}>
             {!view ? (
@@ -288,8 +289,9 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
               </motion.div>
             )}
           </AnimatePresence>
-        </Card>
-      </div>
+        </div>
+        <div aria-hidden className="pointer-events-none absolute inset-0 rounded-t-[14px] border border-b-0 border-border [mask-image:linear-gradient(to_bottom,black_65%,transparent)]" />
+      </section>
 
       <div className="lg:sticky lg:top-10 lg:self-start">
         <Card className="p-5">
