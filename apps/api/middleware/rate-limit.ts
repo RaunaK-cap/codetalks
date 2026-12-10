@@ -1,10 +1,12 @@
-import { rateLimit } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { HttpError } from "../lib/http-error";
 
 /*
- * Per-IP request limits, kept in memory (fine for one server instance).
+ * Request limits, kept in memory (fine for one server instance).
+ * Behind requireAuth they count per signed-in user, so people sharing an IP (an office, a phone
+ * network) don't use up each other's limits; elsewhere (sign-in, the /api catch-all) per IP.
  * Cheap reads get a loose limit; routes that cost money (GitHub, OpenAI, Fish) get tight ones.
- * The daily voice budget in services/budget.service.ts is a separate, stricter cap on calls.
+ * The caps in services/budget.service.ts are separate, stricter, and counted in the database.
  */
 
 const MINUTE = 60_000;
@@ -13,6 +15,7 @@ function limiter(name: string, limit: number, windowMs: number) {
   return rateLimit({
     windowMs,
     limit,
+    keyGenerator: (req) => (req.userId ? `user:${req.userId}` : ipKeyGenerator(req.ip ?? "")),
     standardHeaders: "draft-8", // RateLimit + RateLimit-Policy headers
     legacyHeaders: false,
     handler: (_req, _res, next, options) => {
@@ -25,10 +28,10 @@ function limiter(name: string, limit: number, windowMs: number) {
 /** Everything under /api: polling, lines, reads. */
 export const apiLimit = limiter("API", 300, 5 * MINUTE);
 
-/** POST /candidates: hits the GitHub API (60 req/hour without a token). */
+/** POST /me/github: hits the GitHub API (60 req/hour without a token). */
 export const githubLimit = limiter("GitHub lookup", 10, 10 * MINUTE);
 
-/** POST /candidates/:id/linkedin: an LLM vision call on up to 4 images. */
+/** POST /me/linkedin: an LLM vision call on up to 4 images. */
 export const linkedinLimit = limiter("LinkedIn upload", 5, 30 * MINUTE);
 
 /** POST /me/resume: parses a PDF of up to 5 MB in memory. */

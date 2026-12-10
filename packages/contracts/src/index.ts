@@ -247,10 +247,14 @@ export type UserView = {
   image: string | null;
 };
 
+/** Interviews an account can take. A credit is spent when a call starts. */
+export type Credits = { total: number; used: number; left: number };
+
 /** The signed-in user, and their interview profile once they add a source. */
 export type MeView = {
   user: UserView;
   candidate: CandidateView | null;
+  credits: Credits;
   /** True when the user signed in with GitHub, so the profile can connect without typing a username. */
   hasGithubAccount: boolean;
 };

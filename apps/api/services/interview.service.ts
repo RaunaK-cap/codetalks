@@ -25,7 +25,7 @@ import { prisma, type Interview as InterviewRow, type Prisma } from "@repo/db";
 import * as fish from "../lib/fish";
 import { HttpError } from "../lib/http-error";
 import { interviewerPrompt } from "../lib/prompts";
-import { assertCallBudget } from "./budget.service";
+import { assertCallBudget, assertCanPrepare } from "./budget.service";
 import { candidateOf, githubTokenOf } from "./candidate.service";
 import { loadRepoMaterial, pickRepos, reposByName } from "./github.service";
 import { buildFactSheet, writePlan } from "./prep.service";
@@ -163,6 +163,7 @@ export async function createInterview(userId: string, body: CreateInterviewBody,
       github ? `@${github.login} has no public repos of their own. Push one, or add a resume or LinkedIn.` : "Add GitHub, a resume or LinkedIn first.",
     );
   }
+  await assertCanPrepare(userId);
 
   const row = await prisma.interview.create({
     data: {
@@ -234,7 +235,7 @@ export async function startCall(id: string, userId: string, ip: string): Promise
     throw new HttpError(409, "not_ready", `Interview is ${row.status}; a call can only start when it is ready.`);
   }
 
-  await assertCallBudget(userId);
+  await assertCallBudget(userId, row.minutes);
 
   const github = row.candidate.github ? GithubProfile.parse(row.candidate.github) : null;
   const candidateName = github?.name ?? row.candidate.user.name;

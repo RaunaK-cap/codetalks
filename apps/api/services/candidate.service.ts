@@ -2,6 +2,7 @@ import { GithubProfile, LinkedinProfile, ResumeProfile, type CandidateView, type
 import { getAuthenticatedLogin } from "../lib/github";
 import { HttpError } from "../lib/http-error";
 import { prisma, Prisma } from "@repo/db";
+import { creditsOf } from "./budget.service";
 import { loadGithubProfile } from "./github.service";
 import { extractLinkedinProfile, type Screenshot } from "./linkedin.service";
 import { readResume } from "./resume.service";
@@ -103,6 +104,7 @@ export async function getMe(userId: string): Promise<MeView> {
       image: user.image,
     },
     candidate,
+    credits: await creditsOf(userId),
     hasGithubAccount,
   };
 }
