@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { LogoMark } from "@/components/logo";
@@ -51,7 +52,7 @@ export function Hero() {
     <div className="px-2 pt-2 sm:px-3 sm:pt-3">
       <Sky>
         <Nav />
-        <div className="px-5 pt-16 pb-44 text-center sm:pt-24 sm:pb-52">
+        <div className="px-5 pt-16 text-center sm:pt-24">
           <Reveal>
             <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-caption text-white/90 backdrop-blur-sm">
               <span className="size-1.5 rounded-full bg-white" />
@@ -73,7 +74,31 @@ export function Hero() {
               </a>
             </div>
           </Reveal>
+
+          {/* The live interview page, light or dark to match. Its lower half fades into the page. */}
+          <Reveal delay={0.15} className="mx-auto mt-14 max-w-5xl sm:mt-16">
+            <div className="overflow-hidden rounded-[22px] border border-white/30 bg-white/10 p-1.5 shadow-[0_40px_80px_-40px_oklch(0.25_0.12_262/70%)] backdrop-blur-sm">
+              <Image
+                src="/landing/call-light.webp"
+                alt="A CodeTalk interview call: the interviewer and you, with the live transcript beside you"
+                width={2512}
+                height={1472}
+                sizes="(min-width: 1100px) 64rem, 100vw"
+                priority
+                className="rounded-[16px] dark:hidden"
+              />
+              <Image
+                src="/landing/call-dark.webp"
+                alt="A CodeTalk interview call: the interviewer and you, with the live transcript beside you"
+                width={2512}
+                height={1472}
+                sizes="(min-width: 1100px) 64rem, 100vw"
+                className="hidden rounded-[16px] dark:block"
+              />
+            </div>
+          </Reveal>
         </div>
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-linear-to-b from-transparent to-background sm:h-72" />
       </Sky>
     </div>
   );
