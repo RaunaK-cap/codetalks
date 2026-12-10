@@ -1,4 +1,5 @@
-// A signed-in user's interview profile (one per user). GitHub is required; LinkedIn is optional.
+// A signed-in user's interview profile (one per user), created by the first source they add.
+// GitHub, resume and LinkedIn are each optional; an interview needs at least one.
 model Candidate {
   id          String      @id @default(cuid())
   userId      String      @unique
@@ -6,6 +7,7 @@ model Candidate {
   githubLogin String?     @unique // null after the user disconnects GitHub
   github      Json? // GithubProfile: profile + repos, from the GitHub REST API
   linkedin    Json? // LinkedinProfile: extracted from screenshots
+  resume      Json? // ResumeProfile: text read from an uploaded PDF
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   interviews  Interview[]
@@ -17,9 +19,16 @@ model Interview {
   candidateId       String
   candidate         Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   role              String
-  repos             String[] // "owner/name" of each repo covered; one means a deep dive
-  status            String // see lib/interview-machine.ts
+  type              String    @default("project") // InterviewType
+  difficulty        String    @default("mid") // Difficulty
+  minutes           Int       @default(5) // call length, 3 or 5
+  focus             String? // the weak Dimension a retest targets
+  retestOf          String? // the interview this one retests
+  repos             String[] // "owner/name" of each repo covered; one means a deep dive, none means no GitHub
+  status            String // see the state machine in services/interview.service.ts
   step              String? // progress while preparing
+  attempts          Int       @default(0) // tries of the current background job (preparing or finishing)
+  lockedUntil       DateTime? // a worker owns the current job until then
   factSheet         Json?
   plan              Json?
   providerSessionId String?
@@ -34,6 +43,7 @@ model Interview {
 
   @@index([candidateId, createdAt])
   @@index([status, updatedAt])
+  @@index([status, lockedUntil]) // the worker's claim query
 }
 
 // One transcript line. "live" lines come from the browser during the call,

@@ -6,7 +6,7 @@ import { appendLine, createInterview, endInterview, getInterview, startCall } fr
 
 export async function create(req: Request, res: Response) {
   const body = CreateInterviewBody.parse(req.body ?? {});
-  const interview = await createInterview(req.userId, body.role, body.repo, req.ip ?? "unknown");
+  const interview = await createInterview(req.userId, body, req.ip ?? "unknown");
   res.status(202).json(interview);
 }
 

@@ -1,4 +1,4 @@
-import { GithubProfile, LinkedinProfile, type CandidateView, type MeView } from "@repo/contracts";
+import { GithubProfile, LinkedinProfile, ResumeProfile, type CandidateView, type MeView } from "@repo/contracts";
 import { getAuthenticatedLogin } from "../lib/github";
 import { HttpError } from "../lib/http-error";
 import { prisma, Prisma } from "@repo/db";
@@ -7,13 +7,14 @@ import { extractLinkedinProfile, type Screenshot } from "./linkedin.service";
 
 /* A user's interview profile. One candidate per user, created when GitHub is connected. */
 
-type Row = { id: string; github: unknown; linkedin: unknown; updatedAt: Date };
+type Row = { id: string; github: unknown; linkedin: unknown; resume: unknown; updatedAt: Date };
 
 export function toCandidateView(row: Row): CandidateView {
   return {
     id: row.id,
     github: row.github ? GithubProfile.parse(row.github) : null,
     linkedin: row.linkedin ? LinkedinProfile.parse(row.linkedin) : null,
+    resume: row.resume ? ResumeProfile.parse(row.resume) : null,
     updatedAt: row.updatedAt.toISOString(),
   };
 }

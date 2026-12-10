@@ -14,6 +14,27 @@ export type Dimension = z.infer<typeof Dimension>;
 export const Speaker = z.enum(["candidate", "interviewer"]);
 export type Speaker = z.infer<typeof Speaker>;
 
+/* What the candidate picks on the New interview page. */
+
+export const InterviewType = z.enum(["project", "system_design", "behavioural"]);
+export type InterviewType = z.infer<typeof InterviewType>;
+
+export const Difficulty = z.enum(["junior", "mid", "senior"]);
+export type Difficulty = z.infer<typeof Difficulty>;
+
+/** Call length in minutes. Both cost one credit. */
+export const CallMinutes = z.union([z.literal(3), z.literal(5)]);
+export type CallMinutes = z.infer<typeof CallMinutes>;
+
+/** Everything that shapes an interview's prompts. `focus` is the weak dimension a retest targets. */
+export type InterviewSetup = {
+  role: Role;
+  type: InterviewType;
+  difficulty: Difficulty;
+  minutes: CallMinutes;
+  focus: Dimension | null;
+};
+
 /* GitHub: accepts "octocat", "@octocat", or "github.com/octocat" with or without https. */
 
 const GITHUB_LOGIN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
@@ -89,13 +110,22 @@ export const LinkedinProfile = z.object({
 });
 export type LinkedinProfile = z.infer<typeof LinkedinProfile>;
 
+/* Resume: the plain text of an uploaded PDF. No model reads it until an interview is prepared. */
+
+export const ResumeProfile = z.object({
+  fileName: z.string(),
+  text: z.string(),
+  uploadedAt: z.string(),
+});
+export type ResumeProfile = z.infer<typeof ResumeProfile>;
+
 /* Interview content */
 
 export const Fact = z.object({
   id: z.string(),
   claim: z.string(),
   evidence: z.string(),
-  source: z.enum(["github", "readme", "code", "linkedin"]),
+  source: z.enum(["github", "readme", "code", "linkedin", "resume"]),
   repo: z.string().nullable(),
 });
 export type Fact = z.infer<typeof Fact>;
@@ -118,7 +148,7 @@ export type PlannedQuestion = z.infer<typeof PlannedQuestion>;
 
 export const Plan = z.object({
   opener: z.string(),
-  questions: z.array(PlannedQuestion).min(4).max(6),
+  questions: z.array(PlannedQuestion).min(3).max(6),
 });
 export type Plan = z.infer<typeof Plan>;
 
@@ -166,11 +196,18 @@ export const ConnectGithubBody = z.object({
   github: z.string().min(1).max(200),
 });
 
-/** Without `repo`, the interview covers the candidate's latest projects. With it, one repo in depth. */
+/**
+ * Without `repo`, the interview covers the candidate's latest projects. With it, one repo in depth.
+ * The defaults keep older clients, which only sent a role, working.
+ */
 export const CreateInterviewBody = z.object({
   role: Role,
+  type: InterviewType.default("project"),
+  difficulty: Difficulty.default("mid"),
+  minutes: CallMinutes.default(5),
   repo: z.string().min(1).max(200).optional(),
 });
+export type CreateInterviewBody = z.infer<typeof CreateInterviewBody>;
 
 export const AppendLineBody = Line;
 
@@ -192,11 +229,13 @@ export type PrepareStep = z.infer<typeof PrepareStep>;
 
 /* Responses, as the API sends them */
 
+/** Each source is optional, but an interview needs at least one. */
 export type CandidateView = {
   id: string;
-  /** null after the user disconnects GitHub. Interviews and LinkedIn are kept. */
+  /** null until connected, and after the user disconnects GitHub. Interviews and other sources are kept. */
   github: GithubProfile | null;
   linkedin: LinkedinProfile | null;
+  resume: ResumeProfile | null;
   updatedAt: string;
 };
 
@@ -208,7 +247,7 @@ export type UserView = {
   image: string | null;
 };
 
-/** The signed-in user, and their interview profile once GitHub is connected. */
+/** The signed-in user, and their interview profile once they add a source. */
 export type MeView = {
   user: UserView;
   candidate: CandidateView | null;
@@ -226,11 +265,10 @@ export type PlanPreview = {
 
 export type Failure = { stage: "prepare" | "call" | "report"; reason: string };
 
-type ViewBase = {
+type ViewBase = InterviewSetup & {
   id: string;
   candidateId: string;
-  role: Role;
-  /** "owner/name" of each repo the interview covers. One repo means a deep dive. */
+  /** "owner/name" of each repo the interview covers. One repo means a deep dive, none means no GitHub. */
   repos: string[];
   createdAt: string;
 };
@@ -245,10 +283,9 @@ export type InterviewView = ViewBase &
     | { status: "failed"; failure: Failure | null }
   );
 
-export type InterviewSummary = {
+export type InterviewSummary = InterviewSetup & {
   id: string;
   status: InterviewStatus;
-  role: Role;
   repos: string[];
   createdAt: string;
   startedAt: string | null;

@@ -4,8 +4,14 @@ import {
   LinkedinProfile,
   Plan,
   Report,
+  type CallMinutes,
+  type CreateInterviewBody,
+  type Difficulty,
+  type Dimension,
   type Failure,
+  type InterviewSetup,
   type InterviewStatus,
+  type InterviewType,
   type InterviewSummary,
   type InterviewView,
   type Line,
@@ -69,6 +75,17 @@ function fail(stage: Failure["stage"], reason: string): { failure: Failure } {
 
 // ---------- What the page sees ----------
 
+// The columns are only ever written from parsed request bodies, so they are safe to narrow here.
+function setupOf(row: InterviewRow): InterviewSetup {
+  return {
+    role: row.role as Role,
+    type: row.type as InterviewType,
+    difficulty: row.difficulty as Difficulty,
+    minutes: row.minutes as CallMinutes,
+    focus: row.focus as Dimension | null,
+  };
+}
+
 // The provider's transcript when we have it, otherwise the lines the browser saved live.
 async function transcript(interviewId: string): Promise<Line[]> {
   const rows = await prisma.line.findMany({ where: { interviewId }, orderBy: { seq: "asc" } });
@@ -80,9 +97,9 @@ async function transcript(interviewId: string): Promise<Line[]> {
 export async function toView(row: InterviewRow): Promise<InterviewView> {
   const status = row.status as InterviewStatus;
   const base = {
+    ...setupOf(row),
     id: row.id,
     candidateId: row.candidateId,
-    role: row.role as Role,
     repos: row.repos,
     createdAt: row.createdAt.toISOString(),
   };
@@ -132,15 +149,18 @@ export async function toView(row: InterviewRow): Promise<InterviewView> {
 
 // ---------- Create and prepare ----------
 
-export async function createInterview(userId: string, role: Role, repo: string | undefined, ip: string) {
+export async function createInterview(userId: string, body: CreateInterviewBody, ip: string) {
   const candidate = await candidateOf(userId);
   if (!candidate.github) throw new HttpError(400, "no_github", "Connect a GitHub account first.");
-  const repos = pickRepos(GithubProfile.parse(candidate.github), repo);
+  const repos = pickRepos(GithubProfile.parse(candidate.github), body.repo);
 
   const row = await prisma.interview.create({
     data: {
       candidateId: candidate.id,
-      role,
+      role: body.role,
+      type: body.type,
+      difficulty: body.difficulty,
+      minutes: body.minutes,
       repos: repos.map((r) => r.fullName),
       status: "preparing",
       step: "reading_repos",
@@ -343,9 +363,9 @@ export async function listInterviews(userId: string): Promise<InterviewSummary[]
   });
 
   return rows.map((r) => ({
+    ...setupOf(r),
     id: r.id,
     status: r.status as InterviewStatus,
-    role: r.role as Role,
     repos: r.repos,
     createdAt: r.createdAt.toISOString(),
     startedAt: r.startedAt?.toISOString() ?? null,
