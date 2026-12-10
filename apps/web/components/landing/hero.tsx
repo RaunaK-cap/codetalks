@@ -52,14 +52,16 @@ export function Hero() {
   return (
     <div className="px-2 pt-2 sm:px-3 sm:pt-3">
       <Sky>
-        {/* Faint white specks drifting behind the text. Off for reduced motion. */}
+        {/* White specks rising slowly behind the text. Off for reduced motion. */}
         <Particles
           aria-hidden
-          quantity={70}
-          size={0.5}
-          ease={80}
+          quantity={110}
+          size={0.9}
+          ease={60}
+          vx={0.06}
+          vy={-0.22}
           color="#ffffff"
-          className="absolute inset-0 -z-10 opacity-70 motion-reduce:hidden dark:opacity-50"
+          className="absolute inset-0 -z-10 motion-reduce:hidden dark:opacity-80"
         />
         <Nav />
         <div className="px-5 pt-16 text-center sm:pt-24">
