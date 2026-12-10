@@ -10,6 +10,7 @@ import { Card, MonoLabel } from "@/components/app/card";
 import { PrepTimeline } from "@/components/app/prep-timeline";
 import { ConnectFirst, Empty, LoadingCards } from "@/components/app/states";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { api, errorMessage } from "@/lib/api";
 import { useMe } from "@/lib/me";
 import { DIMENSION_LABEL, ROLES, ROLE_HINT, ROLE_LABEL, formatDate } from "@/lib/labels";
@@ -184,29 +185,20 @@ export function NewInterview({ initialRepo }: { initialRepo?: string }) {
       <div className="grid gap-3">
         <Card className="p-5">
           <StepLabel n={1} title="What should the interview cover?" done={locked} />
-          <div role="radiogroup" aria-label="Interview scope" className="mt-4 inline-flex rounded-full bg-foreground/[0.04] p-1">
-            {(
-              [
-                ["latest", "Latest projects"],
-                ["one", "One repo, in depth"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={mode === value}
-                disabled={locked}
-                onClick={() => setMode(value)}
-                className={cn(
-                  "rounded-full px-3.5 py-1.5 text-caption transition-colors disabled:cursor-not-allowed",
-                  mode === value ? "bg-card text-foreground shadow-[0_1px_2px_oklch(0_0_0/8%)]" : "text-muted-foreground",
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          {/* Same switcher as the dashboard's score chart. Clicking the selected one keeps it selected. */}
+          <ToggleGroup
+            aria-label="Interview scope"
+            multiple={false}
+            value={[mode]}
+            onValueChange={(v) => v[0] && setMode(v[0] as "latest" | "one")}
+            disabled={locked}
+            variant="outline"
+            size="sm"
+            className="mt-4"
+          >
+            <ToggleGroupItem value="latest">Latest projects</ToggleGroupItem>
+            <ToggleGroupItem value="one">One repo, in depth</ToggleGroupItem>
+          </ToggleGroup>
 
           {mode === "latest" ? (
             <>
