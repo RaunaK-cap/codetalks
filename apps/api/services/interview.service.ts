@@ -38,11 +38,11 @@ import { scoreInterview } from "./scoring.service";
  *       │         │                  └────→ report_failed (transcript kept)
  *       └─────────┴──→ failed
  *
- * Preparing and scoring run in the background. The page polls getInterview() to see progress.
+ * `preparing` and `finishing` are background jobs: services/worker.service.ts claims them from
+ * the database and calls runJob() below, retrying a few times before giveUpJob().
+ * The page polls getInterview() to see progress.
  */
 
-const STALE_PREPARE_MS = 3 * 60_000;
-const STALE_FINISH_MS = 3 * 60_000;
 // A call lasts its interview's minutes. A minute after that, the browser is gone.
 const maxLiveMs = (minutes: number) => (minutes + 1) * 60_000;
 
@@ -178,49 +178,43 @@ export async function createInterview(userId: string, body: CreateInterviewBody,
       clientIp: ip,
     },
   });
-
-  // Runs in the background. The page polls for progress.
-  prepare(row.id).catch((e) => console.error(`prepare ${row.id} crashed:`, e));
-  return toView(row);
+  return toView(row); // the worker prepares it
 }
 
 async function setStep(id: string, step: PrepareStep) {
   await prisma.interview.updateMany({ where: { id, status: "preparing" }, data: { step } });
 }
 
+// A job (see the bottom of this file). Throws to be retried; each try starts over.
 async function prepare(id: string) {
-  try {
-    const row = await prisma.interview.findUniqueOrThrow({ where: { id }, include: { candidate: true } });
-    const { candidate } = row;
-    const github = candidate.github ? GithubProfile.parse(candidate.github) : null;
-    const linkedin = candidate.linkedin ? LinkedinProfile.parse(candidate.linkedin) : null;
-    const resume = candidate.resume ? ResumeProfile.parse(candidate.resume) : null;
-    // GitHub may have been disconnected since the interview was created.
-    if (row.repos.length && !github) throw new HttpError(409, "no_github", "Reconnect GitHub to prepare this interview.");
-    const repos = github ? reposByName(github, row.repos) : [];
-    const token = await githubTokenOf(candidate.userId);
-    const setup = setupOf(row);
+  await setStep(id, "reading_repos");
+  const row = await prisma.interview.findUniqueOrThrow({ where: { id }, include: { candidate: true } });
+  const { candidate } = row;
+  const github = candidate.github ? GithubProfile.parse(candidate.github) : null;
+  const linkedin = candidate.linkedin ? LinkedinProfile.parse(candidate.linkedin) : null;
+  const resume = candidate.resume ? ResumeProfile.parse(candidate.resume) : null;
+  // GitHub may have been disconnected since the interview was created.
+  if (row.repos.length && !github) throw new HttpError(409, "no_github", "Reconnect GitHub to prepare this interview.");
+  const repos = github ? reposByName(github, row.repos) : [];
+  const token = await githubTokenOf(candidate.userId);
+  const setup = setupOf(row);
 
-    // How many code files to read per repo: 3 for a single-repo deep dive,
-    // otherwise 2 from the newest repo and none from the rest, to keep GitHub calls low.
-    const materials = await Promise.all(
-      repos.map((repo, i) => {
-        const codeFiles = repos.length === 1 ? 3 : i === 0 ? 2 : 0;
-        return loadRepoMaterial(repo, codeFiles, token);
-      }),
-    );
+  // How many code files to read per repo: 3 for a single-repo deep dive,
+  // otherwise 2 from the newest repo and none from the rest, to keep GitHub calls low.
+  const materials = await Promise.all(
+    repos.map((repo, i) => {
+      const codeFiles = repos.length === 1 ? 3 : i === 0 ? 2 : 0;
+      return loadRepoMaterial(repo, codeFiles, token);
+    }),
+  );
 
-    await setStep(id, "building_fact_sheet");
-    const factSheet = await buildFactSheet(setup, { github, materials, linkedin, resume });
+  await setStep(id, "building_fact_sheet");
+  const factSheet = await buildFactSheet(setup, { github, materials, linkedin, resume });
 
-    await setStep(id, "writing_plan");
-    const plan = await writePlan(setup, row.repos, factSheet);
+  await setStep(id, "writing_plan");
+  const plan = await writePlan(setup, row.repos, factSheet);
 
-    await move(id, "preparing", "ready", { factSheet, plan, step: null });
-  } catch (error) {
-    console.error(`prepare ${id} failed:`, error);
-    await move(id, "preparing", "failed", fail("prepare", errorMessage(error))).catch(() => {});
-  }
+  await move(id, "preparing", "ready", { factSheet, plan, step: null });
 }
 
 // ---------- The call ----------
@@ -292,12 +286,12 @@ async function endCall(id: string) {
 
   if (row.status === "live") {
     try {
-      await move(id, "live", "finishing", { endedAt: new Date() });
+      // A new job, so its tries start from zero. The worker scores it.
+      await move(id, "live", "finishing", { endedAt: new Date(), attempts: 0, lockedUntil: null });
     } catch (error) {
       // Another request ended it first. That's fine.
       if (!(error instanceof HttpError && error.code === "stale_state")) throw error;
     }
-    finish(id).catch((e) => console.error(`finish ${id} crashed:`, e));
   } else if (row.status !== "finishing" && row.status !== "reported" && row.status !== "report_failed") {
     throw new HttpError(409, "not_live", `Interview is ${row.status}; there is no call to end.`);
   }
@@ -325,6 +319,7 @@ async function saveProviderTranscript(id: string, sessionId: string) {
   ]);
 }
 
+// A job. Throws to be retried; ending the session and saving the transcript are safe to repeat.
 async function finish(id: string) {
   const row = await load(id);
   if (row.status !== "finishing") return;
@@ -337,40 +332,47 @@ async function finish(id: string) {
     );
   }
 
-  try {
-    const lines = await transcript(id);
-    if (!lines.some((l) => l.speaker === "candidate")) {
-      await move(id, "finishing", "report_failed", fail("report", "No answers were recorded during the call."));
-      return;
-    }
-    const report = await scoreInterview(setupOf(row), Plan.parse(row.plan), lines);
-    await move(id, "finishing", "reported", { report });
-  } catch (error) {
-    console.error(`score ${id} failed:`, error);
-    await move(id, "finishing", "report_failed", fail("report", errorMessage(error))).catch(() => {});
+  const lines = await transcript(id);
+  if (!lines.some((l) => l.speaker === "candidate")) {
+    await move(id, "finishing", "report_failed", fail("report", "No answers were recorded during the call."));
+    return;
   }
+  const report = await scoreInterview(setupOf(row), Plan.parse(row.plan), lines);
+  await move(id, "finishing", "reported", { report });
+}
+
+// ---------- Background jobs ----------
+
+export const JOB_STATUSES = ["preparing", "finishing"] as const;
+export type JobStatus = (typeof JOB_STATUSES)[number];
+
+// What each job runs, and where its interview goes when the worker gives up on it.
+const JOBS: Record<JobStatus, { run: (id: string) => Promise<void>; failed: InterviewStatus; stage: Failure["stage"] }> = {
+  preparing: { run: prepare, failed: "failed", stage: "prepare" },
+  finishing: { run: finish, failed: "report_failed", stage: "report" },
+};
+
+export function runJob(id: string, status: JobStatus): Promise<void> {
+  return JOBS[status].run(id);
+}
+
+export async function giveUpJob(id: string, status: JobStatus, reason: string) {
+  const job = JOBS[status];
+  // A stale_state error means it moved on meanwhile, which is fine.
+  await move(id, status, job.failed, fail(job.stage, reason)).catch(() => {});
 }
 
 // ---------- Reads ----------
 
-// Background work dies if the server restarts. When the page polls, unstick anything left hanging.
-async function recoverIfStale(row: InterviewRow) {
-  const now = Date.now();
-  const idleMs = now - row.updatedAt.getTime();
-
-  if (row.status === "preparing" && idleMs > STALE_PREPARE_MS) {
-    await move(row.id, "preparing", "failed", fail("prepare", "Preparing took too long. Please try again.")).catch(() => {});
-  } else if (row.status === "live" && row.startedAt && now - row.startedAt.getTime() > maxLiveMs(row.minutes)) {
+// A call whose browser went away never calls /end. When the page polls, end it so it gets scored.
+async function endIfAbandoned(row: InterviewRow) {
+  if (row.status === "live" && row.startedAt && Date.now() - row.startedAt.getTime() > maxLiveMs(row.minutes)) {
     await endCall(row.id).catch(() => {});
-  } else if (row.status === "finishing" && idleMs > STALE_FINISH_MS) {
-    await move(row.id, "finishing", "report_failed", fail("report", "Scoring took too long. Your transcript is saved.")).catch(
-      () => {},
-    );
   }
 }
 
 export async function getInterview(id: string, userId: string) {
-  await recoverIfStale(await loadOwned(id, userId));
+  await endIfAbandoned(await loadOwned(id, userId));
   return toView(await load(id));
 }
 
