@@ -305,12 +305,11 @@ export async function appendLine(id: string, userId: string, line: Line) {
 
 // Ends the call. Safe to call more than once.
 export async function endInterview(id: string, userId: string) {
-  await loadOwned(id, userId);
-  return endCall(id);
+  return endCall(await loadOwned(id, userId));
 }
 
-async function endCall(id: string) {
-  const row = await load(id);
+async function endCall(row: InterviewRow) {
+  const { id } = row;
 
   if (row.status === "live") {
     try {
@@ -320,11 +319,13 @@ async function endCall(id: string) {
       // Another request ended it first. That's fine.
       if (!(error instanceof HttpError && error.code === "stale_state")) throw error;
     }
-  } else if (row.status !== "finishing" && row.status !== "reported" && row.status !== "report_failed") {
+    return toView(await load(id));
+  }
+  if (row.status !== "finishing" && row.status !== "reported" && row.status !== "report_failed") {
     throw new HttpError(409, "not_live", `Interview is ${row.status}; there is no call to end.`);
   }
 
-  return toView(await load(id));
+  return toView(row);
 }
 
 // Swaps the browser's live lines for Fish's own transcript, when Fish has one.
@@ -392,16 +393,13 @@ export async function giveUpJob(id: string, status: JobStatus, reason: string) {
 
 // ---------- Reads ----------
 
-// A call whose browser went away never calls /end. When the page polls, end it so it gets scored.
-async function endIfAbandoned(row: InterviewRow) {
-  if (row.status === "live" && row.startedAt && Date.now() - row.startedAt.getTime() > maxLiveMs(row.minutes)) {
-    await endCall(row.id).catch(() => {});
-  }
-}
-
 export async function getInterview(id: string, userId: string) {
-  await endIfAbandoned(await loadOwned(id, userId));
-  return toView(await load(id));
+  const row = await loadOwned(id, userId);
+  // A closed browser never calls /end. End overdue calls on the next poll.
+  if (row.status === "live" && row.startedAt && Date.now() - row.startedAt.getTime() > maxLiveMs(row.minutes)) {
+    return endCall(row).catch(async () => toView(await loadOwned(id, userId)));
+  }
+  return toView(row);
 }
 
 export async function listInterviews(userId: string): Promise<InterviewSummary[]> {
