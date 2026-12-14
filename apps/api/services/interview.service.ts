@@ -79,7 +79,7 @@ function fail(stage: Failure["stage"], reason: string): { failure: Failure } {
 // ---------- What the page sees ----------
 
 // The columns are only ever written from parsed request bodies, so they are safe to narrow here.
-function setupOf(row: InterviewRow): InterviewSetup {
+function setupOf(row: Pick<InterviewRow, "role" | "type" | "difficulty" | "minutes" | "focus">): InterviewSetup {
   return {
     role: row.role as Role,
     type: row.type as InterviewType,
@@ -91,7 +91,11 @@ function setupOf(row: InterviewRow): InterviewSetup {
 
 // The provider's transcript when we have it, otherwise the lines the browser saved live.
 async function transcript(interviewId: string): Promise<Line[]> {
-  const rows = await prisma.line.findMany({ where: { interviewId }, orderBy: { seq: "asc" } });
+  const rows = await prisma.line.findMany({
+    where: { interviewId },
+    orderBy: { seq: "asc" },
+    select: { origin: true, seq: true, speaker: true, text: true },
+  });
   const fromProvider = rows.filter((r) => r.origin === "provider");
   const chosen = fromProvider.length > 0 ? fromProvider : rows.filter((r) => r.origin === "live");
   return chosen.map((r) => ({ seq: r.seq, speaker: r.speaker as Line["speaker"], text: r.text }));
@@ -407,6 +411,20 @@ export async function listInterviews(userId: string): Promise<InterviewSummary[]
     where: { candidate: { userId } },
     orderBy: { createdAt: "desc" },
     take: 50,
+    select: {
+      id: true,
+      role: true,
+      type: true,
+      difficulty: true,
+      minutes: true,
+      focus: true,
+      status: true,
+      repos: true,
+      createdAt: true,
+      startedAt: true,
+      endedAt: true,
+      report: true,
+    },
   });
 
   return rows.map((r) => ({
