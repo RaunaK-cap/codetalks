@@ -108,7 +108,8 @@ export async function loadRepoMaterial(repo: GithubRepo, codeFiles: number, toke
   const candidates = tree
     .filter((e) => e.type === "blob" && e.size !== undefined && e.size > 300 && e.size < 60_000)
     .filter((e) => CODE_EXT.test(e.path) && !SKIP.test(e.path) && !SKIP_FILE.test(e.path))
-    .sort((a, b) => scoreFile(b.path, b.size ?? 0) - scoreFile(a.path, a.size ?? 0))
+    .map(({ path, size }) => ({ path, score: scoreFile(path, size ?? 0) }))
+    .sort((a, b) => b.score - a.score)
     .slice(0, codeFiles);
 
   const files = await Promise.all(
