@@ -228,7 +228,7 @@ async function prepare(id: string) {
   // GitHub may have been disconnected since the interview was created.
   if (row.repos.length && !github) throw new HttpError(409, "no_github", "Reconnect GitHub to prepare this interview.");
   const repos = github ? reposByName(github, row.repos) : [];
-  const token = await githubTokenOf(candidate.userId);
+  const token = repos.length > 0 ? await githubTokenOf(candidate.userId) : null;
   const setup = setupOf(row);
 
   // How many code files to read per repo: 3 for a single-repo deep dive,
