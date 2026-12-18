@@ -73,7 +73,7 @@ export function Hero() {
             <h1 className="mx-auto mt-6 max-w-2xl text-[1.875rem] leading-[1.08] tracking-[-0.04em] sm:text-display">
               Practise the interview on the code you wrote
             </h1>
-            <p className="mx-auto mt-4 max-w-md text-body text-white/80">
+            <p className="mx-auto mt-4 max-w-lg text-balance text-[15px] leading-normal text-white/95 sm:text-[17px]">
               Five questions built from your own repos, a five-minute voice call, and a report that quotes what you
               said.
             </p>
