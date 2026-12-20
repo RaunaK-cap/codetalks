@@ -52,8 +52,8 @@ async function saveSources(userId: string, sources: Sources): Promise<CandidateV
 }
 
 /** Reads a GitHub user and saves it as this user's profile (replacing any earlier one). */
-export async function connectGithub(userId: string, input: string): Promise<CandidateView> {
-  const github = await loadGithubProfile(input, await githubTokenOf(userId));
+export async function connectGithub(userId: string, input: string, token?: string): Promise<CandidateView> {
+  const github = await loadGithubProfile(input, token ?? await githubTokenOf(userId));
   const login = github.login.toLowerCase();
 
   const taken = await prisma.candidate.findUnique({ where: { githubLogin: login }, select: { userId: true } });
@@ -78,11 +78,9 @@ export async function disconnectGithub(userId: string): Promise<CandidateView> {
  * GitHub sign-ins get their profile connected automatically, using their own token.
  * Only for users without a profile yet, so a disconnect stays disconnected.
  */
-async function autoConnect(userId: string): Promise<CandidateView | null> {
-  const token = await githubTokenOf(userId);
-  if (!token) return null;
+async function autoConnect(userId: string, token: string): Promise<CandidateView | null> {
   try {
-    return await connectGithub(userId, await getAuthenticatedLogin(token));
+    return await connectGithub(userId, await getAuthenticatedLogin(token), token);
   } catch (error) {
     console.warn(`auto-connect GitHub for ${userId} failed:`, error instanceof Error ? error.message : error);
     return null;
@@ -92,8 +90,8 @@ async function autoConnect(userId: string): Promise<CandidateView | null> {
 export async function getMe(userId: string): Promise<MeView> {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
   const row = await prisma.candidate.findUnique({ where: { userId } });
-  const hasGithubAccount = (await githubTokenOf(userId)) !== null;
-  const candidate = row ? toCandidateView(row) : hasGithubAccount ? await autoConnect(userId) : null;
+  const token = await githubTokenOf(userId);
+  const candidate = row ? toCandidateView(row) : token ? await autoConnect(userId, token) : null;
 
   return {
     user: {
@@ -106,7 +104,7 @@ export async function getMe(userId: string): Promise<MeView> {
     },
     candidate,
     credits: await creditsOf(userId),
-    hasGithubAccount,
+    hasGithubAccount: token !== null,
   };
 }
 
