@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { GeistSans } from "geist/font/sans";
-import { ArrowRight, ArrowUpRight, FileCode2, FileText, IdCard, Play } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Blocks, MessagesSquare, FileCode2, FileText, IdCard, Play } from "lucide-react";
 import { GithubIcon, LogoMark } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
 import { LiveDemo } from "@/components/landing/live-demo";
@@ -11,10 +10,10 @@ import s from "./landing.module.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const stack = [
-  ["react", "React"], ["typescript", "TypeScript"], ["nodedotjs", "Node.js"],
-  ["python", "Python"], ["rust", "Rust"], ["postgresql", "PostgreSQL"],
-] as const;
+const FOOTER: { title: string; links: [string, string][] }[] = [
+  { title: "Product", links: [["Features", "#features"], ["How it works", "#how"]] },
+  { title: "Account", links: [["Sign in", "/auth"], ["Create account", "/auth?mode=signup"], ["Dashboard", "/dashboard"]] },
+];
 
 function Brand() {
   return <Link href="/" className={s.brand}><LogoMark className="size-8 text-current" />CodeTalk</Link>;
@@ -40,7 +39,7 @@ function Hero() {
           <span><Play size={10} fill="currentColor" /></span> Watch a sample interview
         </a>
         <h1>A mock interview built<br />around your code.</h1>
-        <p>CodeTalk reads your GitHub projects, asks follow-up questions on a voice call, and shows you where your answers could be stronger.</p>
+        <p>Practice by voice with questions from your GitHub projects and feedback on your answers.</p>
         <SampleQuestion />
       </div>
     </div>
@@ -98,12 +97,12 @@ export default function Home() {
     <div className={`${GeistSans.className} ${s.page}`}>
       <Hero />
       <main className={s.content}>
-        <section className={s.stack} aria-label="Example technologies">
-          <p>Practice with the stack you already use</p>
+        <section className={s.formats} aria-label="Interview formats">
+          <p>What would you like to practice?</p>
           <ul>
-            {stack.map(([icon, name]) => (
-              <li key={icon}><Image src={`/landing/${icon}.svg`} alt="" width={25} height={25} />{name}</li>
-            ))}
+            <li><FileCode2 />Project deep dive</li>
+            <li><Blocks />System design</li>
+            <li><MessagesSquare />Behavioral questions</li>
           </ul>
         </section>
         <Features />
@@ -125,13 +124,37 @@ export default function Home() {
         <h2>Ready for your first question?</h2>
         <Link className={s.primary} href="/auth?mode=signup">Start a free interview <ArrowRight size={15} /></Link>
       </section>
-      <footer className={s.footer}>
-        <Brand />
-        <nav aria-label="Footer">
-          <a href="#how">How it works</a><a href="#features">Features</a>
-          <Link href="/dashboard">Dashboard</Link><Link href="/auth">Sign in</Link>
-        </nav>
-        <span>© 2026 CodeTalk <ModeToggle /></span>
+      <footer className="mx-auto max-w-[1140px] px-5 pt-12">
+        <div className="grid gap-10 sm:grid-cols-[1fr_auto]">
+          <div className="max-w-xs">
+            <Brand />
+            <p className="mt-3 text-caption text-muted-foreground">Voice mock interviews built from your own GitHub projects.</p>
+            <ModeToggle className="mt-4 -ml-1.5" />
+          </div>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-16 gap-y-8">
+            {FOOTER.map((col) => (
+              <div key={col.title}>
+                <p className="text-body-sm font-medium">{col.title}</p>
+                <ul className="mt-3 space-y-2.5">
+                  {col.links.map(([label, href]) => (
+                    <li key={label}>
+                      <Link href={href} className="text-[13px] text-muted-foreground">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+        <p aria-hidden className="mt-12 bg-gradient-to-b from-foreground/[0.09] to-transparent bg-clip-text text-center text-[clamp(4rem,17vw,11rem)] leading-[0.8] font-medium tracking-[-0.065em] text-transparent select-none">
+          CodeTalk
+        </p>
+        <div className="flex flex-wrap justify-between gap-2 border-t border-border py-5 text-caption text-muted-foreground">
+          <span>© 2026 CodeTalk. All rights reserved.</span>
+          <span>Public repos only. Your data only feeds your own interviews.</span>
+        </div>
       </footer>
     </div>
   );

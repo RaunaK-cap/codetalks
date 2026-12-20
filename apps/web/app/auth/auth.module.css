@@ -1,0 +1,35 @@
+.page {
+  display: grid;
+  min-height: 100dvh;
+  background: white;
+}
+
+.art { display: none; }
+
+:global(.dark) .page { background: var(--background); }
+
+@media (min-width: 900px) {
+  .page { grid-template-columns: 1fr 1fr; }
+  .page > div { position: relative; z-index: 1; }
+  .art {
+    display: flex;
+    position: relative;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 15vh 8% 0;
+    isolation: isolate;
+  }
+  .art::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -30%;
+    z-index: -1;
+    pointer-events: none;
+    background: url(/landing/light.webp) center / 100% 100% no-repeat;
+    mask-image: linear-gradient(to right, transparent, black 52%);
+  }
+  :global(.dark) .art::before { opacity: .26; }
+  .art div { max-width: 380px; }
+  .art h2 { font-size: clamp(32px, 3vw, 48px); line-height: 1.06; letter-spacing: -.05em; font-weight: 450; }
+  .art p { margin-top: 15px; font-size: 15px; max-width: 340px; }
+}
