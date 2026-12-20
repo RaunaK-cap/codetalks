@@ -103,7 +103,7 @@ export async function getMe(userId: string): Promise<MeView> {
       isAdmin: user.isAdmin,
     },
     candidate,
-    credits: await creditsOf(userId),
+    credits: await creditsOf(user),
     hasGithubAccount: token !== null,
   };
 }

@@ -17,14 +17,14 @@ function startOfUtcDay(): Date {
   return d;
 }
 
-export async function creditsOf(userId: string): Promise<Credits> {
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { isAdmin: true } });
-  const used = await prisma.interview.count({ where: { candidate: { userId }, startedAt: { gte: startOfUtcDay() } } });
+export async function creditsOf(user: { id: string; isAdmin: boolean }): Promise<Credits> {
+  const used = await prisma.interview.count({ where: { candidate: { userId: user.id }, startedAt: { gte: startOfUtcDay() } } });
   return { total: env.CALL_CREDITS, used, left: Math.max(0, env.CALL_CREDITS - used), unlimited: user.isAdmin };
 }
 
 async function assertCreditLeft(userId: string) {
-  const credits = await creditsOf(userId);
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, isAdmin: true } });
+  const credits = await creditsOf(user);
   if (!credits.unlimited && credits.left === 0) {
     throw new HttpError(402, "no_credits", `You've used all ${credits.total} of today's interviews. Come back tomorrow.`);
   }
