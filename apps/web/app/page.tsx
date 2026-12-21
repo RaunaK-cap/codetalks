@@ -16,7 +16,7 @@ const FOOTER: { title: string; links: [string, string][] }[] = [
 ];
 
 function Brand() {
-  return <Link href="/" className={s.brand}><LogoMark className="size-8 text-current" />CodeTalk</Link>;
+  return <Link href="/" className={s.brand}><LogoMark className="size-7 text-current" />CodeTalk</Link>;
 }
 
 function Hero() {
@@ -124,21 +124,21 @@ export default function Home() {
         <h2>Ready for your first question?</h2>
         <Link className={s.primary} href="/auth?mode=signup">Start a free interview <ArrowRight size={15} /></Link>
       </section>
-      <footer className="mx-auto max-w-[1140px] px-5 pt-12">
+      <footer className="mx-auto max-w-[1000px] px-5 pt-10">
         <div className="grid gap-10 sm:grid-cols-[1fr_auto]">
           <div className="max-w-xs">
             <Brand />
             <p className="mt-3 text-caption text-muted-foreground">Voice mock interviews built from your own GitHub projects.</p>
             <ModeToggle className="mt-4 -ml-1.5" />
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-16 gap-y-8">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-12 gap-y-6">
             {FOOTER.map((col) => (
               <div key={col.title}>
                 <p className="text-body-sm font-medium">{col.title}</p>
-                <ul className="mt-3 space-y-2.5">
+                <ul className="mt-3 space-y-2">
                   {col.links.map(([label, href]) => (
                     <li key={label}>
-                      <Link href={href} className="text-[13px] text-muted-foreground">
+                      <Link href={href} className="text-xs text-muted-foreground">
                         {label}
                       </Link>
                     </li>
@@ -148,7 +148,7 @@ export default function Home() {
             ))}
           </nav>
         </div>
-        <p aria-hidden className="mt-12 bg-gradient-to-b from-foreground/[0.09] to-transparent bg-clip-text text-center text-[clamp(4rem,17vw,11rem)] leading-[0.8] font-medium tracking-[-0.065em] text-transparent select-none">
+        <p aria-hidden className="mt-10 bg-gradient-to-b from-foreground/[0.09] to-transparent bg-clip-text text-center text-[clamp(3.5rem,15vw,9.5rem)] leading-[0.8] font-medium tracking-[-0.065em] text-transparent select-none">
           CodeTalk
         </p>
         <div className="flex flex-wrap justify-between gap-2 border-t border-border py-5 text-caption text-muted-foreground">

@@ -1,7 +1,26 @@
 .page {
+  position: relative;
+  isolation: isolate;
   display: grid;
   min-height: 100dvh;
   background: white;
+}
+
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url(/landing/blue.webp) center / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent 45%, black);
+}
+
+:global(.dark) .page::before {
+  background-color: #466599;
+  background-blend-mode: multiply;
+  opacity: .65;
+  filter: contrast(1.23);
 }
 
 .art { display: none; }
@@ -10,25 +29,16 @@
 
 @media (min-width: 900px) {
   .page { grid-template-columns: 1fr 1fr; }
-  .page > div { position: relative; z-index: 1; }
+  .page::before {
+    left: 35%;
+    mask-image: linear-gradient(to right, transparent, black 52%);
+  }
   .art {
     display: flex;
-    position: relative;
     align-items: flex-start;
     justify-content: center;
     padding: 15vh 8% 0;
-    isolation: isolate;
   }
-  .art::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 0 -30%;
-    z-index: -1;
-    pointer-events: none;
-    background: url(/landing/light.webp) center / 100% 100% no-repeat;
-    mask-image: linear-gradient(to right, transparent, black 52%);
-  }
-  :global(.dark) .art::before { opacity: .26; }
   .art div { max-width: 380px; }
   .art h2 { font-size: clamp(32px, 3vw, 48px); line-height: 1.06; letter-spacing: -.05em; font-weight: 450; }
   .art p { margin-top: 15px; font-size: 15px; max-width: 340px; }

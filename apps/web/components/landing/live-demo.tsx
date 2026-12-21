@@ -55,7 +55,7 @@ function Spoken({ words, shown }: { words: string[]; shown: number }) {
 function Orb({ label, dark, talking }: { label: string; dark?: boolean; talking: boolean }) {
   return (
     <div className="flex flex-col items-center">
-      <div className="relative grid size-24 place-items-center sm:size-28">
+      <div className="relative grid size-20 place-items-center sm:size-24">
         <motion.span
           className="absolute inset-0 rounded-full bg-orange-500/[0.07]"
           animate={{ scale: talking ? 1.1 : 0.9 }}
@@ -69,7 +69,7 @@ function Orb({ label, dark, talking }: { label: string; dark?: boolean; talking:
         />
         <motion.span
           className={cn(
-            "relative grid size-16 place-items-center rounded-full sm:size-20",
+            "relative grid size-14 place-items-center rounded-full sm:size-16",
             dark
               ? "bg-foreground text-background shadow-[0_20px_50px_-20px_oklch(0_0_0/50%)]"
               : "border border-foreground/10 bg-card text-foreground shadow-[0_12px_32px_-16px_oklch(0_0_0/25%)]",
@@ -168,7 +168,7 @@ export function LiveDemo({ className }: { className?: string }) {
         </span>
       </header>
 
-      <div className="grid h-[22rem] sm:h-[26rem] md:grid-cols-[1fr_17rem] lg:h-[30rem] lg:grid-cols-[1fr_19rem]">
+      <div className="grid h-[20rem] sm:h-[23rem] md:grid-cols-[1fr_15rem] lg:h-[26rem] lg:grid-cols-[1fr_17rem]">
         <section className="flex min-h-0 flex-col items-center justify-center px-4 py-6 text-center">
           <div className="flex items-start gap-8 sm:gap-14">
             <Orb label="Interviewer" dark talking={talking === "interviewer"} />
@@ -190,7 +190,7 @@ export function LiveDemo({ className }: { className?: string }) {
             </AnimatePresence>
           </div>
 
-          <div className="relative mt-2 grid min-h-[3.6em] w-full max-w-md place-items-center text-body-sm leading-snug font-medium tracking-[-0.01em] sm:text-[0.90625rem]">
+          <div className="relative mt-2 grid min-h-[3.6em] w-full max-w-md place-items-center text-body-sm leading-snug font-medium tracking-[-0.01em] sm:text-[13px]">
             <AnimatePresence initial={false} mode="wait">
               <motion.p
                 key={asked}
