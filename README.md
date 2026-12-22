@@ -69,7 +69,9 @@ All routes except `/health`, `/providers` and `/auth/*` need a signed-in session
 
 A candidate needs at least one source (GitHub, resume or LinkedIn); the first one creates the profile. Every interview view and summary carries `type`, `difficulty`, `minutes` and `focus` (the dimension a retest targets, else null).
 
-Limits: regular accounts get three lifetime interviews. Admin accounts have unlimited interview credits. Starting a call or retest spends one credit. Preparing alone is free. At zero, the API rejects new setups, retests and call starts with `402 no_credits`. Separate limits include `CALL_MINUTES_PER_DAY` for everyone, `PREPARES_PER_USER_PER_DAY` (5) and `OPEN_INTERVIEWS_PER_USER` (2 preparing at once). Rate limits behind sign-in count per user, otherwise per IP.
+Limits: regular accounts get three lifetime interviews. Admin accounts have unlimited interview credits. Starting a call or retest spends one credit. Preparing alone is free. At zero, the API rejects new setups, retests and call starts with `402 no_credits`. Separate limits include `CALL_MINUTES_PER_DAY` for everyone, `PREPARES_PER_USER_PER_DAY` (5) and `OPEN_INTERVIEWS_PER_USER` (2 preparing at once). Rate limits behind sign-in count per user, otherwise per IP. Limits on routes that cost money are stored in Postgres (`RateLimit`), so a restart doesn't reset them.
+
+Resume and LinkedIn uploads are off (`UPLOADS_ENABLED` in `packages/contracts/src/uploads.ts`): the API answers `403 uploads_disabled` and new interviews use GitHub only. Saved ones are kept.
 
 | Method | Path | What it does |
 | --- | --- | --- |
@@ -94,17 +96,27 @@ Auth: Better Auth runs inside Express (`lib/auth.ts`, tables in `packages/db/pri
 Database setup is in `packages/db`. Server code imports the configured client with `import { prisma } from "@repo/db"`. For a schema change, run `bun run --cwd packages/db db:migrate --name <change>`, then `bun run --cwd packages/db db:generate`.
 Fish agent: publish it, set `conversation.max_duration_seconds` to 300.
 
-## 2b. Deploy
+## 2b. Deploy (Cloudflare)
 
 ```
-codetalks.raunakk.xyz (Vercel, apps/web) ──/api/* rewrite──► Render (apps/api) ──► Neon, OpenAI, Fish, GitHub
+codetalks.raunakk.xyz ─┬─ /api/* ─► codetalks-api Worker (apps/api-worker) ─► one container (apps/api) ─► Neon, OpenAI, Fish, GitHub
+                       └─ the rest ─► codetalks-web Worker (apps/web, built with vinext)
 ```
 
-- **API on Render**: `render.yaml` Blueprint (Starter plan). Builds from the repo root so Bun workspaces resolve; runs `prisma migrate deploy` before each release; health check `/api/health`. Secrets are entered in the Render dashboard.
-- **Web on Vercel**: root directory `apps/web` (`apps/web/vercel.json`). Env `API_ORIGIN` = the Render service URL (needed at build time for the rewrite).
-- **Domain**: `codetalks.raunakk.xyz` added in Vercel → CNAME `codetalks` at Hostinger pointing to the value Vercel shows.
-- **OAuth callbacks** in production: `https://codetalks.raunakk.xyz/api/auth/callback/github` and `/google`.
-- Pushing to `main` redeploys both. Other branches get Vercel preview URLs.
+Needs the Workers Paid plan (containers aren't on the free one), Docker running on the machine that deploys, and `raunakk.xyz` using Cloudflare's nameservers.
+
+1. **Secrets.** Put the production values in `apps/api-worker/.env.production` (git-ignored): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `OPENAI_API_KEY`, `FISH_API_KEY`, `FISH_AGENT_ID`, plus the optional `GITHUB_CLIENT_ID`/`_SECRET`, `GOOGLE_CLIENT_ID`/`_SECRET` and `GITHUB_TOKEN`. A deploy fails if a required one is missing.
+2. **Database.** Before any deploy that adds a migration: `DATABASE_URL_UNPOOLED="<production direct URL>" bun run --cwd packages/db db:deploy`.
+3. **API.** In `apps/api-worker`: `bunx wrangler login` once, then `bun run deploy --secrets-file .env.production`. Later deploys only need the file when a secret changes.
+4. **Web.** In `apps/web`: `bun run build:vinext`, then `bun run deploy:vinext`. This creates the `codetalks.raunakk.xyz` DNS record.
+5. **OAuth callbacks:** `https://codetalks.raunakk.xyz/api/auth/callback/github` and `/google`.
+
+- The container sleeps after 10 minutes without requests; the next request wakes it. A deploy or secret change replaces it on the next request, after its jobs finish or are handed back.
+- Run one container only: the catch-all and sign-in rate limits are counted in its memory.
+- Try it locally: `bun run dev:cloudflare` in `apps/api-worker` (Docker, `.dev.vars`) and `bun run dev:vinext` in `apps/web`. Everyday work still uses `bun run dev`.
+- `render.yaml` and `apps/web/vercel.json` are the older Render + Vercel setup, kept as a fallback.
+
+---
 
 ## 3. Product
 
