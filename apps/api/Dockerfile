@@ -4,6 +4,7 @@ WORKDIR /app
 # Every workspace's package.json, or --frozen-lockfile refuses to run.
 COPY package.json bun.lock ./
 COPY apps/api/package.json apps/api/
+COPY apps/api-worker/package.json apps/api-worker/
 COPY apps/web/package.json apps/web/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/db/package.json packages/db/

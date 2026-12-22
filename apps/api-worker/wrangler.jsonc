@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Runs the Express API (apps/api) in one Cloudflare Container and forwards /api/* to it.
+  "name": "codetalks-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-22",
+  "upload_source_maps": true,
+  "observability": { "enabled": true },
+
+  // Same hostname as the web app, so cookies stay first-party. A route wins over the web app's custom domain.
+  "routes": [{ "pattern": "codetalks.raunakk.xyz/api/*", "zone_name": "raunakk.xyz" }],
+  "workers_dev": false,
+  "preview_urls": false,
+
+  "containers": [
+    {
+      "class_name": "ApiContainer",
+      "scheduling_policy": "durable_object",
+      "images": { "api": { "dockerfile": "../api/Dockerfile", "build_context": "../.." } }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "API", "class_name": "ApiContainer" }] },
+  "exports": { "ApiContainer": { "type": "durable-object", "storage": "sqlite" } },
+
+  // Changes on every deploy and secret change; the container restarts when it differs.
+  "version_metadata": { "binding": "VERSION" },
+
+  "vars": {
+    "WEB_ORIGIN": "https://codetalks.raunakk.xyz",
+    "BETTER_AUTH_URL": "https://codetalks.raunakk.xyz"
+  },
+  // Deploying fails while one of these is missing. Set each with: bunx wrangler secret put <NAME>
+  // Optional ones are listed in src/index.ts.
+  "secrets": {
+    "required": ["DATABASE_URL", "BETTER_AUTH_SECRET", "OPENAI_API_KEY", "FISH_API_KEY", "FISH_AGENT_ID"]
+  }
+}

@@ -1,0 +1,7 @@
+# Only for running the container locally with `bun run dev:cloudflare` (needs Docker). Copy to .dev.vars.
+# Everyday development doesn't use this: `bun run dev` reads apps/api/.env and packages/db/.env.
+DATABASE_URL=
+BETTER_AUTH_SECRET=
+OPENAI_API_KEY=
+FISH_API_KEY=
+FISH_AGENT_ID=
