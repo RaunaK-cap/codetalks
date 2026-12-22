@@ -1,0 +1,14 @@
+# Only what the API image needs. Env files must never be baked into an image.
+**
+!package.json
+!bun.lock
+!apps/*/package.json
+!packages/*/package.json
+!apps/api/**
+!packages/db/**
+!packages/contracts/**
+**/node_modules
+**/generated
+**/.turbo
+**/.env
+**/.env.*

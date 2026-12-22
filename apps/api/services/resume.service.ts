@@ -1,4 +1,3 @@
-import { PDFParse } from "pdf-parse";
 import type { ResumeProfile } from "@repo/contracts";
 import { HttpError } from "../lib/http-error";
 
@@ -18,6 +17,7 @@ export function cleanResumeText(raw: string): string {
 }
 
 export async function readResume(fileName: string, data: Buffer): Promise<ResumeProfile> {
+  const { PDFParse } = await import("pdf-parse"); // heavy, so only when a PDF arrives; keeps startup quick
   const parser = new PDFParse({ data });
   let raw: string;
   try {
