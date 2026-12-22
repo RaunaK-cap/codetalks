@@ -60,3 +60,11 @@ model Line {
 
   @@unique([interviewId, origin, seq])
 }
+
+// Request counts for the routes that cost money (middleware/rate-limit.ts). One row per user and
+// limit, reused window after window, so the table stays small.
+model RateLimit {
+  key     String   @id // "call:user:<id>"
+  hits    Int
+  resetAt DateTime @db.Timestamptz(3)
+}
