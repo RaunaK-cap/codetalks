@@ -9,11 +9,11 @@ import { api } from "./routes";
 
 export const app = express();
 
-app.set("trust proxy", env.TRUST_PROXY); // so req.ip is the real client behind Next.js / Render
+app.set("trust proxy", env.TRUST_PROXY); // so req.ip is the real client behind Next.js or Cloudflare
 app.disable("x-powered-by");
 app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
 
-// API responses are per-user. Never let a CDN or browser cache them (Vercel honours upstream cache headers).
+// API responses are per-user. Never let a CDN or browser cache them.
 app.use("/api", (_req, res, next) => {
   res.setHeader("Cache-Control", "private, no-store");
   next();

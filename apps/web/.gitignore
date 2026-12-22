@@ -30,8 +30,7 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
-# vercel
-.vercel
+# vinext and Cloudflare build output
 /dist/
 .vinext/
 .cloudflare/

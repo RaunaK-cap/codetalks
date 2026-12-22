@@ -114,7 +114,6 @@ Needs the Workers Paid plan (containers aren't on the free one), Docker running 
 - The container sleeps after 10 minutes without requests; the next request wakes it. A deploy or secret change replaces it on the next request, after its jobs finish or are handed back.
 - Run one container only: the catch-all and sign-in rate limits are counted in its memory.
 - Try it locally: `bun run dev:cloudflare` in `apps/api-worker` (Docker, `.dev.vars`) and `bun run dev:vinext` in `apps/web`. Everyday work still uses `bun run dev`.
-- `render.yaml` and `apps/web/vercel.json` are the older Render + Vercel setup, kept as a fallback.
 
 ---
 

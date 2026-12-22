@@ -8,7 +8,7 @@ for (const key of Object.keys(process.env)) {
 const schema = z.object({
   PORT: z.coerce.number().default(4000),
   WEB_ORIGIN: z.string().default("http://localhost:3000"),
-  // How many proxies sit in front of Express: 1 locally (Next.js rewrite), 2 on Render.
+  // How many proxies sit in front of Express: 1 locally (Next.js rewrite) and on Cloudflare (apps/api-worker).
   TRUST_PROXY: z.coerce.number().default(1),
 
   // Better Auth. Social sign-in turns on only when both of its values are set.
