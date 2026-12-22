@@ -23,6 +23,7 @@
     "better-auth": "1.7.28",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "cn": "0.5.2",
     "geist": "1.8.2",
     "lucide-react": "^1.75.0",
     "motion": "^14.14.0",
