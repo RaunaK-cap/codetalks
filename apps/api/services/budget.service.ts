@@ -1,15 +1,9 @@
 import type { Credits } from "@repo/contracts";
 import { env } from "../lib/env";
 import { HttpError } from "../lib/http-error";
-import { prisma } from "@repo/db";
+import { prisma, type Prisma } from "@repo/db";
 
-/*
- * Calls and interview prep cost money. Every cap here is counted from the database, so it survives restarts:
- * - credits: CALL_CREDITS calls per user per day, spent when a call starts. Admins have no credit limit;
- * - call minutes per day across everyone;
- * - preps per user per day (each prep is two OpenAI calls), and how many preps can run at once.
- *   Ready interviews don't count: "Change setup" leaves one behind, and that shouldn't lock anyone out.
- */
+const LIFETIME_CREDITS = 3;
 
 function startOfUtcDay(): Date {
   const d = new Date();
@@ -17,16 +11,19 @@ function startOfUtcDay(): Date {
   return d;
 }
 
-export async function creditsOf(user: { id: string; isAdmin: boolean }): Promise<Credits> {
-  const used = await prisma.interview.count({ where: { candidate: { userId: user.id }, startedAt: { gte: startOfUtcDay() } } });
-  return { total: env.CALL_CREDITS, used, left: Math.max(0, env.CALL_CREDITS - used), unlimited: user.isAdmin };
+// A started call (including a retest) consumes a credit even if scoring fails.
+export async function creditsOf(user: { id: string; isAdmin: boolean }, db: Prisma.TransactionClient = prisma): Promise<Credits> {
+  const used = await db.interview.count({ where: { candidate: { userId: user.id }, startedAt: { not: null } } });
+  if (user.isAdmin) return { unlimited: true, total: null, used, left: null };
+  return { unlimited: false, total: LIFETIME_CREDITS, used, left: Math.max(0, LIFETIME_CREDITS - used) };
 }
 
-async function assertCreditLeft(userId: string) {
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, isAdmin: true } });
-  const credits = await creditsOf(user);
-  if (!credits.unlimited && credits.left === 0) {
-    throw new HttpError(402, "no_credits", `You've used all ${credits.total} of today's interviews. Come back tomorrow.`);
+export async function assertCreditLeft(userId: string, db: Prisma.TransactionClient = prisma) {
+  const user = await db.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, isAdmin: true } });
+  if (user.isAdmin) return;
+  const credits = await creditsOf(user, db);
+  if (credits.left === 0) {
+    throw new HttpError(402, "no_credits", "You've used all three interview credits. Credits do not reset.");
   }
 }
 

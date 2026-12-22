@@ -26,7 +26,7 @@ import { prisma, type Interview as InterviewRow, type Prisma } from "@repo/db";
 import * as fish from "../lib/fish";
 import { HttpError } from "../lib/http-error";
 import { interviewerPrompt } from "../lib/prompts";
-import { assertCallBudget, assertCanPrepare } from "./budget.service";
+import { assertCallBudget, assertCanPrepare, assertCreditLeft } from "./budget.service";
 import { candidateOf, githubTokenOf } from "./candidate.service";
 import { loadRepoMaterial, pickRepos, reposByName } from "./github.service";
 import { buildFactSheet, writePlan } from "./prep.service";
@@ -67,8 +67,8 @@ async function loadOwned(id: string, userId: string): Promise<InterviewRow> {
 }
 
 // Changes the status only if it is still `from`, so two requests can never both win.
-async function move(id: string, from: InterviewStatus, to: InterviewStatus, data: Prisma.InterviewUpdateManyMutationInput = {}) {
-  const { count } = await prisma.interview.updateMany({ where: { id, status: from }, data: { ...data, status: to } });
+async function move(id: string, from: InterviewStatus, to: InterviewStatus, data: Prisma.InterviewUpdateManyMutationInput = {}, db: Prisma.TransactionClient = prisma) {
+  const { count } = await db.interview.updateMany({ where: { id, status: from }, data: { ...data, status: to } });
   if (count === 0) throw new HttpError(409, "stale_state", `Interview is no longer ${from}.`);
 }
 
@@ -283,9 +283,15 @@ export async function startCall(id: string, userId: string, ip: string): Promise
   });
 
   try {
-    await move(id, "ready", "live", { providerSessionId: session.session_id, startedAt: new Date(), clientIp: ip });
+    // Two different ready interviews can race for one credit. Serialize the final
+    // check and start per account, keeping the network call outside the lock.
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "user" WHERE id = ${userId} FOR UPDATE`;
+      await assertCreditLeft(userId, tx);
+      await move(id, "ready", "live", { providerSessionId: session.session_id, startedAt: new Date(), clientIp: ip }, tx);
+    }, { isolationLevel: "ReadCommitted" });
   } catch (error) {
-    // Someone else started this call first. Close the session we just opened.
+    // Never hand out a session if the credit or the interview was already claimed.
     await fish.endSession(session.session_id).catch(() => {});
     throw error;
   }

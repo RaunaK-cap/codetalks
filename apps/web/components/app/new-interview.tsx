@@ -191,7 +191,7 @@ export function NewInterview({ initialRepo, initialId }: { initialRepo?: string;
     candidate.linkedin ? "your LinkedIn" : null,
   ].filter((x) => x !== null);
   const credits = me?.credits;
-  const noCredits = !!credits && !credits.unlimited && credits.left === 0;
+  const noCredits = credits?.left === 0;
   const locked = interviewId !== null;
   const ready = view?.status === "ready";
   const focus = view?.focus ?? null;
@@ -423,7 +423,7 @@ export function NewInterview({ initialRepo, initialId }: { initialRepo?: string;
               ...(focus ? [["Retest on", DIMENSION_LABEL[focus]]] : []),
               ["Sources", listOf(sources)],
               ...(credits
-                ? [["Interviews left", credits.unlimited ? "Unlimited (admin)" : `${credits.left} of ${credits.total} today`]]
+                ? [["Interviews left", credits.unlimited ? "Unlimited (admin)" : `${credits.left} of ${credits.total}`]]
                 : []),
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4">
@@ -438,18 +438,18 @@ export function NewInterview({ initialRepo, initialId }: { initialRepo?: string;
             <Mic className="mb-1.5 size-3.5 text-foreground" />
             Uses your microphone. The call is recorded so you can replay it. Find a quiet spot.
           </div>
-          {ready ? (
+          {ready && !noCredits ? (
             <Link href={`/interviews/${interviewId}/call`} className={buttonVariants({ className: "mt-5 w-full" })}>
               Go to the call <ArrowRight />
             </Link>
           ) : (
             <Button className="mt-5 w-full" disabled>
-              {view?.status === "preparing" ? "Preparing…" : "Prepare first"}
+              {noCredits ? "No credits left" : view?.status === "preparing" ? "Preparing…" : "Prepare first"}
             </Button>
           )}
-          {noCredits && !ready && (
+          {noCredits && (
             <p className="mt-3 text-center text-caption font-medium text-destructive">
-              You&apos;ve used all {credits!.total} of today&apos;s interviews. Come back tomorrow.
+              You’ve used all {credits.total} interview credits. They don’t reset.
             </p>
           )}
           {locked && view && view.status !== "preparing" && (

@@ -12,6 +12,7 @@ import { PageSky } from "@/components/landing/sky";
 import { Empty, ErrorNote, LoadingCards } from "@/components/app/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useMe } from "@/lib/me";
 import { api, errorMessage } from "@/lib/api";
 import {
   DIFFICULTY_LABEL,
@@ -232,8 +233,9 @@ function RetestButton({ id, report }: { id: string; report: Report }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { me } = useMe();
   const focus = weakestDimension(report);
-  if (!focus) return null;
+  if (!focus || me?.credits.left === 0) return null;
 
   const retest = async () => {
     setBusy(true);

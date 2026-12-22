@@ -19,6 +19,7 @@ import { Clouds } from "@/components/landing/sky";
 import { LogoMark } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useMe } from "@/lib/me";
 import { api, errorMessage } from "@/lib/api";
 import { ROLE_LABEL, interviewTitle } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -45,6 +46,7 @@ function fmt(s: number) {
 }
 
 export function CallRoom({ id }: { id: string }) {
+  const { me, mutate: refreshBalance } = useMe();
   const reduce = useReducedMotion();
   const {
     data: view,
@@ -125,6 +127,7 @@ export function CallRoom({ id }: { id: string }) {
     setPhase("connecting");
     try {
       const { session: token, interview } = await api.startCall(id);
+      void refreshBalance();
       mutate(interview, { revalidate: false });
 
       const s = await AgentSession.start({
@@ -158,6 +161,7 @@ export function CallRoom({ id }: { id: string }) {
       setPhase("live");
     } catch (e) {
       setError(errorMessage(e));
+      void refreshBalance();
       // If the API already marked it live, end it so it gets scored instead of hanging.
       const latest = await api.getInterview(id).catch(() => null);
       if (latest?.status === "live") void finish();
@@ -364,8 +368,8 @@ export function CallRoom({ id }: { id: string }) {
 
             <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
               {phase === "lobby" && (
-                <Button variant="outline" size="lg" onClick={start}>
-                  <Mic /> Start the call
+                <Button variant="outline" size="lg" onClick={start} disabled={me?.credits.left === 0}>
+                  <Mic /> {me?.credits.left === 0 ? "No credits left" : "Start the call"}
                 </Button>
               )}
               {phase === "interrupted" && (

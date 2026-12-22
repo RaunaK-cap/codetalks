@@ -119,7 +119,11 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
   let description = "Five plain-English questions, five minutes, voice only.";
   let body: ReactNode;
 
-  if (!usable) {
+  const exhausted = credits?.left === 0 && status !== "live";
+  if (exhausted) {
+    description = "You’ve used all your interview credits. They don’t reset.";
+    body = <Link href="/history" className={buttonVariants({ variant: "outline" })}>View history</Link>;
+  } else if (!usable) {
     description = github
       ? `@${github.login} has no public repos of their own yet. Add a resume or LinkedIn, or push a repo.`
       : "Your GitHub, a resume, or LinkedIn. Any one is enough.";
@@ -173,8 +177,6 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
     ];
     const typeItems = TYPES.map((t) => ({ value: t, label: TYPE_LABEL[t] }));
     const roleItems = ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }));
-    const noCredits = !!credits && !credits.unlimited && credits.left === 0;
-    if (noCredits) description = `You've used all ${credits!.total} of today's interviews. Come back tomorrow.`;
     body = (
       <>
         <div className="grid gap-2 sm:grid-cols-2">
@@ -187,15 +189,15 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
           <Picker label="Role" value={role} items={roleItems} onChange={setRole} disabled={creating} />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button onClick={prepare} disabled={creating || noCredits}>
+          <Button onClick={prepare} disabled={creating}>
             Prepare interview <ArrowRight />
           </Button>
           <Link href="/interviews/new" className="text-caption text-muted-foreground underline underline-offset-4 hover:text-foreground">
             More options
           </Link>
-          {credits && !credits.unlimited && !noCredits && (
+          {credits && !credits.unlimited && (
             <span className="ml-auto text-caption text-muted-foreground">
-              {credits.left} interview{credits.left === 1 ? "" : "s"} left today
+              {credits.left} interview{credits.left === 1 ? "" : "s"} left
             </span>
           )}
         </div>
@@ -205,7 +207,7 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
   }
 
   const title =
-    !usable ? "Add a source to start" : status === "ready" || status === "live" ? "Ready" : loadingView ? "Your interview" : busy ? "Preparing your interview" : status === "failed" ? "Couldn't prepare this one" : "Start an interview";
+    exhausted ? "No interview credits left" : !usable ? "Add a source to start" : status === "ready" || status === "live" ? "Ready" : loadingView ? "Your interview" : busy ? "Preparing your interview" : status === "failed" ? "Couldn't prepare this one" : "Start an interview";
 
   return (
     <Card data-start-card className={className}>

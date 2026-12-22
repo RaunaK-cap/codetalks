@@ -27,11 +27,10 @@ const schema = z.object({
   FISH_API_KEY: z.string(),
   FISH_AGENT_ID: z.string(),
 
-  // Voice calls cost money: calls per user per day (admins have no limit), and minutes per day for everyone.
-  CALL_CREDITS: z.coerce.number().default(3),
+  // Shared daily spending cap, separate from the three lifetime calls per account.
   CALL_MINUTES_PER_DAY: z.coerce.number().default(60),
 
-  // Each prep is two OpenAI calls: preps per user per day, and prepared-but-unstarted interviews per user.
+  // Each prep is two OpenAI calls: preps per user per day, and concurrent preparations per user.
   PREPARES_PER_USER_PER_DAY: z.coerce.number().default(5),
   OPEN_INTERVIEWS_PER_USER: z.coerce.number().default(2),
 });

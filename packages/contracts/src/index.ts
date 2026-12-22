@@ -253,9 +253,10 @@ export type UserView = {
   isAdmin: boolean;
 };
 
-/** Interviews an account can take. A credit is spent when a call starts. */
-/** Calls today. Admins have no daily limit, so `unlimited` is true for them. */
-export type Credits = { total: number; used: number; left: number; unlimited: boolean };
+/** Lifetime balance. One credit is spent when a call starts, including retests. */
+export type Credits =
+  | { unlimited: true; total: null; used: number; left: null }
+  | { unlimited: false; total: number; used: number; left: number };
 
 /** The signed-in user, and their interview profile once they add a source. */
 export type MeView = {
