@@ -1,6 +1,3 @@
-import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
-
 /* Soft white clouds along the bottom edge. Pure CSS blobs, drifting slowly. */
 export function Clouds() {
   return (
@@ -25,15 +22,5 @@ export function PageSky() {
       aria-hidden
       className="page-sky pointer-events-none absolute -inset-x-[100vw] -top-[calc(var(--header-height)+2rem)] -bottom-36 -z-10"
     />
-  );
-}
-
-/* The blue sky panel used by the hero, the closing banner and the sign-in page. */
-export function Sky({ children, className, clouds = true }: { children: ReactNode; className?: string; clouds?: boolean }) {
-  return (
-    <div className={cn("sky relative isolate overflow-hidden rounded-[20px] text-white", className)}>
-      {clouds && <Clouds />}
-      <div className="relative">{children}</div>
-    </div>
   );
 }

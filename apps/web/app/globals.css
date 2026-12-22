@@ -41,7 +41,6 @@
   /* Blue is "live / speaking"; the lighter stop is the second orb colour. */
   --live: oklch(0.6 0.2 256);
   --live-2: oklch(0.8 0.11 225);
-  --glow: oklch(0.62 0.2 256 / 20%);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   --glass: oklch(1 0 0 / 72%);
@@ -86,7 +85,6 @@
 
   --live: oklch(0.7 0.16 252);
   --live-2: oklch(0.82 0.1 225);
-  --glow: oklch(0.62 0.18 256 / 28%);
 
   --glass: oklch(0.18 0.005 260 / 65%);
   --glass-edge: oklch(1 0 0 / 8%);
@@ -218,8 +216,7 @@
   }
 
   h1,
-  h2,
-  .font-display {
+  h2 {
     font-weight: 600;
   }
 
@@ -263,19 +260,6 @@
     background-size: 16px 16px;
   }
 
-  .hatch {
-    background-image: repeating-linear-gradient(
-      135deg,
-      color-mix(in oklch, var(--foreground) 10%, transparent) 0 1px,
-      transparent 1px 6px
-    );
-  }
-
-  /* Soft violet bloom behind voice moments. */
-  .glow {
-    background: radial-gradient(closest-side, var(--glow), transparent);
-  }
-
   /* Blue sky: deep at the top, pale near the clouds. */
   .sky {
     background:
@@ -290,28 +274,6 @@
       linear-gradient(to bottom, oklch(0.23 0.08 264), oklch(0.18 0.045 262) 55%, var(--background));
   }
 
-  /* Small blue tiles: same sky, but it stays blue to the bottom so white text reads. */
-  .sky-tile {
-    background: linear-gradient(160deg, oklch(0.6 0.19 259), oklch(0.66 0.16 250));
-  }
-
-  .dark .sky-tile {
-    background: linear-gradient(160deg, oklch(0.4 0.15 263), oklch(0.47 0.15 255));
-  }
-
-  /* The soft window inside a landing card: a pale wash of the sky blue. */
-  .soft-fill {
-    background:
-      radial-gradient(120% 90% at 100% 0%, oklch(0.9 0.06 245 / 55%), transparent 60%),
-      linear-gradient(160deg, oklch(0.965 0.022 250), oklch(0.985 0.008 240) 55%, oklch(0.965 0.02 230));
-  }
-
-  .dark .soft-fill {
-    background:
-      radial-gradient(120% 90% at 100% 0%, oklch(0.45 0.12 258 / 30%), transparent 60%),
-      linear-gradient(160deg, oklch(0.24 0.03 262), oklch(0.2 0.012 260) 55%, oklch(0.23 0.025 250));
-  }
-
   /* Bento hover: a blue glow coming down from the top edge. */
   .hover-wash {
     background: radial-gradient(90% 70% at 50% 0%, oklch(0.82 0.09 250 / 45%), transparent 75%);
@@ -319,16 +281,6 @@
 
   .dark .hover-wash {
     background: radial-gradient(90% 70% at 50% 0%, oklch(0.5 0.14 260 / 22%), transparent 75%);
-  }
-
-  /* Dashed connector lines that creep along slowly. */
-  .dash-flow {
-    stroke-dasharray: 3 4;
-    animation: dash-flow 1.8s linear infinite;
-  }
-
-  .glow-soft {
-    animation: glow-soft 5s ease-in-out infinite;
   }
 
   .cloud-drift {
@@ -361,20 +313,6 @@
     background-size: 44px 44px;
   }
 
-  .marquee {
-    animation: marquee 40s linear infinite;
-  }
-
-  .float-y {
-    animation: float-y 6s ease-in-out infinite;
-  }
-
-  .text-gradient {
-    background: linear-gradient(100deg, var(--foreground) 30%, color-mix(in oklch, var(--live) 70%, var(--foreground)));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -399,52 +337,6 @@
 
 .live-ping {
   animation: live-ping 1.8s var(--ease-out) infinite;
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes float-y {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes blob-drift {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(4%, -6%) scale(1.08);
-  }
-}
-
-.blob-drift {
-  animation: blob-drift 14s ease-in-out infinite;
-}
-
-@keyframes dash-flow {
-  to {
-    stroke-dashoffset: -14;
-  }
-}
-
-@keyframes glow-soft {
-  0%,
-  100% {
-    opacity: 0.6;
-  }
-  50% {
-    opacity: 1;
-  }
 }
 
 @keyframes cloud-drift {
@@ -473,17 +365,9 @@
   }
 
   .live-ping,
-  .marquee,
-  .float-y,
-  .blob-drift,
   .cloud-drift,
   .cloud-drift-slow,
   .eq-bar,
-  .dash-flow,
-  .glow-soft {
-    animation: none;
-  }
-
   .live-ping {
     opacity: 0;
   }
