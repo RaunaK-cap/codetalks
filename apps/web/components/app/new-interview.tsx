@@ -28,6 +28,7 @@ import {
   TYPE_LABEL,
   formatDate,
   hasSource,
+  uploadsOf,
 } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
@@ -177,18 +178,19 @@ export function NewInterview({ initialRepo, initialId }: { initialRepo?: string;
   if (!candidate || !hasSource(candidate)) return <ConnectFirst />;
 
   const github = candidate.github;
+  const { resume, linkedin } = uploadsOf(candidate);
   const repos = (github?.repos ?? []).filter((r) => !r.isFork).sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
   const selected: GithubRepo | undefined = repos.find((r) => r.fullName === repo) ?? repos[0];
   const latest = repos.slice(0, LATEST);
   const covered = mode === "latest" ? latest : selected ? [selected] : [];
   const coveredLabel = covered.map((r) => r.name).join(", ");
-  const sources = [github ? "GitHub" : null, candidate.resume ? "Resume" : null, candidate.linkedin ? "LinkedIn" : null].filter(
+  const sources = [github ? "GitHub" : null, resume ? "Resume" : null, linkedin ? "LinkedIn" : null].filter(
     (x) => x !== null,
   );
   const reading = [
     github ? (covered.length ? `your profile and ${coveredLabel}` : "your GitHub profile") : null,
-    candidate.resume ? "your resume" : null,
-    candidate.linkedin ? "your LinkedIn" : null,
+    resume ? "your resume" : null,
+    linkedin ? "your LinkedIn" : null,
   ].filter((x) => x !== null);
   const credits = me?.credits;
   const noCredits = credits?.left === 0;
@@ -221,7 +223,7 @@ export function NewInterview({ initialRepo, initialId }: { initialRepo?: string;
     if (initialId) router.replace("/interviews/new");
   };
 
-  if (!repos.length && !candidate.resume && !candidate.linkedin) {
+  if (!repos.length && !resume && !linkedin) {
     return (
       <Empty
         className="mt-8 py-16"

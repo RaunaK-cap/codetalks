@@ -22,6 +22,7 @@ import {
   type StartCallResponse,
   type VoiceSessionToken,
 } from "@repo/contracts";
+import { UPLOADS_ENABLED } from "@repo/contracts/uploads";
 import { prisma, type Interview as InterviewRow, type Prisma } from "@repo/db";
 import * as fish from "../lib/fish";
 import { HttpError } from "../lib/http-error";
@@ -156,18 +157,32 @@ export async function toView(row: InterviewRow): Promise<InterviewView> {
 
 // ---------- Create and prepare ----------
 
+// The saved resume and LinkedIn, or null for both while uploads are off.
+function uploadsOf(candidate: { resume: unknown; linkedin: unknown }) {
+  return {
+    resume: UPLOADS_ENABLED && candidate.resume ? ResumeProfile.parse(candidate.resume) : null,
+    linkedin: UPLOADS_ENABLED && candidate.linkedin ? LinkedinProfile.parse(candidate.linkedin) : null,
+  };
+}
+
+// An interview needs a repo, a resume or LinkedIn to ask about.
+function assertHasSource(candidate: { github: unknown; resume: unknown; linkedin: unknown }, repos: string[]) {
+  const { resume, linkedin } = uploadsOf(candidate);
+  if (repos.length || resume || linkedin) return;
+  const orUpload = UPLOADS_ENABLED ? ", or add a resume or LinkedIn" : "";
+  throw new HttpError(
+    400,
+    "no_sources",
+    candidate.github ? `Your GitHub has no public repos of its own. Push one${orUpload}.` : `Connect GitHub first${orUpload}.`,
+  );
+}
+
 export async function createInterview(userId: string, body: CreateInterviewBody, ip: string) {
   const candidate = await candidateOf(userId);
   const github = candidate.github ? GithubProfile.parse(candidate.github) : null;
   if (body.repo && !github) throw new HttpError(400, "no_github", "Connect GitHub to interview on a repo.");
   const repos = github ? pickRepos(github, body.repo) : [];
-  if (!repos.length && !candidate.resume && !candidate.linkedin) {
-    throw new HttpError(
-      400,
-      "no_sources",
-      github ? `@${github.login} has no public repos of their own. Push one, or add a resume or LinkedIn.` : "Add GitHub, a resume or LinkedIn first.",
-    );
-  }
+  assertHasSource(candidate, repos.map((r) => r.fullName));
 
   return queuePrepare(userId, {
     candidateId: candidate.id,
@@ -192,6 +207,7 @@ export async function retestInterview(id: string, userId: string, ip: string) {
   if (source.repos.length && !candidate.github) {
     throw new HttpError(409, "no_github", "Reconnect GitHub to retest an interview about your repos.");
   }
+  assertHasSource(candidate, source.repos);
 
   return queuePrepare(userId, {
     candidateId: source.candidateId,
@@ -223,8 +239,7 @@ async function prepare(id: string) {
   const row = await prisma.interview.findUniqueOrThrow({ where: { id }, include: { candidate: true } });
   const { candidate } = row;
   const github = candidate.github ? GithubProfile.parse(candidate.github) : null;
-  const linkedin = candidate.linkedin ? LinkedinProfile.parse(candidate.linkedin) : null;
-  const resume = candidate.resume ? ResumeProfile.parse(candidate.resume) : null;
+  const { resume, linkedin } = uploadsOf(candidate);
   // GitHub may have been disconnected since the interview was created.
   if (row.repos.length && !github) throw new HttpError(409, "no_github", "Reconnect GitHub to prepare this interview.");
   const repos = github ? reposByName(github, row.repos) : [];

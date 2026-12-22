@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2, X } from "lucide-react";
 import type { CandidateView, LinkedinProfile } from "@repo/contracts";
+import { UPLOADS_ENABLED } from "@repo/contracts/uploads";
 import { Card, CardHead, MonoLabel } from "@/components/app/card";
 import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/api";
@@ -99,7 +100,7 @@ export function LinkedinUpload({
   }, [files]);
 
   const add = (list: FileList | null) => {
-    if (!list) return;
+    if (!list || !UPLOADS_ENABLED) return;
     const picked = [...list];
     const bad = picked.find((f) => !TYPES.includes(f.type) || f.size > MAX_BYTES);
     if (bad) {
@@ -136,7 +137,7 @@ export function LinkedinUpload({
         hint="Optional. Upload screenshots of your profile; we read them, we never scrape LinkedIn."
         action={
           saved && !replacing ? (
-            <Button variant="outline" size="sm" onClick={() => setReplacing(true)}>
+            <Button variant="outline" size="sm" disabled={!UPLOADS_ENABLED} onClick={() => setReplacing(true)}>
               Replace
             </Button>
           ) : undefined
@@ -156,8 +157,9 @@ export function LinkedinUpload({
               {files.length === 0 ? (
                 <button
                   type="button"
+                  disabled={!UPLOADS_ENABLED}
                   onClick={() => input.current?.click()}
-                  className="flex w-full flex-col items-center gap-2 py-6 text-center"
+                  className="flex w-full flex-col items-center gap-2 py-6 text-center disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <span className="grid size-8 place-items-center rounded-full border border-foreground/10 bg-card">
                     <ImagePlus className="size-3.5" />
@@ -204,6 +206,7 @@ export function LinkedinUpload({
                 multiple
                 className="sr-only"
                 tabIndex={-1}
+                disabled={!UPLOADS_ENABLED}
                 onChange={(e) => {
                   add(e.target.files);
                   e.target.value = "";

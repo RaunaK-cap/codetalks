@@ -1,10 +1,17 @@
+import type { RequestHandler } from "express";
 import multer from "multer";
+import { UPLOADS_ENABLED } from "@repo/contracts/uploads";
 import { HttpError } from "../lib/http-error";
 
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_BYTES = 5 * 1024 * 1024;
 
 /* Uploads are kept in memory only, never written to disk. */
+
+/** Goes before the upload parsers, so a refused file is never read. */
+export const uploadsEnabled: RequestHandler = (_req, _res, next) => {
+  next(UPLOADS_ENABLED ? undefined : new HttpError(403, "uploads_disabled", "Resume and LinkedIn uploads are turned off right now. Connect GitHub instead."));
+};
 
 /** Up to 4 LinkedIn screenshots. */
 export const screenshotUpload = multer({

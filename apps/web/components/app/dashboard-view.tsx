@@ -28,6 +28,7 @@ import {
   average,
   formatDate,
   interviewTitle,
+  uploadsOf,
 } from "@/lib/labels";
 
 /*
@@ -85,7 +86,8 @@ function StartCard({ pending, className }: { pending: InterviewSummary | undefin
   const github = candidate?.github;
   const repos = (github?.repos ?? []).filter((r) => !r.isFork).sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
   // Repos, a resume or LinkedIn: any one is enough to build an interview from.
-  const usable = repos.length > 0 || !!candidate?.resume || !!candidate?.linkedin;
+  const { resume, linkedin } = uploadsOf(candidate);
+  const usable = repos.length > 0 || !!resume || !!linkedin;
   const credits = me?.credits;
   const status = view?.status;
   // A saved interview whose details haven't arrived yet (a page reload): don't guess its step.

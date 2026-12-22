@@ -1,3 +1,4 @@
+import { UPLOADS_ENABLED } from "@repo/contracts/uploads";
 import type {
   CallMinutes,
   CandidateView,
@@ -66,8 +67,14 @@ export const DIFFICULTY_HINT: Record<Difficulty, string> = {
 
 export const LENGTHS: CallMinutes[] = [3, 5];
 
+/** The saved resume and LinkedIn, or null for both while uploads are off (the API ignores them then). */
+export const uploadsOf = (c: CandidateView | undefined) => ({
+  resume: (UPLOADS_ENABLED && c?.resume) || null,
+  linkedin: (UPLOADS_ENABLED && c?.linkedin) || null,
+});
+
 /** An interview needs at least one of GitHub, a resume or LinkedIn. */
-export const hasSource = (c: CandidateView | undefined) => !!(c?.github || c?.resume || c?.linkedin);
+export const hasSource = (c: CandidateView | undefined) => !!(c?.github || uploadsOf(c).resume || uploadsOf(c).linkedin);
 
 export const STATUS_LABEL: Record<InterviewStatus, string> = {
   preparing: "Preparing",

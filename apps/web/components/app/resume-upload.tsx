@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { FileText, FileUp, Loader2, Trash2 } from "lucide-react";
 import type { CandidateView, ResumeProfile } from "@repo/contracts";
+import { UPLOADS_ENABLED } from "@repo/contracts/uploads";
 import { Card, CardHead, MonoLabel } from "@/components/app/card";
 import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/api";
@@ -60,7 +61,7 @@ export function ResumeUpload({
   };
 
   const upload = (file: File | undefined) => {
-    if (!file) return;
+    if (!file || !UPLOADS_ENABLED) return;
     if (file.type !== "application/pdf" || file.size > MAX_BYTES) {
       setError(`${file.name}: use a PDF under 5 MB.`);
       return;
@@ -79,7 +80,7 @@ export function ResumeUpload({
         action={
           saved && !replacing ? (
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" disabled={busy} onClick={() => setReplacing(true)}>
+              <Button variant="outline" size="sm" disabled={busy || !UPLOADS_ENABLED} onClick={() => setReplacing(true)}>
                 Replace
               </Button>
               <Button variant="ghost" size="sm" disabled={busy} onClick={() => run(api.removeResume)}>
@@ -94,14 +95,17 @@ export function ResumeUpload({
           <>
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || !UPLOADS_ENABLED}
               onClick={() => input.current?.click()}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
                 upload(e.dataTransfer.files[0]);
               }}
-              className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-foreground/15 px-4 py-10 text-center disabled:cursor-wait"
+              className={cn(
+                "flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-foreground/15 px-4 py-10 text-center",
+                UPLOADS_ENABLED ? "disabled:cursor-wait" : "cursor-not-allowed opacity-50",
+              )}
             >
               <span className="grid size-8 place-items-center rounded-full border border-foreground/10 bg-card">
                 {busy ? <Loader2 className="size-3.5 animate-spin" /> : <FileUp className="size-3.5" />}
@@ -115,6 +119,7 @@ export function ResumeUpload({
               accept="application/pdf"
               className="sr-only"
               tabIndex={-1}
+              disabled={!UPLOADS_ENABLED}
               onChange={(e) => {
                 upload(e.target.files?.[0]);
                 e.target.value = "";
