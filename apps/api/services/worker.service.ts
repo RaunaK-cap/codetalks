@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { prisma } from "@repo/db";
 import { JOB_STATUSES, giveUpJob, runJob, type JobStatus } from "./interview.service";
 
@@ -12,6 +13,9 @@ import { JOB_STATUSES, giveUpJob, runJob, type JobStatus } from "./interview.ser
  *
  * The loop runs only while some interview is preparing or finishing, then stops until the next
  * kickWorker(). Polling an idle database every two seconds would keep Neon from ever scaling to zero.
+ *
+ * Containers get replaced and put to sleep. stopWorker() lets running jobs finish and hands back the
+ * rest, so the next server picks them up at once instead of waiting for the lock to run out.
  */
 
 const TICK_MS = 2_000;
@@ -23,14 +27,15 @@ const retryDelayMs = (attempt: number) => attempt * 10_000; // 10s after the fir
 type Job = { id: string; status: JobStatus; attempts: number };
 
 let awake = false;
-let running = 0;
+let stopping = false;
+const running = new Map<string, Job>();
 
 /**
  * Starts the loop if it isn't running. Called at startup, after creating or ending an interview,
  * and whenever the page polls a pending one, so a wake-up missed by a race costs one poll at most.
  */
 export function kickWorker() {
-  if (awake) return;
+  if (awake || stopping) return;
   awake = true;
   loop()
     .catch((error) => console.error("worker stopped:", error))
@@ -39,18 +44,38 @@ export function kickWorker() {
     });
 }
 
+/** Call once, when the server is told to stop. Resolves when no job is left running here, or after `drainMs`. */
+export async function stopWorker(drainMs: number) {
+  stopping = true;
+  const deadline = Date.now() + drainMs;
+  while (running.size > 0 && Date.now() < deadline) await sleep(100);
+  await Promise.all([...running.values()].map(handBack));
+}
+
 async function loop() {
   do {
-    while (running < MAX_RUNNING) {
+    while (!stopping && running.size < MAX_RUNNING) {
       const job = await claim();
       if (!job) break;
-      running++;
+      if (stopping) {
+        await handBack(job); // told to stop while claiming
+        break;
+      }
+      running.set(job.id, job);
       work(job)
         .catch((error) => console.error(`${job.status} ${job.id}: could not record the result:`, error))
-        .finally(() => running--);
+        .finally(() => running.delete(job.id));
     }
-    await Bun.sleep(TICK_MS);
-  } while (await hasWork());
+    await sleep(TICK_MS);
+  } while (!stopping && (await hasWork()));
+}
+
+// Unlocks a job this server won't finish. Being shut down isn't the job's fault, so the try doesn't count.
+async function handBack(job: Job) {
+  await prisma.interview.updateMany({
+    where: { id: job.id, status: job.status, attempts: job.attempts },
+    data: { lockedUntil: null, attempts: { decrement: 1 } },
+  });
 }
 
 async function hasWork(): Promise<boolean> {
