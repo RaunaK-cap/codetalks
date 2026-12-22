@@ -17,6 +17,10 @@ export const nextJsConfig = [
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // vinext and Cloudflare build output:
+    ".cloudflare/**",
+    ".vinext/**",
+    "dist/**",
   ]),
   {
     languageOptions: {
