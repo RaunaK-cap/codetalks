@@ -40,7 +40,7 @@ All routes except `/health`, `/providers` and `/auth/*` need a signed-in session
 
 A candidate needs at least one source (GitHub, resume or LinkedIn); the first one creates the profile. Every interview view and summary carries `type`, `difficulty`, `minutes` and `focus` (the dimension a retest targets, else null).
 
-Limits: regular accounts get three lifetime interviews. Admin accounts have unlimited interview credits. Starting a call or retest spends one credit. Preparing alone is free. At zero, the API rejects new setups, retests and call starts with `402 no_credits`. Separate limits include `CALL_MINUTES_PER_DAY` for everyone, `PREPARES_PER_USER_PER_DAY` (5) and `OPEN_INTERVIEWS_PER_USER` (2 preparing at once). Rate limits behind sign-in count per user, otherwise per IP. Limits on routes that cost money are stored in Postgres (`RateLimit`), so a restart doesn't reset them.
+Limits: regular accounts get three lifetime interviews. Admin accounts have unlimited interview credits. Starting a call or retest spends one credit. Preparing alone is free. At zero, the API rejects new setups, retests and call starts with `402 no_credits`. Separate limits include `CALL_MINUTES_PER_DAY` (20, shared by everyone), `PREPARES_PER_USER_PER_DAY` (5) and `OPEN_INTERVIEWS_PER_USER` (2 preparing at once). Rate limits behind sign-in count per user, otherwise per IP. Limits on routes that cost money are stored in Postgres (`RateLimit`), so a restart doesn't reset them.
 
 Resume and LinkedIn uploads are off (`UPLOADS_ENABLED` in `packages/contracts/src/uploads.ts`): the API answers `403 uploads_disabled` and new interviews use GitHub only. Saved ones are kept.
 

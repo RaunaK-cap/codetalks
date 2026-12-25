@@ -28,7 +28,7 @@ const schema = z.object({
   FISH_AGENT_ID: z.string(),
 
   // Shared daily spending cap, separate from the three lifetime calls per account.
-  CALL_MINUTES_PER_DAY: z.coerce.number().default(60),
+  CALL_MINUTES_PER_DAY: z.coerce.number().default(20),
 
   // Each prep is two OpenAI calls: preps per user per day, and concurrent preparations per user.
   PREPARES_PER_USER_PER_DAY: z.coerce.number().default(5),
